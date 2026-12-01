@@ -58,6 +58,7 @@ export function MarketplaceView({
   const [partyAllowedOnly, setPartyAllowedOnly] = useState(false);
   const [djAllowedOnly, setDjAllowedOnly] = useState(false);
   const [minGatheringCapacity, setMinGatheringCapacity] = useState("");
+  const [mobileSearchExpanded, setMobileSearchExpanded] = useState(false);
 
   const activeCatalogue = useMemo(
     () =>
@@ -191,8 +192,66 @@ export function MarketplaceView({
               </p>
             </motion.div>
 
+            {/* Mobile Compact Search Trigger (expands full panel on click; desktop always shows full panel) */}
+            {!mobileSearchExpanded && (
+              <button
+                type="button"
+                onClick={() => setMobileSearchExpanded(true)}
+                aria-expanded={false}
+                aria-label="Open search and filters"
+                className="sm:hidden mt-6 w-full bg-white rounded-xl px-4 h-12 shadow-xl border border-stone-200/90 flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-[#9A6B32]"
+              >
+                <Search className="w-4 h-4 text-stone-400 shrink-0" />
+                <span
+                  className={`text-sm truncate flex-1 ${
+                    keyword || location || maxPriceNaira || category !== "all"
+                      ? "text-[#111318] font-medium"
+                      : "text-stone-400"
+                  }`}
+                >
+                  {[
+                    keyword.trim(),
+                    location.trim(),
+                    category !== "all"
+                      ? category === "apartment"
+                        ? "Apartments"
+                        : category === "car"
+                        ? "Cars"
+                        : "Boats"
+                      : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || "Search apartments, cars, boats or area..."}
+                </span>
+                {activeFilterCount > 0 && (
+                  <span className="text-xs font-semibold text-[#9A6B32] shrink-0">
+                    {activeFilterCount} filter{activeFilterCount === 1 ? "" : "s"}
+                  </span>
+                )}
+              </button>
+            )}
+
             {/* Interactive Search & Category Bar */}
-            <div className="mt-6 sm:mt-7 bg-white rounded-xl p-3 sm:p-4 shadow-xl border border-stone-200/90 max-w-5xl">
+            <div
+              className={`${
+                mobileSearchExpanded ? "block" : "hidden sm:block"
+              } mt-6 sm:mt-7 bg-white rounded-xl p-3 sm:p-4 shadow-xl border border-stone-200/90 max-w-5xl`}
+            >
+              <div className="flex sm:hidden items-center justify-between pb-2.5 mb-2.5 border-b border-stone-200/80">
+                <span className="text-xs font-semibold text-[#111318] tracking-wide">
+                  Search &amp; Filters
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileSearchExpanded(false)}
+                  aria-label="Close search and filters"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-[#111318] px-2 py-1 rounded-md"
+                >
+                  <X className="w-4 h-4" />
+                  Close
+                </button>
+              </div>
+
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-stone-200/80">
                 <div
                   role="tablist"
@@ -386,6 +445,14 @@ export function MarketplaceView({
                   </div>
                 </div>
               )}
+
+              <button
+                type="button"
+                onClick={() => setMobileSearchExpanded(false)}
+                className="sm:hidden mt-3 w-full h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800 transition-colors"
+              >
+                Show {filteredListings.length} Listing{filteredListings.length === 1 ? "" : "s"}
+              </button>
             </div>
           </div>
         </div>
