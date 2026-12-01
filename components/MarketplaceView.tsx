@@ -398,19 +398,19 @@ export function MarketplaceView({
             {
               cat: "apartment" as const,
               title: "Shortlet Apartments",
-              subtitle: "₦30,000 service charge per booked night · Live video inspection available",
+              subtitle: "Curated residences · Live video inspection available",
               icon: Building2,
             },
             {
               cat: "car" as const,
               title: "Executive Cars",
-              subtitle: "₦30,000 service charge per 12h/24h chargeable day · Chauffeur options",
+              subtitle: "12h & 24h flexible rentals · Chauffeur options",
               icon: Car,
             },
             {
               cat: "boat" as const,
               title: "Lagoon Boats & Yachts",
-              subtitle: "₦30,000 per 2-hour block (rounded up) · Licensed crew & safety gear",
+              subtitle: "Private charters & cruises · Licensed crew & safety gear",
               icon: Ship,
             },
           ].map((item) => {
