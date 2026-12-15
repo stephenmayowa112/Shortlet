@@ -9,6 +9,8 @@ import type {
   SystemConfig,
 } from "@/lib/types";
 import { expandDeterministicSlotIds } from "@/lib/repositories/firestore-availability-repo";
+import { INITIAL_PRIVATE_LISTINGS } from "@/lib/seed-data";
+import { toPublicListing } from "@/lib/domain/privacy";
 import type {
   AppendLedgerInput,
   AuditRepository,
@@ -59,7 +61,9 @@ const DEFAULT_CONFIG: SystemConfig = {
  * atomic slot locks, late-payment protection) for Starter Tier runtime & portable tests.
  * Swapping to Supabase/Postgres later only requires replacing this module behind RepositoryBundle.
  */
-export function createInMemoryRepositories(): RepositoryBundle {
+export function createInMemoryRepositories(options?: {
+  seedDemo?: boolean;
+}): RepositoryBundle {
   const publicListings = new Map<string, PublicListing>();
   const privateListings = new Map<string, PrivateListingRecord>();
   const bookings = new Map<string, BookingRecord>();
@@ -71,6 +75,16 @@ export function createInMemoryRepositories(): RepositoryBundle {
   const auditLogs: AuditLogEntry[] = [];
   const identityDocs = new Map<string, StoredIdentityDocument>();
   let systemConfig: SystemConfig = { ...DEFAULT_CONFIG };
+
+  if (options?.seedDemo) {
+    for (const rec of INITIAL_PRIVATE_LISTINGS) {
+      privateListings.set(rec.listingId, { ...rec });
+      const pub = toPublicListing(rec);
+      if (pub) {
+        publicListings.set(pub.listingId, pub);
+      }
+    }
+  }
 
   const auditRepo: AuditRepository = {
     async append(entry) {

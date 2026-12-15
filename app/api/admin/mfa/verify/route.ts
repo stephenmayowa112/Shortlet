@@ -5,6 +5,7 @@ import { verifyTotpCode } from "@/lib/security/mfa";
 import { extractClientIp, getRateLimiter } from "@/lib/security/rate-limit";
 import {
   authenticateSession,
+  buildSessionSetCookieHeader,
   extractSessionTokenFromRequest,
   markSessionMfaVerified,
 } from "@/lib/security/session";
@@ -69,8 +70,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid authenticator code." }, { status: 401 });
   }
 
-  const updated = markSessionMfaVerified(token!);
-  if (!updated) {
+  const mfaResult = markSessionMfaVerified(token!);
+  if (!mfaResult) {
     return NextResponse.json({ error: "Session could not be upgraded." }, { status: 401 });
   }
 
@@ -83,9 +84,11 @@ export async function POST(req: NextRequest) {
     reason: "Super Admin TOTP second factor verified.",
   });
 
-  return NextResponse.json({
+  const res = NextResponse.json({
     mfaVerified: true,
-    uid: updated.uid,
-    role: updated.role,
+    uid: mfaResult.record.uid,
+    role: mfaResult.record.role,
   });
+  res.headers.set("Set-Cookie", buildSessionSetCookieHeader(mfaResult.upgradedToken));
+  return res;
 }

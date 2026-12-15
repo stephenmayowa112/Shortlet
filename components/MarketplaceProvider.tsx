@@ -171,6 +171,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   const [privateListings, setPrivateListings] = useState<PrivateListingRecord[]>(
     enableDemoSeed ? INITIAL_PRIVATE_LISTINGS : []
   );
+  const [serverPublicListings, setServerPublicListings] = useState<PublicListing[]>([]);
   const [featureCatalogue, setFeatureCatalogue] =
     useState<FeatureCatalogueItem[]>(INITIAL_FEATURE_CATALOGUE);
   const [partnerProfiles, setPartnerProfiles] = useState<PartnerProfile[]>(
@@ -278,12 +279,34 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     []
   );
 
+  // Hydrate approved public listings from server API (used in production when client demo seed is off)
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch("/api/listings/public");
+        if (!res.ok) return;
+        const data = (await res.json()) as { listings?: PublicListing[] };
+        if (active && Array.isArray(data.listings) && data.listings.length > 0) {
+          setServerPublicListings(data.listings);
+        }
+      } catch {
+        // Non-fatal fallback
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Explicit allow-list derived public listings (Invariant 1: ONLY Approved listings)
   const publicListings = useMemo(() => {
-    return privateListings
+    const derived = privateListings
       .map((rec) => toPublicListing(rec))
       .filter((item): item is PublicListing => item !== null);
-  }, [privateListings]);
+    if (derived.length > 0) return derived;
+    return serverPublicListings.filter((item) => item.status === "approved");
+  }, [privateListings, serverPublicListings]);
 
   const signInWithGoogle = useCallback(async () => {
     try {

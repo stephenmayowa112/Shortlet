@@ -20,12 +20,17 @@ declare global {
  */
 export function getRepositories(): RepositoryBundle {
   if (!globalThis.__shortletConnectRepos) {
-    globalThis.__shortletConnectRepos = createInMemoryRepositories();
+    const seedDemo =
+      process.env.NODE_ENV !== "production" ||
+      process.env.NEXT_PUBLIC_ENABLE_DEMO_SEED === "true";
+    globalThis.__shortletConnectRepos = createInMemoryRepositories({ seedDemo });
   }
   return globalThis.__shortletConnectRepos;
 }
 
-export function resetRepositoriesForTests(): RepositoryBundle {
-  globalThis.__shortletConnectRepos = createInMemoryRepositories();
+export function resetRepositoriesForTests(options?: { seedDemo?: boolean }): RepositoryBundle {
+  globalThis.__shortletConnectRepos = createInMemoryRepositories({
+    seedDemo: options?.seedDemo ?? false,
+  });
   return globalThis.__shortletConnectRepos;
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getRepositories } from "@/lib/repositories";
 import { calculateCustomerQuote, calculateStaffQuote } from "@/lib/domain/pricing";
+import { extractClientIp, getRateLimiter } from "@/lib/security/rate-limit";
 import type { BookingRecord } from "@/lib/types";
 
 const HoldRequestSchema = z.object({
@@ -23,6 +24,15 @@ const HoldRequestSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = extractClientIp(req.headers);
+    const rate = getRateLimiter().check(`booking_hold:${ip}`, 30, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many booking hold attempts. Please wait a minute and try again." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+
     const parsed = HoldRequestSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json(
@@ -32,31 +42,59 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+    const startMs = Date.parse(data.startIso);
+    const endMs = Date.parse(data.endIso);
+    if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) {
+      return NextResponse.json(
+        { error: "Check-out / end timestamp must be strictly after check-in / start timestamp." },
+        { status: 400 }
+      );
+    }
+
     const repos = getRepositories();
+    const approvedListing = await repos.listings.getPublicListingById(data.listingId);
+
+    // In production, refuse holds on unknown or unapproved listings (fail closed)
+    if (!approvedListing && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { error: "Listing is not approved or unavailable for booking." },
+        { status: 404 }
+      );
+    }
+
+    // Server-stored approved listing pricing ALWAYS overrides client-supplied numbers when present
+    const authoritativeCategory = approvedListing ? approvedListing.category : data.category;
+    const authoritativeRateKobo = approvedListing ? approvedListing.rateKobo : data.unitRateKobo;
+    const authoritativeCautionKobo = approvedListing
+      ? approvedListing.cautionFeeKobo
+      : data.cautionFeeKobo;
+    const authoritativeTitle = approvedListing
+      ? approvedListing.title
+      : (data.listingTitle ?? data.listingId);
 
     // Server-only authoritative calculation of both customer quote and internal allocations
     const staffQuote = calculateStaffQuote({
-      category: data.category,
+      category: authoritativeCategory,
       quantity: data.quantity,
       carUnitMode: data.carUnitMode,
-      unitRateKobo: data.unitRateKobo,
-      cautionFeeKobo: data.cautionFeeKobo,
+      unitRateKobo: authoritativeRateKobo,
+      cautionFeeKobo: authoritativeCautionKobo,
       extrasKobo: data.extrasKobo,
     });
 
     const customerQuote = calculateCustomerQuote({
-      category: data.category,
+      category: authoritativeCategory,
       quantity: data.quantity,
       carUnitMode: data.carUnitMode,
-      unitRateKobo: data.unitRateKobo,
-      cautionFeeKobo: data.cautionFeeKobo,
+      unitRateKobo: authoritativeRateKobo,
+      cautionFeeKobo: authoritativeCautionKobo,
       extrasKobo: data.extrasKobo,
     });
 
     // Only allow 'hold' from public booking endpoint; 'confirmed' requires verified payment
     const holdOutcome = await repos.bookings.acquireSlotsAtomic({
       listingId: data.listingId,
-      category: data.category,
+      category: authoritativeCategory,
       startIso: data.startIso,
       endIso: data.endIso,
       bookingRef: data.bookingRef,
@@ -79,8 +117,8 @@ export async function POST(req: NextRequest) {
     const record: BookingRecord = {
       bookingRef: data.bookingRef,
       listingId: data.listingId,
-      listingTitle: data.listingTitle ?? data.listingId,
-      category: data.category,
+      listingTitle: authoritativeTitle,
+      category: authoritativeCategory,
       customerName: data.customerName ?? "Guest Customer",
       customerContact: (data.customerContact ?? "guest@shortletconnect.ng").trim().toLowerCase(),
       startIso: data.startIso,

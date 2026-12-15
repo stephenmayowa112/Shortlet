@@ -22,6 +22,11 @@ function getEncryptionKey(): Buffer {
   if (fromEnv && /^[0-9a-fA-F]{64}$/.test(fromEnv)) {
     return Buffer.from(fromEnv, "hex");
   }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "ID_DOC_ENCRYPTION_KEY (64 hex characters / 32 bytes AES-256) must be configured in production."
+    );
+  }
   if (!globalThis.__shortletIdDocKey) {
     // 32-byte AES-256 key derived deterministically in dev if env var unset
     globalThis.__shortletIdDocKey = crypto

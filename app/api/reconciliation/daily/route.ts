@@ -1,7 +1,7 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getActivePaymentProvider } from "@/lib/adapters/payment-provider";
 import { getRepositories } from "@/lib/repositories";
+import { verifyCronRequestSecret } from "@/lib/security/cron";
 import { requireSuperAdminWithMfa } from "@/lib/security/session";
 
 interface ReconciliationMismatch {
@@ -22,22 +22,6 @@ interface DailyReconciliationReport {
   reconciledAtIso: string;
 }
 
-function verifyCronSecret(req: NextRequest): boolean {
-  const configured =
-    process.env.RECONCILIATION_CRON_SECRET?.trim() ||
-    (process.env.NODE_ENV !== "production" ? "dev_reconciliation_cron_secret_local" : "");
-  if (!configured) return false;
-
-  const authHeader = req.headers.get("authorization");
-  const bearer = authHeader?.startsWith("Bearer ") ? authHeader.slice(7).trim() : null;
-  const headerSecret = req.headers.get("x-cron-secret")?.trim() ?? bearer;
-  if (!headerSecret) return false;
-
-  const a = Buffer.from(configured, "utf8");
-  const b = Buffer.from(headerSecret, "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
 
 /**
  * Compares Paystack gateway transactions against append-only LedgerRepository gross collections
@@ -158,7 +142,7 @@ async function executeDailyReconciliation(
 }
 
 async function handleReconciliationRequest(req: NextRequest) {
-  if (verifyCronSecret(req)) {
+  if (verifyCronRequestSecret(req.headers)) {
     const report = await executeDailyReconciliation("scheduled_cron", "system_cron");
     return NextResponse.json(report);
   }

@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
+  outputFileTracingIncludes: {
+    '/api/media/public/[filename]': ['./private_media/*'],
+  },
   transpilePackages: ['motion'],
   experimental: {
     webpackMemoryOptimizations: true,

@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { NextRequest } from "next/server";
 import { GET as healthGet } from "../app/api/health/route";
+import { POST as holdPost } from "../app/api/bookings/hold/route";
+import { GET as publicListingsGet } from "../app/api/listings/public/route";
+import { GET as purgeGet } from "../app/api/identity-docs/purge/route";
+import { GET as reconGet } from "../app/api/reconciliation/daily/route";
 import {
   GET as whatsappWebhookGet,
   POST as whatsappWebhookPost,
@@ -10,7 +14,11 @@ import { LivePaystackAdapter } from "../lib/adapters/payment-provider";
 import { deliverOtpCode } from "../lib/adapters/otp-delivery";
 import { validateProductionReadiness } from "../lib/config/env";
 import { getRepositories, resetRepositoriesForTests } from "../lib/repositories";
-import { createServerSession } from "../lib/security/session";
+import {
+  authenticateSession,
+  createServerSession,
+  revokeAllUserSessions,
+} from "../lib/security/session";
 import { getRateLimiter } from "../lib/security/rate-limit";
 
 async function runTests() {
@@ -203,6 +211,224 @@ async function runTests() {
     (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
   }
   console.log("PASS [unit]: LivePaystackAdapter HMAC-SHA512 & OTP fail-closed production guard verified");
+
+  // -------------------------------------------------------------------------
+  // 4. Server-authoritative booking hold pricing & fail-closed listing check
+  // -------------------------------------------------------------------------
+  resetRepositoriesForTests({ seedDemo: true });
+  getRateLimiter().reset();
+
+  const tamperedHoldRes = await holdPost(
+    new NextRequest("http://localhost:3000/api/bookings/hold", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": "198.51.100.91",
+      },
+      body: JSON.stringify({
+        listingId: "SC-APT-101",
+        category: "apartment",
+        startIso: "2026-12-20T14:00:00.000Z",
+        endIso: "2026-12-21T12:00:00.000Z",
+        quantity: 1,
+        unitRateKobo: 100, // Client tries to tamper rate to ₦1
+        cautionFeeKobo: 0, // Client tries to waive caution fee
+        bookingRef: "BK-TAMPER-001",
+      }),
+    })
+  );
+  assert.equal(tamperedHoldRes.status, 200);
+  const tamperedHoldJson = (await tamperedHoldRes.json()) as {
+    holdAcquired: boolean;
+    quote: {
+      rentalPrincipalKobo: number;
+      cautionFeeKobo: number;
+      serviceChargeKobo: number;
+    };
+  };
+  assert.equal(tamperedHoldJson.holdAcquired, true);
+  assert.equal(
+    tamperedHoldJson.quote.rentalPrincipalKobo,
+    28_000_000,
+    "Server MUST override client unitRateKobo with stored approved listing rate (₦280,000)"
+  );
+  assert.equal(
+    tamperedHoldJson.quote.cautionFeeKobo,
+    10_000_000,
+    "Server MUST override client cautionFeeKobo with stored approved listing caution (₦100,000)"
+  );
+  assert.equal(tamperedHoldJson.quote.serviceChargeKobo, 3_000_000);
+
+  const prevProdEnv = process.env.NODE_ENV;
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  try {
+    const unknownListingHold = await holdPost(
+      new NextRequest("http://localhost:3000/api/bookings/hold", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": "198.51.100.92",
+        },
+        body: JSON.stringify({
+          listingId: "SC-UNKNOWN-999",
+          category: "apartment",
+          startIso: "2026-12-22T14:00:00.000Z",
+          endIso: "2026-12-23T12:00:00.000Z",
+          quantity: 1,
+          unitRateKobo: 5_000_000,
+          cautionFeeKobo: 0,
+          bookingRef: "BK-UNKNOWN-999",
+        }),
+      })
+    );
+    assert.equal(
+      unknownListingHold.status,
+      404,
+      "Production booking hold MUST fail closed for unknown/unapproved listings"
+    );
+  } finally {
+    (process.env as Record<string, string | undefined>).NODE_ENV = prevProdEnv;
+  }
+  console.log("PASS [integration:route-harness]: Booking hold overrides tampered rates & fails closed in production");
+
+  // -------------------------------------------------------------------------
+  // 5. Public listings API returns approved-only listings with zero private leaks
+  // -------------------------------------------------------------------------
+  const publicListingsRes = await publicListingsGet();
+  assert.equal(publicListingsRes.status, 200);
+  const publicListingsJson = (await publicListingsRes.json()) as {
+    listings: Array<Record<string, unknown>>;
+  };
+  assert.ok(publicListingsJson.listings.length > 0);
+  for (const item of publicListingsJson.listings) {
+    assert.equal(item.status, "approved");
+    assert.equal("exactBuildingNumber" in item, false);
+    assert.equal("legalOwnerPrivateContact" in item, false);
+    assert.equal("propertyManagerPhone" in item, false);
+  }
+  console.log("PASS [integration:route-harness]: /api/listings/public returns approved-only listings without private fields");
+
+  // -------------------------------------------------------------------------
+  // 6. Vercel CRON_SECRET Bearer authentication on daily crons
+  // -------------------------------------------------------------------------
+  const prevCronSecret = process.env.CRON_SECRET;
+  process.env.CRON_SECRET = "test_vercel_cron_secret_32_chars_min_1234";
+  try {
+    const unauthorizedPurge = await purgeGet(
+      new NextRequest("http://localhost:3000/api/identity-docs/purge")
+    );
+    assert.equal(unauthorizedPurge.status, 401);
+
+    const wrongBearerRecon = await reconGet(
+      new NextRequest("http://localhost:3000/api/reconciliation/daily", {
+        headers: { authorization: "Bearer wrong_secret" },
+      })
+    );
+    assert.equal(wrongBearerRecon.status, 401);
+
+    const authorizedPurge = await purgeGet(
+      new NextRequest("http://localhost:3000/api/identity-docs/purge", {
+        headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+      })
+    );
+    assert.equal(authorizedPurge.status, 200);
+
+    const authorizedRecon = await reconGet(
+      new NextRequest("http://localhost:3000/api/reconciliation/daily", {
+        headers: { authorization: `Bearer ${process.env.CRON_SECRET}` },
+      })
+    );
+    assert.equal(authorizedRecon.status, 200);
+    const reconJson = (await authorizedRecon.json()) as { triggeredBy: string };
+    assert.equal(reconJson.triggeredBy, "scheduled_cron");
+  } finally {
+    if (prevCronSecret === undefined) {
+      delete process.env.CRON_SECRET;
+    } else {
+      process.env.CRON_SECRET = prevCronSecret;
+    }
+  }
+  console.log("PASS [integration:route-harness]: Vercel CRON_SECRET Bearer auth verified on daily cron endpoints");
+
+  // -------------------------------------------------------------------------
+  // 7. Cross-instance portable HMAC-SHA256 session authentication & revocation
+  // -------------------------------------------------------------------------
+  const prevSessionSecret = process.env.SESSION_SECRET;
+  process.env.SESSION_SECRET = "test_cross_instance_session_secret_64_hex_chars_0001";
+  try {
+    const activeRepos = getRepositories();
+    await activeRepos.users.saveUser({
+      uid: "cust_serverless_01",
+      role: "customer",
+      status: "active",
+      displayName: "Serverless Guest",
+      email: "guest_serverless@shortletconnect.ng",
+      phone: "+2348091112233",
+      mfaEnforced: false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    const issued = createServerSession({
+      uid: "cust_serverless_01",
+      role: "customer",
+      verifiedContact: "+2348091112233",
+      mfaVerified: false,
+    });
+
+    // Simulate cold-start / different Vercel serverless instance (empty in-memory session Map)
+    (globalThis as Record<string, unknown>).__shortletSessionStore = new Map();
+
+    const coldStartAuth = await authenticateSession(issued.token);
+    assert.equal(coldStartAuth.ok, true, "Signed session token MUST survive serverless instance hops");
+    if (coldStartAuth.ok) {
+      assert.equal(coldStartAuth.session.uid, "cust_serverless_01");
+      assert.equal(coldStartAuth.session.verifiedContact, "+2348091112233");
+    }
+
+    // Tampered token payload MUST be rejected
+    const [sid, payloadB64, sig] = issued.token.split(".");
+    const tamperedPayload = Buffer.from(
+      JSON.stringify({
+        sid,
+        uid: "cust_serverless_01",
+        role: "super_admin",
+        vc: "+2348091112233",
+        mfa: true,
+        iat: Date.now(),
+        exp: Date.now() + 60_000,
+      }),
+      "utf8"
+    ).toString("base64url");
+    const tamperedAuth = await authenticateSession(`${sid}.${tamperedPayload}.${sig}`);
+    assert.equal(tamperedAuth.ok, false, "Tampered signed token MUST be rejected");
+
+    // Account suspension MUST still immediately revoke cross-instance signed token
+    await activeRepos.users.saveUser({
+      uid: "cust_serverless_01",
+      role: "customer",
+      status: "suspended",
+      displayName: "Serverless Guest",
+      email: "guest_serverless@shortletconnect.ng",
+      phone: "+2348091112233",
+      mfaEnforced: false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    const suspendedAuth = await authenticateSession(issued.token);
+    assert.equal(suspendedAuth.ok, false);
+    if (!suspendedAuth.ok) {
+      assert.equal(suspendedAuth.code, "ACCOUNT_SUSPENDED");
+    }
+    revokeAllUserSessions("cust_serverless_01");
+  } finally {
+    if (prevSessionSecret === undefined) {
+      delete process.env.SESSION_SECRET;
+    } else {
+      process.env.SESSION_SECRET = prevSessionSecret;
+    }
+  }
+  console.log("PASS [unit]: Cross-instance HMAC-SHA256 session validation, tamper rejection & suspension check verified");
 
   console.log("ALL PRODUCTION READINESS TESTS PASSED.");
 }

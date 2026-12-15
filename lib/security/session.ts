@@ -19,12 +19,16 @@ export interface ServerSessionRecord {
 declare global {
   var __shortletSessionSecret: string | undefined;
   var __shortletSessionStore: Map<string, ServerSessionRecord> | undefined;
+  var __shortletRevokedUids: Set<string> | undefined;
 }
 
 function getSigningSecret(): string {
   const fromEnv = process.env.SESSION_SECRET?.trim();
-  if (fromEnv && fromEnv.length >= 16) {
+  if (fromEnv && fromEnv.length >= 16 && !fromEnv.includes("replace_with")) {
     return fromEnv;
+  }
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SESSION_SECRET must be configured in production (min 32 random chars).");
   }
   if (!globalThis.__shortletSessionSecret) {
     globalThis.__shortletSessionSecret = crypto.randomBytes(32).toString("hex");
@@ -39,29 +43,101 @@ function getSessionStore(): Map<string, ServerSessionRecord> {
   return globalThis.__shortletSessionStore;
 }
 
-function signSessionId(sessionId: string): string {
-  const sig = crypto
-    .createHmac("sha256", getSigningSecret())
-    .update(sessionId)
-    .digest("hex");
-  return `${sessionId}.${sig}`;
+function getRevokedUids(): Set<string> {
+  if (!globalThis.__shortletRevokedUids) {
+    globalThis.__shortletRevokedUids = new Set<string>();
+  }
+  return globalThis.__shortletRevokedUids;
 }
 
-function verifySignedToken(token: string): string | null {
+/**
+ * Produces a portable HMAC-SHA256 signed session token carrying the verified session claims
+ * (`sessionId.payloadB64Url.sigHex`) so authenticated sessions survive serverless instance hops
+ * when `SESSION_SECRET` is configured, while still checking live `users.status` and revocations.
+ */
+function signSessionRecord(record: ServerSessionRecord): string {
+  const payloadB64 = Buffer.from(
+    JSON.stringify({
+      sid: record.sessionId,
+      uid: record.uid,
+      role: record.role,
+      vc: record.verifiedContact,
+      mfa: record.mfaVerified,
+      iat: record.issuedAtMs,
+      exp: record.expiresAtMs,
+    }),
+    "utf8"
+  ).toString("base64url");
+
+  const sig = crypto
+    .createHmac("sha256", getSigningSecret())
+    .update(`${record.sessionId}.${payloadB64}`)
+    .digest("hex");
+  return `${record.sessionId}.${payloadB64}.${sig}`;
+}
+
+function verifySignedToken(
+  token: string
+): { sessionId: string; embeddedRecord?: ServerSessionRecord } | null {
   const parts = token.split(".");
-  if (parts.length !== 2) return null;
-  const [sessionId, sigHex] = parts;
-  if (!sessionId || !sigHex) return null;
+  if (parts.length !== 3) return null;
+  const [sessionId, payloadB64, sigHex] = parts;
+  if (!sessionId || !payloadB64 || !sigHex) return null;
+
+  let secret: string;
+  try {
+    secret = getSigningSecret();
+  } catch {
+    return null;
+  }
 
   const expectedHex = crypto
-    .createHmac("sha256", getSigningSecret())
-    .update(sessionId)
+    .createHmac("sha256", secret)
+    .update(`${sessionId}.${payloadB64}`)
     .digest("hex");
 
   const a = Buffer.from(sigHex, "utf8");
   const b = Buffer.from(expectedHex, "utf8");
-  if (a.length !== b.length) return null;
-  return crypto.timingSafeEqual(a, b) ? sessionId : null;
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as {
+      sid?: string;
+      uid?: string;
+      role?: UserRole;
+      vc?: string;
+      mfa?: boolean;
+      iat?: number;
+      exp?: number;
+    };
+    if (
+      parsed.sid !== sessionId ||
+      !parsed.uid ||
+      !parsed.role ||
+      typeof parsed.vc !== "string" ||
+      typeof parsed.iat !== "number" ||
+      typeof parsed.exp !== "number"
+    ) {
+      return null;
+    }
+    return {
+      sessionId,
+      embeddedRecord: {
+        sessionId,
+        uid: parsed.uid,
+        role: parsed.role,
+        verifiedContact: parsed.vc,
+        mfaVerified: Boolean(parsed.mfa),
+        issuedAtMs: parsed.iat,
+        expiresAtMs: parsed.exp,
+        revoked: false,
+      },
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function createServerSession(params: {
@@ -84,27 +160,31 @@ export function createServerSession(params: {
     expiresAtMs: nowMs + (params.ttlMs ?? DEFAULT_TTL_MS),
     revoked: false,
   };
+  getRevokedUids().delete(params.uid);
   getSessionStore().set(sessionId, record);
-  return { token: signSessionId(sessionId), record };
+  return { token: signSessionRecord(record), record };
 }
 
-export function markSessionMfaVerified(token: string): ServerSessionRecord | null {
-  const sessionId = verifySignedToken(token);
-  if (!sessionId) return null;
+export function markSessionMfaVerified(
+  token: string
+): { record: ServerSessionRecord; upgradedToken: string } | null {
+  const verified = verifySignedToken(token);
+  if (!verified) return null;
   const store = getSessionStore();
-  const existing = store.get(sessionId);
+  const existing = store.get(verified.sessionId) ?? verified.embeddedRecord;
   if (!existing || existing.revoked || Date.now() > existing.expiresAtMs) {
     return null;
   }
   const updated: ServerSessionRecord = { ...existing, mfaVerified: true };
-  store.set(sessionId, updated);
-  return updated;
+  store.set(verified.sessionId, updated);
+  return { record: updated, upgradedToken: signSessionRecord(updated) };
 }
 
 /**
  * Immediately revokes all active server sessions for a suspended/deactivated user (Task 5 #5).
  */
 export function revokeAllUserSessions(uid: string): number {
+  getRevokedUids().add(uid);
   const store = getSessionStore();
   let revokedCount = 0;
   for (const [id, rec] of store.entries()) {
@@ -143,14 +223,17 @@ export async function authenticateSession(
   | { ok: false; code: "UNAUTHENTICATED" | "EXPIRED" | "REVOKED" | "ACCOUNT_SUSPENDED" }
 > {
   if (!token) return { ok: false, code: "UNAUTHENTICATED" };
-  const sessionId = verifySignedToken(token);
-  if (!sessionId) return { ok: false, code: "UNAUTHENTICATED" };
+  const verified = verifySignedToken(token);
+  if (!verified) return { ok: false, code: "UNAUTHENTICATED" };
 
-  const record = getSessionStore().get(sessionId);
+  const store = getSessionStore();
+  const record = store.get(verified.sessionId) ?? verified.embeddedRecord;
   if (!record) return { ok: false, code: "UNAUTHENTICATED" };
-  if (record.revoked) return { ok: false, code: "REVOKED" };
+  if (record.revoked || getRevokedUids().has(record.uid)) {
+    return { ok: false, code: "REVOKED" };
+  }
   if (nowMs > record.expiresAtMs) {
-    getSessionStore().delete(sessionId);
+    store.delete(verified.sessionId);
     return { ok: false, code: "EXPIRED" };
   }
 

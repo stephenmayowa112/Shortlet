@@ -10,7 +10,7 @@ Because the AI Studio preview Firebase project (`gen-lang-client-0828454544`) is
 
 - **Option A (Recommended): Supabase / Managed PostgreSQL**
   - Provision PostgreSQL (e.g., Supabase Pro with PITR backups).
-  - Run the DDL from `docs/POSTGRES_MIGRATION.md` (`EXCLUDE USING gist` overlap constraint, integer-kobo `CHECK` constraints, append-only `ledger_entries` and `audit_logs` triggers, and RLS policies).
+  - Run `docs/schema.sql` directly in Supabase SQL Editor (or `psql "$DATABASE_URL" -f docs/schema.sql`) to provision all 19 tables, `EXCLUDE USING gist` overlap constraint, integer-kobo `CHECK` constraints, append-only `ledger_entries` & `audit_logs` triggers, and RLS policies.
   - Implement `PostgresRepositoryBundle` behind `lib/repositories/types.ts` and wire it in `lib/repositories/index.ts`.
   - Set `DATABASE_URL` in production secrets.
 - **Option B: Upgraded User-Owned Firebase / GCP Project**
@@ -24,13 +24,13 @@ Generate fresh cryptographic secrets (never reuse dev values):
 
 ```bash
 openssl rand -hex 32  # -> SESSION_SECRET
-openssl rand -hex 32  # -> RECONCILIATION_CRON_SECRET
+openssl rand -hex 32  # -> RECONCILIATION_CRON_SECRET (and CRON_SECRET on Vercel)
 openssl rand -hex 32  # -> ID_DOC_ENCRYPTION_KEY
 ```
 
-Configure in your hosting platform's secret store (Cloud Run / Vercel / Railway):
+Configure in your hosting platform's secret store (Vercel / Cloud Run / Railway):
 - `NODE_ENV=production`
-- `APP_URL=https://shortletconnect.ng`
+- `APP_URL=https://shortletconnect.ng` (or your Vercel production domain; Vercel auto-populates `VERCEL_PROJECT_PRODUCTION_URL`)
 - `NEXT_PUBLIC_ENABLE_DEMO_SEED=false`
 - `NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER=<your official E.164 digits without +>`
 - `PAYSTACK_SECRET_KEY=sk_live_...` and `PAYSTACK_MODE=live`
@@ -48,17 +48,9 @@ Configure in your hosting platform's secret store (Cloud Run / Vercel / Railway)
    - Set **Callback URL** to `https://shortletconnect.ng/api/paystack/callback` (note: redirects never confirm bookings; only signed server webhooks do).
 2. **Meta WhatsApp Business Cloud API**:
    - Set **Callback URL** to `https://shortletconnect.ng/api/whatsapp/webhook` with your `WHATSAPP_WEBHOOK_VERIFY_TOKEN` and subscribe to `messages`.
-3. **Scheduled Daily Cron Jobs** (Cloud Scheduler / GitHub Actions / Cron):
-   - **Daily Payment Reconciliation (01:00 WAT / 00:00 UTC)**:
-     ```bash
-     curl -fsS -X POST https://shortletconnect.ng/api/reconciliation/daily \
-       -H "X-Cron-Secret: $RECONCILIATION_CRON_SECRET"
-     ```
-   - **Daily Identity Document Retention Purge (02:00 WAT / 01:00 UTC)**:
-     ```bash
-     curl -fsS -X POST https://shortletconnect.ng/api/identity-docs/purge \
-       -H "X-Cron-Secret: $RECONCILIATION_CRON_SECRET"
-     ```
+3. **Scheduled Daily Cron Jobs** (`vercel.json` is pre-configured for Vercel Cron with `CRON_SECRET`; for Cloud Scheduler / external cron use `RECONCILIATION_CRON_SECRET`):
+   - **Daily Payment Reconciliation (01:00 WAT / 00:00 UTC)**: `/api/reconciliation/daily`
+   - **Daily Identity Document Retention Purge (02:00 WAT / 01:00 UTC)**: `/api/identity-docs/purge`
 
 ---
 

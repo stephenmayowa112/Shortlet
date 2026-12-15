@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getActivePaymentProvider } from "@/lib/adapters/payment-provider";
 import { getRepositories } from "@/lib/repositories";
+import { extractClientIp, getRateLimiter } from "@/lib/security/rate-limit";
 
 const InitSchema = z.object({
   bookingRef: z.string().min(4).max(60),
@@ -12,6 +13,15 @@ const InitSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = extractClientIp(req.headers);
+    const rate = getRateLimiter().check(`paystack_init:${ip}`, 30, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many payment initialization requests. Please wait a minute." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+
     const parsed = InitSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json(
@@ -22,6 +32,13 @@ export async function POST(req: NextRequest) {
 
     const repos = getRepositories();
     const storedBooking = await repos.bookings.getBooking(parsed.data.bookingRef);
+
+    if (!storedBooking && process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { error: "No held booking found for this reference. Acquire a hold first." },
+        { status: 404 }
+      );
+    }
 
     // Server-stored quote ALWAYS overrides client-supplied amount (Task 4 #1)
     const authoritativeAmountKobo = storedBooking

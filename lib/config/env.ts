@@ -37,7 +37,13 @@ export function getPaystackMode(): "live" | "test_api" | "sandbox_mock" {
 }
 
 export function getCanonicalAppUrl(): string {
-  const raw = process.env.APP_URL?.trim();
+  const raw =
+    process.env.APP_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+      : "") ||
+    (process.env.VERCEL_URL?.trim() ? `https://${process.env.VERCEL_URL.trim()}` : "");
+
   if (raw) {
     try {
       const parsed = new URL(raw);
@@ -52,6 +58,10 @@ export function getCanonicalAppUrl(): string {
 }
 
 export function getAdapterReadiness(): AdapterReadiness {
+  const hasCronSecret =
+    isRealSecret(process.env.RECONCILIATION_CRON_SECRET, 24) ||
+    isRealSecret(process.env.CRON_SECRET, 16);
+
   return {
     paystackMode: getPaystackMode(),
     smsOtpMode: isRealSecret(process.env.TERMII_API_KEY, 12) ? "termii_live" : "sandbox_mock",
@@ -62,7 +72,7 @@ export function getAdapterReadiness(): AdapterReadiness {
     whatsappOutboundConfigured:
       isRealSecret(process.env.WHATSAPP_CLOUD_ACCESS_TOKEN, 20) &&
       Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()),
-    cronSecretConfigured: isRealSecret(process.env.RECONCILIATION_CRON_SECRET, 24),
+    cronSecretConfigured: hasCronSecret,
     sessionSecretConfigured: isRealSecret(process.env.SESSION_SECRET, 32),
     idDocEncryptionConfigured: /^[0-9a-fA-F]{64}$/.test(
       process.env.ID_DOC_ENCRYPTION_KEY?.trim() ?? ""
@@ -95,7 +105,7 @@ export function validateProductionReadiness(): {
     missingCriticalSecrets.push("SESSION_SECRET (min 32 random chars)");
   }
   if (!readiness.cronSecretConfigured) {
-    missingCriticalSecrets.push("RECONCILIATION_CRON_SECRET (min 24 random chars)");
+    missingCriticalSecrets.push("RECONCILIATION_CRON_SECRET or CRON_SECRET");
   }
   if (!readiness.idDocEncryptionConfigured) {
     missingCriticalSecrets.push("ID_DOC_ENCRYPTION_KEY (64 hex chars / 32 bytes AES-256)");

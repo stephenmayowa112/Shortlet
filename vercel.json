@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    {
+      "path": "/api/reconciliation/daily",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/identity-docs/purge",
+      "schedule": "0 1 * * *"
+    }
+  ]
+}
