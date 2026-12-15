@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { MessageCircle } from "lucide-react";
 import type { AppView } from "@/components/Navbar";
 import type { PolicySectionId } from "@/components/LegalPagesView";
 import { useMarketplace } from "@/components/MarketplaceProvider";
@@ -11,20 +12,32 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   const { systemConfig } = useMarketplace();
+  const digits = systemConfig.officialWhatsAppNumber.replace(/\D/g, "") || "2348090001234";
+  const officialWaUrl = `https://wa.me/${digits}?text=${encodeURIComponent(
+    "Hello Shortlet Connect, I would like to enquire about a verified apartment, car, or boat."
+  )}`;
 
   return (
     <footer className="mt-20 border-t border-stone-200 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs text-stone-600">
-        <div className="space-y-2 md:col-span-2">
+        <div className="space-y-3 md:col-span-2">
           <p className="font-display text-base font-bold text-[#111318]">
             Shortlet Connect
           </p>
           <p className="max-w-md leading-relaxed">
-            Admin-managed luxury shortlet apartments, chauffeur-driven cars, and lagoon boat charters across Lagos, Nigeria. Every published listing is vetted before approval and backed by transparent Naira pricing.
+            Verified shortlet apartments, chauffeur-driven cars, and lagoon boat charters across Lagos. See your apartment on live video before you pay, with upfront Naira pricing and no double booking.
           </p>
-          <p className="font-mono text-[11px] text-stone-500 pt-1">
-            Official WhatsApp Desk: {systemConfig.officialWhatsAppNumber} · Timezone: Africa/Lagos (WAT)
-          </p>
+          <div>
+            <a
+              href={officialWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 min-h-[40px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-[#D4A259]" />
+              Chat Official WhatsApp Desk
+            </a>
+          </div>
         </div>
 
         <div className="space-y-2">

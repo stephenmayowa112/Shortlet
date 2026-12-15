@@ -232,15 +232,23 @@ export function CustomerBookingsView({
                     </button>
                   </div>
                   <div className="flex items-center justify-between pt-2 border-t border-stone-100">
-                    <span className="text-xs font-medium text-stone-500">
-                      Click to view rates
+                    <span className="font-mono tabular-nums text-sm font-semibold text-[#111318]">
+                      {formatNairaFromKobo(listing.rateKobo)}{" "}
+                      <span className="font-sans text-xs font-normal text-stone-500">
+                        {listing.category === "apartment"
+                          ? "/ night"
+                          : listing.category === "car"
+                          ? "/ day"
+                          : "/ hour"}
+                      </span>{" "}
+                      <span className="font-sans text-xs text-emerald-700">· Verified ✅</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => onOpenListing(listing)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A6B32] hover:underline"
                     >
-                      View Rates &amp; Details <ArrowRight className="w-3.5 h-3.5" />
+                      View &amp; Book <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -261,7 +269,7 @@ export function CustomerBookingsView({
             My Bookings & Receipts
           </h1>
           <p className="text-sm text-stone-600 mt-1">
-            Passwordless OTP verification protects your personal booking history, live inspection links, payment receipts, and caution refund status.
+            Verify your phone or email with a quick one-time code to view your bookings, live video links, payment receipts, and caution refund status.
           </p>
         </div>
         {customerSession && (
@@ -281,13 +289,13 @@ export function CustomerBookingsView({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9A6B32]">
               <KeyRound className="w-4 h-4" />
-              Passwordless Verification Required
+              One-Time Code Verification
             </div>
             <h2 className="font-display text-xl font-semibold text-[#111318]">
               Verify your email or phone to view bookings
             </h2>
             <p className="text-sm text-stone-600 leading-relaxed">
-              Bookings are never exposed from a phone number or reference alone. Complete a time-limited, single-use OTP to access your own records.
+              For your privacy, booking history is protected with a single-use verification code sent to your contact.
             </p>
           </div>
 

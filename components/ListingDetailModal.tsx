@@ -435,7 +435,7 @@ export function ListingDetailModal({
                 </a>
               </div>
               <p className="text-[11px] text-stone-500">
-                Watermarks are permanently burned into published photos server-side ({`SHORTLET CONNECT · Listed by: ${listing.originatorDisplayName}`}). Source originals remain private. Embedded watermarks discourage uncredited reuse but cannot prevent cropping.
+                Published photos carry the Shortlet Connect watermark ({`SHORTLET CONNECT · Listed by: ${listing.originatorDisplayName}`}) to protect verified listings.
               </p>
             </div>
 

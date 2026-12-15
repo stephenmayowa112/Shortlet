@@ -94,7 +94,7 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
               <div className="p-4 rounded-xl bg-[#F8F7F4] border border-stone-200">
                 <p className="font-display font-bold text-[#111318]">Watermarked Media</p>
                 <p className="text-xs text-stone-600 mt-1">
-                  Published listing photos carry permanent server-side attribution to discourage uncredited reuse and protect verified partners.
+                  Published listing photos carry Shortlet Connect watermarks to discourage uncredited reuse and protect verified partners.
                 </p>
               </div>
             </div>
@@ -107,18 +107,17 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
               Contact &amp; Official Support
             </h2>
             <p>
-              For booking assistance, live video inspections, partner onboarding, or urgent check-in support, contact our operational team exclusively through the official Shortlet Connect channels below.
+              For booking assistance, live video inspections, partner onboarding, or urgent check-in support, reach our team directly through the official WhatsApp desk button below.
             </p>
             <div className="p-5 rounded-xl bg-[#F8F7F4] border border-stone-200 space-y-2 text-xs">
               <p>
-                <strong className="text-[#111318]">Official WhatsApp Desk:</strong>{" "}
-                <span className="font-mono">{systemConfig.officialWhatsAppNumber}</span>
+                <strong className="text-[#111318]">Official Channel:</strong> Shortlet Connect Official WhatsApp Desk
               </p>
               <p>
-                <strong className="text-[#111318]">Support Hours:</strong> 08:00 – 22:00 WAT (Africa/Lagos), 7 days a week
+                <strong className="text-[#111318]">Support Hours:</strong> 08:00 – 22:00 WAT (West Africa Time), 7 days a week
               </p>
               <p>
-                <strong className="text-[#111318]">Compliance &amp; Disputes:</strong> Escalated issues are reviewed directly by the Super Admin with full audit logging.
+                <strong className="text-[#111318]">Dispute Review:</strong> Escalated booking issues are reviewed directly by our senior team.
               </p>
             </div>
             <a
@@ -127,8 +126,8 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800"
             >
-              <MessageCircle className="w-4 h-4" />
-              Chat With Us on Official WhatsApp
+              <MessageCircle className="w-4 h-4 text-[#D4A259]" />
+              Chat Official WhatsApp Desk
             </a>
           </>
         )}
@@ -191,7 +190,7 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
             </h2>
             <ul className="list-disc pl-5 space-y-2.5">
               <li>
-                <strong>Server-Verified Payment Confirmation:</strong> A booking is confirmed only after server-side Paystack transaction verification (or a documented Super Admin payment exception). Browser redirects alone never confirm a reservation.
+                <strong>Verified Payment Confirmation:</strong> A booking is confirmed only after your Paystack payment is verified. Leaving or returning from the checkout page alone does not confirm a reservation.
               </li>
               <li>
                 <strong>Transparent Service Charge Schedule:</strong>
@@ -202,10 +201,10 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
                 </ul>
               </li>
               <li>
-                <strong>Refundable Caution Deposit:</strong> Where applicable, caution deposits are held strictly as a refundable customer liability (not platform revenue). Post-checkout release or documented deduction proposals are reviewed and approved by the Super Admin with an auditable refund reference.
+                <strong>Refundable Caution Deposit:</strong> Where applicable, caution deposits are held strictly as a refundable security deposit and returned after checkout inspection, minus any documented damages.
               </li>
               <li>
-                <strong>Cancellations &amp; Rescheduling:</strong> Check-in times are tracked in West Africa Time (Africa/Lagos). Guests should notify their assigned Operational Admin via official WhatsApp at least 48 hours prior to check-in for rescheduling or cancellation review.
+                <strong>Cancellations &amp; Rescheduling:</strong> Check-in times are tracked in West Africa Time (WAT). Guests should message our Official WhatsApp Desk at least 48 hours before check-in for rescheduling or cancellation review.
               </li>
             </ul>
           </>

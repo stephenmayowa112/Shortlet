@@ -57,7 +57,7 @@ export function PortalsContainer() {
             Partner &amp; Admin Portals
           </h1>
           <p className="text-sm text-stone-600 mt-1 max-w-2xl">
-            Every workspace enforces strict server-aligned role boundaries: partners see only their own listings, operational admins coordinate enquiries and bookings without owner private numbers, and the Super Admin governs approvals, finance, and audit logs.
+            Every workspace enforces strict server-aligned RBAC/RLS role boundaries and database-level slot locks: partners see only their own listings, operational admins coordinate enquiries and bookings without owner private numbers, and the Super Admin governs approvals, finance, and audit logs.
           </p>
         </div>
 

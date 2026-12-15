@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import {
   Search,
@@ -15,9 +15,11 @@ import {
   Building2,
   Car,
   Ship,
+  ArrowRight,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { filterPublicListings } from "@/lib/domain/search";
+import { formatNairaFromKobo } from "@/lib/domain/pricing";
 import type {
   ApartmentSpecs,
   BoatSpecs,
@@ -45,8 +47,10 @@ export function MarketplaceView({
   onSelectListing,
   onNavigateToPortals,
 }: MarketplaceViewProps) {
-  const { publicListings, featureCatalogue, guestSavedIds, toggleGuestSave } =
+  const { publicListings, featureCatalogue, guestSavedIds, toggleGuestSave, systemConfig } =
     useMarketplace();
+
+  const collectionRef = useRef<HTMLElement | null>(null);
 
   const [category, setCategory] = useState<ListingCategory | "all">("all");
   const [keyword, setKeyword] = useState("");
@@ -59,6 +63,16 @@ export function MarketplaceView({
   const [djAllowedOnly, setDjAllowedOnly] = useState(false);
   const [minGatheringCapacity, setMinGatheringCapacity] = useState("");
   const [mobileSearchExpanded, setMobileSearchExpanded] = useState(false);
+
+  const officialWaDigits = systemConfig.officialWhatsAppNumber.replace(/\D/g, "") || "2348090001234";
+  const officialWaUrl = `https://wa.me/${officialWaDigits}?text=${encodeURIComponent(
+    "Hello Shortlet Connect, I would like to book a verified apartment or request a live video inspection."
+  )}`;
+
+  const handleBookVerifiedApartment = () => {
+    setCategory("apartment");
+    collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const activeCatalogue = useMemo(
     () =>
@@ -187,9 +201,29 @@ export function MarketplaceView({
               >
                 Verified shortlets, executive cars, and private yachts — coordinated by one dedicated desk.
               </h1>
-              <p className="text-sm sm:text-base text-stone-200/90 max-w-2xl leading-relaxed">
-                Every listing is manually vetted before publication. Request an admin-hosted live video inspection, receive an itemised quote with upfront fees, and pay securely through Paystack.
+              <p className="text-sm sm:text-base text-stone-100 font-medium max-w-2xl leading-relaxed">
+                Verified only. See apartment on live video before you pay. No double booking.
               </p>
+
+              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleBookVerifiedApartment}
+                  className="inline-flex items-center justify-center gap-2 px-7 min-h-[52px] rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-[#111318] font-bold text-sm sm:text-base shadow-xl transition-colors"
+                >
+                  Book Verified Apartment
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <a
+                  href={officialWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 min-h-[52px] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm font-semibold text-sm sm:text-base transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#D4A259]" />
+                  Chat on WhatsApp
+                </a>
+              </div>
             </motion.div>
 
             {/* Mobile Compact Search Trigger (expands full panel on click; desktop always shows full panel) */}
@@ -352,7 +386,7 @@ export function MarketplaceView({
                 <div className="mt-4 pt-4 border-t border-stone-200 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs text-stone-600">
-                      Matches verified apartment features and amenities. Unspecified features are never treated as present.
+                      Filter by verified apartment features and house rules.
                     </p>
                     <button
                       type="button"
@@ -516,14 +550,18 @@ export function MarketplaceView({
       </section>
 
       {/* 3. Approved Inventory Collection Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section
+        id="featured-collection"
+        ref={collectionRef}
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 scroll-mt-20"
+      >
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111318] tracking-tight">
               Featured Collection
             </h2>
             <p className="text-sm text-stone-600 mt-1">
-              Showing {filteredListings.length} of {publicListings.length} curated listing
+              Showing {filteredListings.length} of {publicListings.length} verified listing
               {publicListings.length === 1 ? "" : "s"}.
             </p>
           </div>
@@ -545,7 +583,7 @@ export function MarketplaceView({
               No listings match those exact filters
             </p>
             <p className="text-sm text-stone-600 max-w-md mx-auto">
-              Shortlet Connect only matches verified, explicitly declared attributes. Try removing one constraint or broadening your location.
+              Try removing a filter or searching another area.
             </p>
             <button
               type="button"
@@ -559,24 +597,34 @@ export function MarketplaceView({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredListings.map((listing) => {
               const isSaved = guestSavedIds.includes(listing.listingId);
+              const basisLabel =
+                listing.category === "apartment"
+                  ? "/ night"
+                  : listing.category === "car"
+                  ? "/ day"
+                  : "/ hour";
 
               const metaParts: string[] = [
                 listing.category.charAt(0).toUpperCase() + listing.category.slice(1),
                 listing.area,
               ];
 
+              let shortHeadlinePrefix = listing.area;
               if (listing.category === "apartment" && listing.specs) {
                 const s = listing.specs as ApartmentSpecs;
                 metaParts.push(`${s.bedrooms} Beds`);
+                shortHeadlinePrefix = `${s.bedrooms}-Bed ${listing.area}`;
                 if (listing.rules?.maxGatheringGuests) {
                   metaParts.push(`Up to ${listing.rules.maxGatheringGuests} guests`);
                 }
               } else if (listing.category === "car" && listing.specs) {
                 const s = listing.specs as CarSpecs;
                 metaParts.push(s.chauffeurIncluded ? "Chauffeur included" : "Self-drive");
+                shortHeadlinePrefix = `${s.makeModel} (${listing.area})`;
               } else if (listing.category === "boat" && listing.specs) {
                 const s = listing.specs as BoatSpecs;
                 metaParts.push(`Up to ${s.passengerCapacity} passengers`);
+                shortHeadlinePrefix = `${s.vesselType} (${listing.area})`;
               }
 
               const featureSummary = listing.featureIds
@@ -662,18 +710,31 @@ export function MarketplaceView({
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-stone-100 flex items-center justify-between gap-3">
-                      <p className="text-xs font-medium text-stone-500">
-                        Click to view rates &amp; quote
+                    <div className="pt-3 border-t border-stone-100 space-y-2.5">
+                      <p className="text-sm font-semibold text-[#111318] leading-snug">
+                        <span>{shortHeadlinePrefix}</span>
+                        {" — "}
+                        <span className="font-mono tabular-nums">
+                          {formatNairaFromKobo(listing.rateKobo)}
+                        </span>{" "}
+                        <span className="font-normal text-stone-600">{basisLabel}</span>
+                        {" — "}
+                        <span className="text-emerald-700 font-semibold">Verified ✅</span>
                       </p>
 
-                      <button
-                        type="button"
-                        onClick={() => onSelectListing(listing, selectedFeatureIds)}
-                        className="px-4 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
-                      >
-                        View Rates &amp; Details
-                      </button>
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[11px] text-stone-500">
+                          + ₦30,000 service charge / unit
+                        </p>
+
+                        <button
+                          type="button"
+                          onClick={() => onSelectListing(listing, selectedFeatureIds)}
+                          className="px-4 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
+                        >
+                          View &amp; Book
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </article>
@@ -689,19 +750,19 @@ export function MarketplaceView({
           <div className="space-y-2">
             <Video className="w-5 h-5 text-[#9A6B32]" />
             <h3 className="font-display text-lg font-semibold text-[#111318]">
-              Admin-Run Live Video Inspections
+              See Apartment on Live Video Before You Pay
             </h3>
             <p className="text-sm text-stone-600 leading-relaxed">
-              Before paying, request a scheduled live video walkthrough coordinated by your assigned Shortlet Connect admin alongside the listing agent and on-site housekeeper.
+              Before paying, request a live video tour hosted by our team together with the agent and on-site housekeeper.
             </p>
           </div>
           <div className="space-y-2">
             <ShieldCheck className="w-5 h-5 text-[#9A6B32]" />
             <h3 className="font-display text-lg font-semibold text-[#111318]">
-              Protected Privacy & Zero Double Bookings
+              Verified Listings &amp; No Double Booking
             </h3>
             <p className="text-sm text-stone-600 leading-relaxed">
-              Exact building numbers and owner contacts stay private until booking confirmation. Database-level slot locks prevent overlapping reservations across nights, cars, and boat blocks.
+              Every stay, car, and boat is checked before going live. Confirmed dates are locked automatically so your reservation is never double-booked, and exact addresses are shared after confirmation.
             </p>
           </div>
           <div className="space-y-3">
@@ -710,14 +771,14 @@ export function MarketplaceView({
               Partner With Shortlet Connect
             </h3>
             <p className="text-sm text-stone-600 leading-relaxed">
-              Agents, property owners, and managers receive individual verified dashboards with permanent watermark attribution on every published photograph.
+              Agents, property owners, and managers get dedicated verified dashboards with watermark protection on every listing photo.
             </p>
             <button
               type="button"
               onClick={onNavigateToPortals}
               className="text-sm font-semibold text-[#9A6B32] hover:underline"
             >
-              Open Partner & Admin Portals →
+              Open Partner &amp; Admin Portals →
             </button>
           </div>
         </div>
