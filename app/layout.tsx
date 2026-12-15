@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_URL),
   title: "Shortlet Connect — Verified Apartments, Cars & Boats in Nigeria",
   description:
-    "Book approved shortlet apartments, chauffeur-driven cars, and lagoon yachts in Lagos with live video inspections and transparent Paystack checkout.",
+    "Verified only. See apartment on live video before you pay. No double booking. Book Lagos shortlet apartments, executive cars, and lagoon yachts.",
   keywords: [
     "Lagos shortlet apartments",
     "verified shortlets Nigeria",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     siteName: "Shortlet Connect",
     title: "Shortlet Connect — Verified Apartments, Cars & Boats in Nigeria",
     description:
-      "Book approved shortlet apartments, chauffeur-driven cars, and lagoon yachts in Lagos with live video inspections and transparent Paystack checkout.",
+      "Verified only. See apartment on live video before you pay. No double booking. Book Lagos shortlet apartments, executive cars, and lagoon yachts.",
     images: [
       {
         url: "/api/media/public/hero_lagos_penthouse.jpg?submitter=platform",
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Shortlet Connect — Verified Apartments, Cars & Boats in Nigeria",
     description:
-      "Book approved shortlet apartments, chauffeur-driven cars, and lagoon yachts in Lagos with live video inspections and transparent Paystack checkout.",
+      "Verified only. See apartment on live video before you pay. No double booking. Book Lagos shortlet apartments, executive cars, and lagoon yachts.",
     images: ["/api/media/public/hero_lagos_penthouse.jpg?submitter=platform"],
   },
 };
