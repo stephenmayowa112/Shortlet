@@ -171,56 +171,56 @@ export function MarketplaceView({
 
   return (
     <div className="space-y-10 sm:space-y-16 pb-12 sm:pb-20">
-      {/* 1. Architectural Hero Banner (flows naturally on mobile so search & filters never clip) */}
+      {/* 1. Architectural Hero Banner */}
       <section className="relative bg-[#111318]">
-        <div className="relative min-h-[460px] sm:min-h-[540px] w-full flex flex-col justify-end">
+        <div className="relative min-h-[390px] sm:min-h-[470px] w-full flex flex-col justify-end">
           <img
             src="/images/hero_lagos_penthouse.jpg"
             alt="Luxury penthouse terrace overlooking the Lagos Lagoon at golden hour"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/65 to-[#111318]/35" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/65 to-[#111318]/30" />
 
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-16 pb-7 sm:pb-12">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-7 sm:pb-11">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-3xl space-y-3 sm:space-y-4"
+              className="max-w-2xl space-y-2.5 sm:space-y-3"
             >
-              <p className="text-xs sm:text-sm font-medium tracking-wide text-stone-200">
-                Lagos Managed Hospitality · Apartments · Chauffeur Cars · Lagoon Yachts
+              <p className="text-xs sm:text-sm font-medium tracking-wide text-stone-300">
+                Lagos, Nigeria
               </p>
               <h1
-                className="font-display font-semibold text-white tracking-tight leading-[1.1]"
+                className="font-display font-semibold text-white tracking-tight leading-[1.08]"
                 style={{
-                  fontSize: "clamp(1.75rem, 4.2vw, 3.5rem)",
+                  fontSize: "clamp(1.85rem, 4.2vw, 3.5rem)",
                   textWrap: "balance",
                 }}
               >
-                Verified shortlets, executive cars, and private yachts — coordinated by one dedicated desk.
+                Verified stays, cars &amp; yachts.
               </h1>
-              <p className="text-sm sm:text-base text-stone-100 font-medium max-w-2xl leading-relaxed">
-                Verified only. See apartment on live video before you pay. No double booking.
+              <p className="text-sm sm:text-base text-stone-100 font-medium leading-snug">
+                Live video tour before you pay. No double booking.
               </p>
 
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   type="button"
                   onClick={handleBookVerifiedApartment}
-                  className="inline-flex items-center justify-center gap-2 px-7 min-h-[52px] rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-[#111318] font-bold text-sm sm:text-base shadow-xl transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-7 min-h-[48px] rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-[#111318] font-bold text-sm sm:text-base shadow-xl transition-colors whitespace-nowrap shrink-0"
                 >
                   Book Verified Apartment
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
                 <a
                   href={officialWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-6 min-h-[52px] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm font-semibold text-sm sm:text-base transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm font-semibold text-sm sm:text-base transition-colors whitespace-nowrap shrink-0"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#D4A259]" />
+                  <MessageCircle className="w-4 h-4 text-[#D4A259] shrink-0" />
                   Chat on WhatsApp
                 </a>
               </div>
