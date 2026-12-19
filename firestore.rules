@@ -102,9 +102,20 @@ service cloud.firestore {
         && isValidString(data.updatedAt, 10, 40);
     }
 
+    function isValidPartnerBankDetails(bank) {
+      return bank is map
+        && bank.keys().hasAll(['bankCode', 'bankName', 'accountNumber', 'accountName'])
+        && bank.keys().hasOnly(['bankCode', 'bankName', 'accountNumber', 'accountName'])
+        && isValidString(bank.bankCode, 2, 16)
+        && isValidString(bank.bankName, 2, 140)
+        && bank.accountNumber is string
+        && bank.accountNumber.matches('^[0-9]{10}$')
+        && isValidString(bank.accountName, 2, 140);
+    }
+
     function isValidPartnerProfile(data) {
-      return data.keys().hasAll(['ownerUid', 'partnerType', 'legalName', 'displayAttribution', 'email', 'phone', 'channelVerified', 'idType', 'privateIdDocRef', 'verificationStatus', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['ownerUid', 'partnerType', 'legalName', 'agencyName', 'displayAttribution', 'email', 'phone', 'channelVerified', 'idType', 'privateIdDocRef', 'verificationStatus', 'reviewNotes', 'createdAt', 'updatedAt'])
+      return data.keys().hasAll(['ownerUid', 'partnerType', 'legalName', 'displayAttribution', 'email', 'phone', 'channelVerified', 'idType', 'privateIdDocRef', 'bankDetails', 'verificationStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'partnerType', 'legalName', 'agencyName', 'displayAttribution', 'email', 'phone', 'channelVerified', 'idType', 'privateIdDocRef', 'bankDetails', 'paystackRecipientCode', 'verificationStatus', 'reviewNotes', 'createdAt', 'updatedAt'])
         && isValidId(data.ownerUid)
         && data.partnerType in ['agent', 'owner', 'manager']
         && isValidString(data.legalName, 2, 140)
@@ -115,6 +126,8 @@ service cloud.firestore {
         && data.channelVerified is bool
         && data.idType in ['nin_slip', 'international_passport', 'drivers_licence', 'pvc']
         && isValidString(data.privateIdDocRef, 3, 260)
+        && isValidPartnerBankDetails(data.bankDetails)
+        && isValidOptionalString(data, 'paystackRecipientCode', 120)
         && data.verificationStatus in ['pending_review', 'more_info_requested', 'approved', 'rejected', 'suspended']
         && isValidOptionalString(data, 'reviewNotes', 1000)
         && isValidString(data.createdAt, 10, 40)
@@ -190,13 +203,15 @@ service cloud.firestore {
       allow list: if isSuperAdmin();
       allow create: if isValidId(partnerId) && isActiveUser() && isValidPartnerProfile(incoming()) &&
         isOwner(partnerId) && incoming().ownerUid == request.auth.uid &&
+        !('paystackRecipientCode' in incoming()) &&
         incoming().channelVerified == false && incoming().verificationStatus == 'pending_review';
       allow update: if isValidId(partnerId) && isActivePartnerOwner(partnerId) && isValidPartnerProfile(incoming()) &&
         incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt &&
         incoming().channelVerified == existing().channelVerified &&
+        (!('paystackRecipientCode' in incoming()) || incoming().paystackRecipientCode == existing().paystackRecipientCode) &&
         existing().verificationStatus in ['pending_review', 'more_info_requested'] &&
         incoming().verificationStatus == 'pending_review' &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['legalName', 'agencyName', 'displayAttribution', 'phone', 'idType', 'privateIdDocRef', 'verificationStatus', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['legalName', 'agencyName', 'displayAttribution', 'phone', 'idType', 'privateIdDocRef', 'bankDetails', 'verificationStatus', 'updatedAt']);
       allow delete: if false;
     }
 

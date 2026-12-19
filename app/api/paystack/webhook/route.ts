@@ -205,6 +205,16 @@ export async function POST(req: NextRequest) {
       }
 
       if (confirmRes.outcome === "confirmed") {
+        // Resolve partnerUid from booking or server private listing and keep rental payout Pending in Escrow
+        const privateListing = booking.partnerUid
+          ? null
+          : await repos.listings.getPrivateListingById(booking.listingId);
+        const resolvedPartnerUid = booking.partnerUid ?? privateListing?.originatorUid;
+        await repos.bookings.updateBookingStatus(booking.bookingRef, "confirmed", {
+          partnerUid: resolvedPartnerUid,
+          payoutStatus: "pending",
+        });
+
         // Post separated integer-kobo ledger entries ONLY when confirmed (once)
         const existingLedger = await repos.ledger.listByBookingRef(booking.bookingRef);
         if (existingLedger.length === 0) {
@@ -232,6 +242,7 @@ export async function POST(req: NextRequest) {
 
           await postVerifiedBookingLedgerEntries(repos.ledger, {
             bookingRef: booking.bookingRef,
+            partnerUid: resolvedPartnerUid,
             quote: staffQuote,
             paystackReference: storedPayment.paymentReference,
             coordinatingAdminUid: booking.assignedAdminUid,

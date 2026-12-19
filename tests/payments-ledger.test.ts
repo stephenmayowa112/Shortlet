@@ -9,6 +9,11 @@ import { POST as initPost } from "../app/api/paystack/initialize/route";
 import { GET as callbackGet } from "../app/api/paystack/callback/route";
 import { POST as webhookPost, GET as webhookGet } from "../app/api/paystack/webhook/route";
 import { POST as reconPost } from "../app/api/reconciliation/daily/route";
+import { POST as autoCheckInPost } from "../app/api/bookings/auto-checkin/route";
+import { POST as reportIssuePost } from "../app/api/bookings/report-issue/route";
+import { POST as releasePayoutPost } from "../app/api/admin/payouts/release/route";
+import { validatePartnerBankDetails } from "../lib/domain/banks";
+import { summarizePartnerWallet } from "../lib/domain/escrow-wallet";
 import { createServerSession } from "../lib/security/session";
 
 function makeJsonReq(url: string, body: unknown, headers: Record<string, string> = {}) {
@@ -166,9 +171,19 @@ async function runTests() {
   const confirmedBooking = await getRepositories().bookings.getBooking("SC-BK-PAY-01");
   assert.equal(confirmedBooking?.status, "confirmed");
   assert.equal(confirmedBooking?.paymentVerified, true);
+  assert.equal(
+    confirmedBooking?.payoutStatus,
+    "pending",
+    "Verified principal MUST stay Pending in escrow until 2:00 PM check-in + 6h window closes"
+  );
 
   const ledgerBeforeReplay = await getRepositories().ledger.listByBookingRef("SC-BK-PAY-01");
   assert.equal(ledgerBeforeReplay.length, 6, "Expected 6 separated ledger rows");
+  assert.equal(
+    ledgerBeforeReplay.find((e) => e.category === "rental_principal")?.settlementStatus,
+    "pending",
+    "Rental principal ledger entry MUST start as pending"
+  );
 
   // Idempotent replay of exact same webhook MUST change nothing
   const replayRes = await webhookPost(makeRawWebhookReq(validRawPayload, validSig));
@@ -439,6 +454,284 @@ async function runTests() {
         },
       }),
     /Ledger invariant violated/
+  );
+
+  // -------------------------------------------------------------------------
+  // 6. Escrow Wallet, Compulsory Bank Details, 2:00 PM WAT Auto Check-In,
+  //    6-Hour Issue Freeze & Controlled Paystack Transfer Payout Release
+  // -------------------------------------------------------------------------
+  const invalidBank = validatePartnerBankDetails({
+    bankCode: "058",
+    bankName: "Guaranty Trust Bank (GTBank)",
+    accountNumber: "12345", // invalid (<10 digits)
+    accountName: "Escrow Partner",
+  });
+  assert.equal(invalidBank.ok, false, "Bank validation MUST reject non-10-digit NUBAN");
+
+  await assert.rejects(
+    () =>
+      repos.partners.savePartner({
+        ownerUid: "partner_escrow_bad",
+        partnerType: "owner",
+        legalName: "Invalid Bank Partner",
+        displayAttribution: "Bad Bank Owner",
+        email: "badbank@example.com",
+        phone: "+2348091112222",
+        channelVerified: true,
+        idType: "nin_slip",
+        privateIdDocRef: "doc_bad_bank",
+        bankDetails: {
+          bankCode: "058",
+          bankName: "Guaranty Trust Bank (GTBank)",
+          accountNumber: "999",
+          accountName: "Bad",
+        },
+        verificationStatus: "approved",
+        createdAt: "2027-04-01T10:00:00.000Z",
+        updatedAt: "2027-04-01T10:00:00.000Z",
+      }),
+    /10-digit NUBAN/
+  );
+
+  await repos.partners.savePartner({
+    ownerUid: "partner_escrow_1",
+    partnerType: "owner",
+    legalName: "Chidi Escrow Properties Ltd",
+    displayAttribution: "Chidi Estates",
+    email: "chidi@example.com",
+    phone: "+2348093334444",
+    channelVerified: true,
+    idType: "nin_slip",
+    privateIdDocRef: "doc_chidi_1",
+    bankDetails: {
+      bankCode: "058",
+      bankName: "Guaranty Trust Bank (GTBank)",
+      accountNumber: "0123456789",
+      accountName: "Chidi Escrow Properties Ltd",
+    },
+    verificationStatus: "approved",
+    createdAt: "2027-04-01T10:00:00.000Z",
+    updatedAt: "2027-04-01T10:00:00.000Z",
+  });
+
+  await repos.listings.savePrivateListing({
+    listingId: "LST-ESCROW-01",
+    originatorUid: "partner_escrow_1",
+    originatorDisplayName: "Chidi Estates",
+    category: "apartment",
+    status: "approved",
+    title: "Victoria Island Escrow Suite",
+    summary: "Luxury 2-bed waterfront suite with generator backup.",
+    city: "Lagos",
+    area: "Victoria Island",
+    rateKobo: 20_000_000,
+    cautionFeeKobo: 5_000_000,
+    rentalBasis: "per_night",
+    featureIds: ["private_pool"],
+    watermarkedPhotos: ["/api/media/public/photo1.jpg"],
+    privateOriginalMediaRefs: [],
+    duplicateFlagIds: [],
+    verifiedPropertyBadge: true,
+    createdAt: "2027-04-01T10:00:00.000Z",
+    updatedAt: "2027-04-01T10:00:00.000Z",
+  });
+
+  const escrowHoldRes = await holdPost(
+    makeJsonReq("http://localhost:3000/api/bookings/hold", {
+      listingId: "LST-ESCROW-01",
+      listingTitle: "Victoria Island Escrow Suite",
+      category: "apartment",
+      startIso: "2027-04-10T14:00:00+01:00",
+      endIso: "2027-04-12T11:00:00+01:00",
+      quantity: 2,
+      unitRateKobo: 20_000_000,
+      cautionFeeKobo: 5_000_000,
+      bookingRef: "SC-BK-ESCROW-01",
+      customerName: "Tunde Guest",
+      customerContact: "tunde@example.com",
+    })
+  );
+  assert.equal(escrowHoldRes.status, 200);
+
+  const escrowInitRes = await initPost(
+    makeJsonReq("http://localhost:3000/api/paystack/initialize", {
+      bookingRef: "SC-BK-ESCROW-01",
+      customerEmail: "tunde@example.com",
+    })
+  );
+  assert.equal(escrowInitRes.status, 200);
+  const escrowInitData = (await escrowInitRes.json()) as { reference: string; amountKobo: number };
+
+  const escrowWebhookRaw = JSON.stringify({
+    event: "charge.success",
+    data: {
+      reference: escrowInitData.reference,
+      amount: escrowInitData.amountKobo,
+      currency: "NGN",
+      status: "success",
+      metadata: { bookingRef: "SC-BK-ESCROW-01" },
+      paid_at: "2027-04-05T10:00:00.000Z",
+    },
+  });
+  const escrowWebhookRes = await webhookPost(
+    makeRawWebhookReq(escrowWebhookRaw, paystackAdapter.signPayload(escrowWebhookRaw))
+  );
+  assert.equal(escrowWebhookRes.status, 200);
+
+  const escrowBookingConfirmed = await repos.bookings.getBooking("SC-BK-ESCROW-01");
+  assert.equal(escrowBookingConfirmed?.partnerUid, "partner_escrow_1");
+  assert.equal(escrowBookingConfirmed?.payoutStatus, "pending");
+
+  // Before 2:00 PM WAT (12:59 PM WAT = 11:59Z) -> stays confirmed, no auto check-in yet
+  const before2pmRes = await autoCheckInPost(
+    makeJsonReq(
+      "http://localhost:3000/api/bookings/auto-checkin",
+      { nowIso: "2027-04-10T11:59:00.000Z" },
+      { authorization: `Bearer ${mfaSess.token}` }
+    )
+  );
+  assert.equal(before2pmRes.status, 200);
+  const before2pmJson = (await before2pmRes.json()) as { autoCheckedInRefs: string[] };
+  assert.equal(before2pmJson.autoCheckedInRefs.includes("SC-BK-ESCROW-01"), false);
+  assert.equal((await repos.bookings.getBooking("SC-BK-ESCROW-01"))?.status, "confirmed");
+
+  // At 2:00 PM WAT (14:00+01:00 = 13:00:00Z) -> transitions to checked_in & opens 6h issue window until 19:00Z (8:00 PM WAT)
+  const at2pmRes = await autoCheckInPost(
+    makeJsonReq(
+      "http://localhost:3000/api/bookings/auto-checkin",
+      { nowIso: "2027-04-10T13:00:00.000Z" },
+      { authorization: `Bearer ${mfaSess.token}` }
+    )
+  );
+  assert.equal(at2pmRes.status, 200);
+  const at2pmJson = (await at2pmRes.json()) as { autoCheckedInRefs: string[] };
+  assert.equal(at2pmJson.autoCheckedInRefs.includes("SC-BK-ESCROW-01"), true);
+
+  const checkedInBooking = await repos.bookings.getBooking("SC-BK-ESCROW-01");
+  assert.equal(checkedInBooking?.status, "checked_in");
+  assert.equal(checkedInBooking?.autoCheckedIn, true);
+  assert.equal(checkedInBooking?.checkedInAtIso, "2027-04-10T13:00:00.000Z");
+  assert.equal(checkedInBooking?.issueWindowClosesAtIso, "2027-04-10T19:00:00.000Z");
+  assert.equal(checkedInBooking?.payoutStatus, "pending");
+
+  // Payout attempt inside 6-hour window (15:00Z = 4:00 PM WAT) MUST be rejected with 409
+  const earlyReleaseRes = await releasePayoutPost(
+    makeJsonReq(
+      "http://localhost:3000/api/admin/payouts/release",
+      {
+        bookingRef: "SC-BK-ESCROW-01",
+        reason: "Trying early payout during 6h issue window",
+        nowIso: "2027-04-10T15:00:00.000Z",
+      },
+      { authorization: `Bearer ${mfaSess.token}` }
+    )
+  );
+  assert.equal(earlyReleaseRes.status, 409, "Payout inside 6h window MUST be blocked");
+
+  // Customer reports an issue inside the 6h window (15:30Z) -> freezes escrow payout as held_dispute
+  await repos.users.saveUser({
+    uid: "cust_tunde_1",
+    role: "customer",
+    status: "active",
+    displayName: "Tunde Guest",
+    email: "tunde@example.com",
+    mfaEnforced: false,
+    createdAt: "2027-04-01T10:00:00.000Z",
+    updatedAt: "2027-04-01T10:00:00.000Z",
+  });
+  const custSess = createServerSession({
+    uid: "cust_tunde_1",
+    role: "customer",
+    verifiedContact: "tunde@example.com",
+    mfaVerified: false,
+  });
+  const issueRes = await reportIssuePost(
+    makeJsonReq(
+      "http://localhost:3000/api/bookings/report-issue",
+      {
+        bookingRef: "SC-BK-ESCROW-01",
+        summary: "AC in master bedroom not cooling on check-in.",
+        severity: "high",
+        nowIso: "2027-04-10T15:30:00.000Z",
+      },
+      { authorization: `Bearer ${custSess.token}` }
+    )
+  );
+  assert.equal(issueRes.status, 200);
+  const issueJson = (await issueRes.json()) as {
+    issue: { issueId: string };
+    booking: { payoutStatus: string };
+    insideSixHourWindow: boolean;
+  };
+  assert.equal(issueJson.insideSixHourWindow, true);
+  assert.equal(issueJson.booking.payoutStatus, "held_dispute");
+
+  // Even after 6h passes (20:00Z = 9:00 PM WAT), open dispute keeps payout frozen (409)
+  const frozenReleaseRes = await releasePayoutPost(
+    makeJsonReq(
+      "http://localhost:3000/api/admin/payouts/release",
+      {
+        bookingRef: "SC-BK-ESCROW-01",
+        reason: "Attempt payout while issue open",
+        nowIso: "2027-04-10T20:00:00.000Z",
+      },
+      { authorization: `Bearer ${mfaSess.token}` }
+    )
+  );
+  assert.equal(frozenReleaseRes.status, 409, "Open SupportIssue MUST keep escrow payout frozen");
+
+  // Close the support issue -> Super Admin MFA release succeeds via Paystack Transfer
+  const savedIssue = await repos.supportIssues.getIssue(issueJson.issue.issueId);
+  assert.ok(savedIssue);
+  await repos.supportIssues.saveIssue({
+    ...savedIssue,
+    status: "closed",
+    resolutionNotes: "Technician replaced AC capacitor and guest confirmed cooling.",
+    updatedAt: "2027-04-10T19:30:00.000Z",
+  });
+
+  const releasedRes = await releasePayoutPost(
+    makeJsonReq(
+      "http://localhost:3000/api/admin/payouts/release",
+      {
+        bookingRef: "SC-BK-ESCROW-01",
+        reason: "2 PM check-in + 6h clean window verified after AC fix",
+        nowIso: "2027-04-10T20:00:00.000Z",
+      },
+      { authorization: `Bearer ${mfaSess.token}` }
+    )
+  );
+  assert.equal(releasedRes.status, 200);
+  const releasedJson = (await releasedRes.json()) as {
+    released: boolean;
+    booking: { payoutStatus: string; payoutTransferRef: string };
+    transfer: { transferCode: string; reference: string; amountKobo: number };
+    ledgerEntry: { category: string; amountKobo: number; partnerUid?: string };
+  };
+  assert.equal(releasedJson.released, true);
+  assert.equal(releasedJson.booking.payoutStatus, "released");
+  assert.match(releasedJson.transfer.transferCode, /^TRF_SC_/);
+  assert.equal(releasedJson.transfer.amountKobo, 40_000_000);
+  assert.equal(releasedJson.ledgerEntry.category, "partner_rental_payout");
+  assert.equal(releasedJson.ledgerEntry.partnerUid, "partner_escrow_1");
+
+  const updatedPartner = await repos.partners.getPartner("partner_escrow_1");
+  assert.match(updatedPartner?.paystackRecipientCode ?? "", /^RCP_SC_058_6789$/);
+
+  const walletSummary = summarizePartnerWallet({
+    partnerUid: "partner_escrow_1",
+    partnerProfile: updatedPartner,
+    bookings: await repos.bookings.listAll(),
+    ledgerEntries: await repos.ledger.listAll(),
+    supportIssues: await repos.supportIssues.listAll(),
+    nowIso: "2027-04-10T20:05:00.000Z",
+  });
+  assert.equal(walletSummary.bankConfigured, true);
+  assert.equal(walletSummary.pendingKobo, 0);
+  assert.equal(walletSummary.heldDisputeKobo, 0);
+  assert.equal(walletSummary.paidOutKobo, 40_000_000);
+  console.log(
+    "PASS [integration:escrow-wallet]: Compulsory bank details, 2 PM WAT auto check-in, 6h window freeze & Paystack transfer release verified"
   );
 
   console.log("ALL PAYMENTS, WEBHOOK, RECONCILIATION & LEDGER TESTS PASSED.");

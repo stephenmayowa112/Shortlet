@@ -3,9 +3,12 @@
 import React, { useMemo, useState } from "react";
 import {
   Award,
+  Building2,
   CheckCircle2,
   ClipboardList,
+  Clock,
   RefreshCw,
+  Send,
   Settings,
   ShieldCheck,
   UserCheck,
@@ -13,6 +16,11 @@ import {
   Wallet,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import {
+  canReleasePartnerPayout,
+  computeScheduledCheckInIso,
+  resolveBookingPayoutState,
+} from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type { FeatureGroup, LedgerEntry } from "@/lib/types";
 
@@ -26,6 +34,7 @@ export function SuperAdminPortal() {
     staffAccounts,
     bookings,
     ledgerEntries,
+    supportIssues,
     featureCatalogue,
     auditLogs,
     systemConfig,
@@ -37,6 +46,8 @@ export function SuperAdminPortal() {
     addOperationalAdmin,
     approveCautionRefund,
     markLedgerSettled,
+    runAutoCheckInCycle,
+    releasePartnerPayout,
     upsertFeatureCatalogueItem,
     toggleFeatureActive,
     updateSystemConfig,
@@ -68,13 +79,16 @@ export function SuperAdminPortal() {
     [staffAccounts]
   );
 
-  // Separated Financial Totals (FIN-02)
+  // Separated Financial & Escrow Totals (FIN-02)
   const ledgerSummary = useMemo(() => {
     const sums = {
       collected: 0,
       pending: 0,
       payable: 0,
       paid: 0,
+      escrowPendingPrincipal: 0,
+      escrowHeldDispute: 0,
+      escrowReadyRelease: 0,
       cautionLiability: 0,
       adminAllocation: 0,
       founderAllocation: 0,
@@ -90,8 +104,15 @@ export function SuperAdminPortal() {
       if (e.category === "founder_allocation") sums.founderAllocation += e.amountKobo;
       if (e.category === "ads_ops_allocation") sums.adsOpsAllocation += e.amountKobo;
     }
+    for (const b of bookings) {
+      if (!b.paymentVerified || b.status === "cancelled") continue;
+      const pState = resolveBookingPayoutState({ booking: b, supportIssues });
+      if (pState === "held_dispute") sums.escrowHeldDispute += b.rentalPrincipalKobo;
+      else if (pState === "ready_for_payout") sums.escrowReadyRelease += b.rentalPrincipalKobo;
+      else if (pState === "pending") sums.escrowPendingPrincipal += b.rentalPrincipalKobo;
+    }
     return sums;
-  }, [ledgerEntries]);
+  }, [bookings, ledgerEntries, supportIssues]);
 
   const handleRunReconciliation = async () => {
     setReconciling(true);
@@ -223,6 +244,16 @@ export function SuperAdminPortal() {
 
                   <p className="text-xs font-mono text-stone-600 bg-[#F8F7F4] px-3 py-2 rounded-lg border border-stone-200">
                     Super Admin Private ID Ref ({p.idType.replace(/_/g, " ")}): {p.privateIdDocRef}
+                  </p>
+                  <p className="text-xs font-mono text-stone-700 bg-[#F8F7F4] px-3 py-2 rounded-lg border border-stone-200 flex flex-wrap items-center gap-2">
+                    <Building2 className="w-3.5 h-3.5 text-[#9A6B32]" />
+                    <span>
+                      Compulsory Bank: {p.bankDetails.bankName} ({p.bankDetails.bankCode}) ·{" "}
+                      {p.bankDetails.accountNumber} · {p.bankDetails.accountName}
+                    </span>
+                    {p.paystackRecipientCode && (
+                      <span className="text-emerald-700">· Recipient: {p.paystackRecipientCode}</span>
+                    )}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -574,15 +605,21 @@ export function SuperAdminPortal() {
           {/* Summary KPI Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-stone-200 rounded-xl p-4">
-              <p className="text-xs text-stone-500">Collected Ledger Entries</p>
-              <p className="font-mono text-xl font-bold text-[#111318] mt-1 tabular-nums">
-                {formatNairaFromKobo(ledgerSummary.collected)}
+              <p className="text-xs text-stone-500">Pending in Paystack Escrow</p>
+              <p className="font-mono text-xl font-bold text-[#9A6B32] mt-1 tabular-nums">
+                {formatNairaFromKobo(ledgerSummary.escrowPendingPrincipal)}
+              </p>
+              <p className="text-[11px] text-rose-700 font-mono mt-0.5 tabular-nums">
+                Dispute Frozen: {formatNairaFromKobo(ledgerSummary.escrowHeldDispute)}
               </p>
             </div>
             <div className="bg-white border border-stone-200 rounded-xl p-4">
-              <p className="text-xs text-stone-500">Payable (Principal / Staff)</p>
-              <p className="font-mono text-xl font-bold text-[#9A6B32] mt-1 tabular-nums">
-                {formatNairaFromKobo(ledgerSummary.payable + ledgerSummary.pending)}
+              <p className="text-xs text-stone-500">Ready for Transfer Release</p>
+              <p className="font-mono text-xl font-bold text-emerald-700 mt-1 tabular-nums">
+                {formatNairaFromKobo(ledgerSummary.escrowReadyRelease)}
+              </p>
+              <p className="text-[11px] text-stone-500 font-mono mt-0.5 tabular-nums">
+                Paid Out: {formatNairaFromKobo(ledgerSummary.paid)}
               </p>
             </div>
             <div className="bg-white border border-stone-200 rounded-xl p-4">
@@ -601,15 +638,15 @@ export function SuperAdminPortal() {
             </div>
           </div>
 
-          {/* Paystack Reconciliation & No-Escrow Governance Note */}
+          {/* Paystack Merchant Escrow & Controlled Transfer Governance */}
           <div className="bg-white border border-stone-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#111318] flex items-center gap-2">
                 <Wallet className="w-4 h-4 text-[#9A6B32]" />
-                Daily Paystack Reconciliation & Manual Settlement Governance
+                Paystack Merchant Escrow, Daily Reconciliation &amp; Controlled Transfer Payouts
               </p>
               <p className="text-xs text-stone-600">
-                Ledger allocations are recorded separately for bookkeeping. V1 does not assume regulated escrow or automatic bank mass-payouts — payouts are executed manually and audited below.
+                100% of guest checkout settles into the central Paystack merchant balance (no automatic Subaccounts/Splits). Partner rental principal stays Pending until 2:00 PM WAT check-in and 6 dispute-free hours, then releases via Super Admin Paystack Transfers API.
               </p>
               {reconciliationResult && (
                 <p className="text-xs font-mono text-emerald-800 pt-1">{reconciliationResult}</p>
@@ -624,6 +661,103 @@ export function SuperAdminPortal() {
               <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? "animate-spin" : ""}`} />
               Run Daily Reconciliation
             </button>
+          </div>
+
+          {/* Partner Escrow & Controlled Payout Release Queue */}
+          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
+                <Clock className="w-4 h-4 text-[#9A6B32]" />
+                Partner Escrow Holdings &amp; Controlled Payout Queue
+              </h4>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = runAutoCheckInCycle();
+                  if (res.autoCheckedInRefs.length === 0) {
+                    notify("No bookings awaiting 2:00 PM WAT auto check-in right now.");
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 text-[#111318]"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Run 2:00 PM Check-In Sync
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {bookings
+                .filter((b) => b.paymentVerified && b.status !== "cancelled")
+                .map((b) => {
+                  const partner = b.partnerUid
+                    ? partnerProfiles.find((p) => p.ownerUid === b.partnerUid) ?? null
+                    : null;
+                  const bIssues = supportIssues.filter((i) => i.bookingRef === b.bookingRef);
+                  const eligibility = canReleasePartnerPayout({
+                    booking: b,
+                    partnerProfile: partner,
+                    supportIssues: bIssues,
+                  });
+                  const scheduledCheckIn = computeScheduledCheckInIso(b.startIso, b.category);
+
+                  return (
+                    <div
+                      key={b.bookingRef}
+                      className="p-3.5 rounded-lg bg-[#F8F7F4] border border-stone-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-1">
+                        <p className="font-mono font-semibold text-[#111318]">
+                          {b.bookingRef} · {b.listingTitle} · Principal:{" "}
+                          {formatNairaFromKobo(b.rentalPrincipalKobo)}
+                        </p>
+                        <p className="text-stone-600">
+                          Partner: {partner?.displayAttribution ?? b.partnerUid ?? "Unassigned"} ·{" "}
+                          {partner?.bankDetails
+                            ? `${partner.bankDetails.bankName} (${partner.bankDetails.accountNumber})`
+                            : "Missing Bank Details"}{" "}
+                          · 2 PM Check-In: {formatAfricaLagos(b.checkedInAtIso ?? scheduledCheckIn)} WAT
+                        </p>
+                        <p
+                          className={`font-medium ${
+                            eligibility.payoutStatus === "released"
+                              ? "text-emerald-700"
+                              : eligibility.payoutStatus === "held_dispute"
+                              ? "text-rose-700"
+                              : eligibility.eligible
+                              ? "text-emerald-800"
+                              : "text-amber-800"
+                          }`}
+                        >
+                          {eligibility.reason}
+                        </p>
+                      </div>
+
+                      <div className="shrink-0 flex items-center gap-2">
+                        {eligibility.payoutStatus === "released" ? (
+                          <span className="font-mono font-semibold text-emerald-700">
+                            Released ({b.payoutTransferRef ?? "Paid"})
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={!eligibility.eligible}
+                            onClick={() =>
+                              releasePartnerPayout(
+                                b.bookingRef,
+                                "2:00 PM WAT check-in and 6-hour dispute-free window verified; controlled Paystack Transfer approved."
+                              )
+                            }
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <Send className="w-3.5 h-3.5" />
+                            Release via Paystack Transfer
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+            </div>
           </div>
 
           {/* Caution Deposit Refund Approvals (FIN-03) */}

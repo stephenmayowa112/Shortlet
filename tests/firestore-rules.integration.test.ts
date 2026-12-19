@@ -125,6 +125,12 @@ async function seedEmulatorData(env: RulesTestEnvironment) {
         channelVerified: true,
         idType: "nin_slip",
         privateIdDocRef: `id_doc_${uid}`,
+        bankDetails: {
+          bankCode: "058",
+          bankName: "Guaranty Trust Bank (GTBank)",
+          accountNumber: "0123456789",
+          accountName: `Legal ${uid}`,
+        },
         verificationStatus: status,
         createdAt: NOW,
         updatedAt: NOW,
@@ -651,6 +657,12 @@ async function run() {
           channelVerified: true, // forbidden on client create!
           idType: "nin_slip",
           privateIdDocRef: "id_new",
+          bankDetails: {
+            bankCode: "058",
+            bankName: "Guaranty Trust Bank (GTBank)",
+            accountNumber: "0123456789",
+            accountName: "New Partner",
+          },
           verificationStatus: "pending_review",
           createdAt: NOW,
           updatedAt: NOW,

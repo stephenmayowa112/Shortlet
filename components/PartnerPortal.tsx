@@ -3,8 +3,10 @@
 import React, { useMemo, useState } from "react";
 import {
   AlertCircle,
+  Building2,
   Check,
   CheckCircle2,
+  Clock,
   Film,
   ImagePlus,
   Loader2,
@@ -13,8 +15,11 @@ import {
   ShieldAlert,
   Upload,
   UserPlus,
+  Wallet,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import { NIGERIAN_BANKS, findNigerianBankByCode, validatePartnerBankDetails } from "@/lib/domain/banks";
+import { summarizePartnerWallet } from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type {
   AcceptedIdType,
@@ -33,6 +38,8 @@ export function PartnerPortal() {
     setActivePartnerUid,
     privateListings,
     bookings,
+    ledgerEntries,
+    supportIssues,
     featureCatalogue,
     systemConfig,
     registerPartnerProfile,
@@ -57,6 +64,17 @@ export function PartnerPortal() {
     () => bookings.filter((b) => b.partnerUid === activePartner?.ownerUid),
     [bookings, activePartner?.ownerUid]
   );
+
+  const walletSummary = useMemo(() => {
+    if (!activePartner) return null;
+    return summarizePartnerWallet({
+      partnerUid: activePartner.ownerUid,
+      partnerProfile: activePartner,
+      bookings,
+      ledgerEntries,
+      supportIssues,
+    });
+  }, [activePartner, bookings, ledgerEntries, supportIssues]);
 
   const activeFeatures = useMemo(
     () => featureCatalogue.filter((f) => f.active).sort((a, b) => a.sortOrder - b.sortOrder),
@@ -117,6 +135,9 @@ export function PartnerPortal() {
   const [regPassword, setRegPassword] = useState("");
   const [regIdType, setRegIdType] = useState<AcceptedIdType>("nin_slip");
   const [regIdFileName, setRegIdFileName] = useState<string>("");
+  const [regBankCode, setRegBankCode] = useState<string>(NIGERIAN_BANKS[0]?.code ?? "058");
+  const [regAccountNumber, setRegAccountNumber] = useState("");
+  const [regAccountName, setRegAccountName] = useState("");
   const [regOtpRequested, setRegOtpRequested] = useState(false);
   const [regChallengeId, setRegChallengeId] = useState<string | null>(null);
   const [regDemoOtp, setRegDemoOtp] = useState<string | null>(null);
@@ -417,6 +438,18 @@ export function PartnerPortal() {
       return;
     }
 
+    const selectedBank = findNigerianBankByCode(regBankCode);
+    const bankCheck = validatePartnerBankDetails({
+      bankCode: regBankCode,
+      bankName: selectedBank?.name ?? "",
+      accountNumber: regAccountNumber,
+      accountName: regAccountName,
+    });
+    if (!bankCheck.ok) {
+      setRegError(`Compulsory bank details required: ${bankCheck.error}`);
+      return;
+    }
+
     const ownerUid = `partner_${Date.now().toString(36)}`;
     registerPartnerProfile({
       ownerUid,
@@ -429,6 +462,7 @@ export function PartnerPortal() {
       channelVerified: true,
       idType: regIdType,
       privateIdDocRef: `private_kyc/${ownerUid}/${regIdType}_${regIdFileName}`,
+      bankDetails: bankCheck.sanitized,
     });
 
     setRegLegalName("");
@@ -437,6 +471,8 @@ export function PartnerPortal() {
     setRegPhone("");
     setRegPassword("");
     setRegIdFileName("");
+    setRegAccountNumber("");
+    setRegAccountName("");
     setRegOtpCode("");
     setRegOtpRequested(false);
     setRegChannelVerified(false);
@@ -471,8 +507,14 @@ export function PartnerPortal() {
             </span>
           </div>
           <p className="mt-1 text-xs text-stone-500">
-            Strict partner isolation active: you can only view your own submitted listings and relevant booking updates.
+            Strict partner isolation active: you can only view your own submitted listings, escrow wallet, and booking updates.
           </p>
+          {activePartner?.bankDetails && (
+            <p className="mt-1.5 text-xs font-mono text-stone-700 inline-flex items-center gap-1.5">
+              <Building2 className="w-3.5 h-3.5 text-[#9A6B32]" />
+              Payout Account: {activePartner.bankDetails.bankName} · {activePartner.bankDetails.accountNumber} ({activePartner.bankDetails.accountName})
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
@@ -532,6 +574,61 @@ export function PartnerPortal() {
                   New or suspended partner accounts cannot submit listings until manually approved or reactivated by the Super Admin.
                   {activePartner?.reviewNotes ? ` Review note: ${activePartner.reviewNotes}` : ""}
                 </p>
+              </div>
+            </div>
+          )}
+
+          {/* Integrated Virtual Escrow Wallet Summary */}
+          {walletSummary && (
+            <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
+                    <Wallet className="w-4 h-4 text-[#9A6B32]" />
+                    Partner Virtual Wallet &amp; Paystack Escrow Holdings
+                  </h3>
+                  <p className="text-xs text-stone-500 mt-0.5">
+                    Guest payments stay <strong>Pending</strong> in Paystack Escrow until automatic 2:00 PM WAT check-in and the 6-hour dispute-free window complete.
+                  </p>
+                </div>
+                <span className="text-xs font-mono text-stone-600">
+                  Bank Verified: {walletSummary.bankConfigured ? "Yes" : "Missing"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="p-3.5 rounded-lg bg-[#F8F7F4] border border-stone-200">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800 flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" /> Pending (Escrow)
+                  </p>
+                  <p className="font-mono text-lg font-bold text-[#111318] mt-1 tabular-nums">
+                    {formatNairaFromKobo(walletSummary.pendingKobo)}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-lg bg-rose-50/60 border border-rose-200">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-800">
+                    Frozen (Open Dispute)
+                  </p>
+                  <p className="font-mono text-lg font-bold text-rose-900 mt-1 tabular-nums">
+                    {formatNairaFromKobo(walletSummary.heldDisputeKobo)}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-lg bg-emerald-50/60 border border-emerald-200">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
+                    Ready for Release
+                  </p>
+                  <p className="font-mono text-lg font-bold text-emerald-900 mt-1 tabular-nums">
+                    {formatNairaFromKobo(walletSummary.availableForPayoutKobo)}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-lg bg-white border border-stone-200">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
+                    Paid Out (Transferred)
+                  </p>
+                  <p className="font-mono text-lg font-bold text-[#111318] mt-1 tabular-nums">
+                    {formatNairaFromKobo(walletSummary.paidOutKobo)}
+                  </p>
+                </div>
               </div>
             </div>
           )}
@@ -611,28 +708,45 @@ export function PartnerPortal() {
               <>
                 {/* Mobile Stacked Cards */}
                 <div className="md:hidden space-y-3">
-                  {myBookings.map((b) => (
-                    <div
-                      key={b.bookingRef}
-                      className="bg-white border border-stone-200 rounded-xl p-4 space-y-2 text-xs"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono font-semibold text-[#111318]">
-                          {b.bookingRef}
-                        </span>
-                        <span className="capitalize font-semibold text-[#9A6B32]">
-                          {b.status.replace(/_/g, " ")}
-                        </span>
+                  {myBookings.map((b) => {
+                    const walletItem = walletSummary?.items.find(
+                      (item) => item.bookingRef === b.bookingRef
+                    );
+                    const payoutLabel =
+                      walletItem?.payoutStatus === "released"
+                        ? "Released (Transferred)"
+                        : walletItem?.payoutStatus === "ready_for_payout"
+                        ? "Ready for Release"
+                        : walletItem?.payoutStatus === "held_dispute"
+                        ? "Frozen (Dispute)"
+                        : "Pending (2 PM Check-In / 6h Window)";
+
+                    return (
+                      <div
+                        key={b.bookingRef}
+                        className="bg-white border border-stone-200 rounded-xl p-4 space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono font-semibold text-[#111318]">
+                            {b.bookingRef}
+                          </span>
+                          <span className="capitalize font-semibold text-[#9A6B32]">
+                            {b.status.replace(/_/g, " ")}
+                          </span>
+                        </div>
+                        <p className="font-semibold text-sm text-[#111318]">{b.listingTitle}</p>
+                        <p className="text-[11px] font-mono text-stone-600">
+                          Escrow Payout: <strong className="text-[#111318]">{payoutLabel}</strong>
+                        </p>
+                        <div className="flex items-center justify-between text-stone-600 pt-1 border-t border-stone-100 font-mono tabular-nums">
+                          <span>{formatAfricaLagos(b.startIso)}</span>
+                          <span className="font-semibold text-[#111318]">
+                            {formatNairaFromKobo(b.rentalPrincipalKobo)}
+                          </span>
+                        </div>
                       </div>
-                      <p className="font-semibold text-sm text-[#111318]">{b.listingTitle}</p>
-                      <div className="flex items-center justify-between text-stone-600 pt-1 border-t border-stone-100 font-mono tabular-nums">
-                        <span>{formatAfricaLagos(b.startIso)}</span>
-                        <span className="font-semibold text-[#111318]">
-                          {formatNairaFromKobo(b.rentalPrincipalKobo)}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
 
                 {/* Desktop Table */}
@@ -642,29 +756,49 @@ export function PartnerPortal() {
                       <tr>
                         <th className="py-3 px-4 font-semibold">Ref</th>
                         <th className="py-3 px-4 font-semibold">Listing</th>
-                        <th className="py-3 px-4 font-semibold">Dates (WAT)</th>
+                        <th className="py-3 px-4 font-semibold">Check-In (2 PM WAT)</th>
                         <th className="py-3 px-4 font-semibold">Rental Principal</th>
-                        <th className="py-3 px-4 font-semibold">Status</th>
+                        <th className="py-3 px-4 font-semibold">Booking Status</th>
+                        <th className="py-3 px-4 font-semibold">Escrow / Payout</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-stone-100">
-                      {myBookings.map((b) => (
-                        <tr key={b.bookingRef}>
-                          <td className="py-3 px-4 font-mono font-semibold text-[#111318]">
-                            {b.bookingRef}
-                          </td>
-                          <td className="py-3 px-4 text-stone-700">{b.listingTitle}</td>
-                          <td className="py-3 px-4 font-mono text-stone-600 tabular-nums">
-                            {formatAfricaLagos(b.startIso)}
-                          </td>
-                          <td className="py-3 px-4 font-mono font-semibold text-[#111318] tabular-nums">
-                            {formatNairaFromKobo(b.rentalPrincipalKobo)}
-                          </td>
-                          <td className="py-3 px-4 capitalize font-semibold text-stone-700">
-                            {b.status.replace(/_/g, " ")}
-                          </td>
-                        </tr>
-                      ))}
+                      {myBookings.map((b) => {
+                        const walletItem = walletSummary?.items.find(
+                          (item) => item.bookingRef === b.bookingRef
+                        );
+                        const payoutLabel =
+                          walletItem?.payoutStatus === "released"
+                            ? `Released (${walletItem.transferRef ?? "paid"})`
+                            : walletItem?.payoutStatus === "ready_for_payout"
+                            ? "Ready for Release"
+                            : walletItem?.payoutStatus === "held_dispute"
+                            ? "Frozen (Dispute)"
+                            : "Pending (Escrow)";
+
+                        return (
+                          <tr key={b.bookingRef}>
+                            <td className="py-3 px-4 font-mono font-semibold text-[#111318]">
+                              {b.bookingRef}
+                            </td>
+                            <td className="py-3 px-4 text-stone-700">{b.listingTitle}</td>
+                            <td className="py-3 px-4 font-mono text-stone-600 tabular-nums">
+                              {formatAfricaLagos(
+                                b.checkedInAtIso ?? walletItem?.scheduledCheckInIso ?? b.startIso
+                              )}
+                            </td>
+                            <td className="py-3 px-4 font-mono font-semibold text-[#111318] tabular-nums">
+                              {formatNairaFromKobo(b.rentalPrincipalKobo)}
+                            </td>
+                            <td className="py-3 px-4 capitalize font-semibold text-stone-700">
+                              {b.status.replace(/_/g, " ")}
+                            </td>
+                            <td className="py-3 px-4 font-mono font-semibold text-[#9A6B32]">
+                              {payoutLabel}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -1322,6 +1456,65 @@ export function PartnerPortal() {
                 Document selected for encrypted private upload: {regIdFileName}
               </p>
             )}
+          </div>
+
+          {/* Step 3: Compulsory Payout Bank Account (Nigerian NUBAN) */}
+          <div className="p-4 rounded-xl bg-[#F8F7F4] border border-stone-200 space-y-3">
+            <p className="text-xs font-semibold text-[#111318] flex items-center gap-1.5">
+              <Building2 className="w-4 h-4 text-[#9A6B32]" />
+              Step 3: Compulsory Payout Bank Details (Nigerian NUBAN — Required)
+            </p>
+            <p className="text-xs text-stone-600">
+              Bank details are mandatory before registration can be submitted. Super Admin controlled payouts are transferred to this NUBAN account after 2:00 PM WAT check-in and the 6-hour dispute-free window.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  Bank Name <span className="text-rose-600">*</span>
+                </label>
+                <select
+                  required
+                  value={regBankCode}
+                  onChange={(e) => setRegBankCode(e.target.value)}
+                  className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg"
+                >
+                  {NIGERIAN_BANKS.map((bank) => (
+                    <option key={bank.code} value={bank.code}>
+                      {bank.name} ({bank.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  10-Digit NUBAN Account Number <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="\d{10}"
+                  maxLength={10}
+                  required
+                  value={regAccountNumber}
+                  onChange={(e) => setRegAccountNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                  placeholder="0123456789"
+                  className="w-full px-3 py-2 text-xs font-mono bg-white border border-stone-300 rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  Account Holder Name <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={regAccountName}
+                  onChange={(e) => setRegAccountName(e.target.value)}
+                  placeholder="Matches legal or business name"
+                  className="w-full px-3 py-2 text-xs bg-white border border-stone-300 rounded-lg"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="flex justify-end">

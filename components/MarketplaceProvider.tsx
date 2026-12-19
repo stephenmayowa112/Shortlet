@@ -28,6 +28,11 @@ import { toPublicListing } from "@/lib/domain/privacy";
 import { detectPotentialDuplicates } from "@/lib/domain/duplicate-detection";
 import { calculateStaffQuote, extractPricingConfig } from "@/lib/domain/pricing";
 import { transitionBookingStatus } from "@/lib/domain/booking-lifecycle";
+import { validatePartnerBankDetails } from "@/lib/domain/banks";
+import {
+  canReleasePartnerPayout,
+  evaluateEscrowAndCheckIns,
+} from "@/lib/domain/escrow-wallet";
 import { whatsappAdapter } from "@/lib/adapters/whatsapp-provider";
 import type {
   ApartmentReview,
@@ -121,6 +126,8 @@ interface MarketplaceContextValue {
   proposeCautionAction: (bookingRef: string, action: "release_proposed" | "deduction_proposed" | "disputed", deductionKobo: number, notes: string) => void;
   approveCautionRefund: (bookingRef: string, refundRef: string, reason: string) => void;
   markLedgerSettled: (entryId: string, status: LedgerEntry["settlementStatus"], reason: string) => void;
+  runAutoCheckInCycle: (nowIsoOverride?: string) => { autoCheckedInRefs: string[]; updatedRefs: string[] };
+  releasePartnerPayout: (bookingRef: string, reason: string, nowIsoOverride?: string) => { ok: boolean; error?: string; transferRef?: string };
 
   // Actions — Messaging & Inspections
   recordInboundEnquiry: (params: { customerName: string; customerContact: string; text: string; providerMessageId: string }) => { created: boolean; duplicate: boolean; ticketRef?: string };
@@ -134,6 +141,7 @@ interface MarketplaceContextValue {
   submitApartmentReview: (params: { bookingRef: string; listingId: string; authorDisplayName: string; rating: number; comment: string }) => { ok: boolean; error?: string };
   moderateReview: (reviewId: string, status: ApartmentReview["moderationStatus"], reason: string) => void;
   createSupportIssue: (params: { bookingRef: string; listingId: string; severity: SupportIssue["severity"]; summary: string }) => void;
+  reportCustomerBookingIssue: (params: { bookingRef: string; summary: string; severity?: SupportIssue["severity"]; nowIso?: string }) => { ok: boolean; error?: string; issue?: SupportIssue };
   updateSupportIssue: (issueId: string, status: SupportIssue["status"], resolutionNotes?: string) => void;
 
   // Actions — Super Admin Catalogue, Staff & Config
@@ -353,9 +361,15 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
   const registerPartnerProfile = useCallback(
     (profile: Omit<PartnerProfile, "verificationStatus" | "createdAt" | "updatedAt">) => {
+      const bankCheck = validatePartnerBankDetails(profile.bankDetails);
+      if (!bankCheck.ok) {
+        notify(bankCheck.error);
+        throw new Error(bankCheck.error);
+      }
       const now = new Date().toISOString();
       const created: PartnerProfile = {
         ...profile,
+        bankDetails: bankCheck.sanitized,
         verificationStatus: "pending_review",
         createdAt: now,
         updatedAt: now,
@@ -371,10 +385,10 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         action: "PARTNER_REGISTRATION_SUBMITTED",
         targetType: "partner_profile",
         targetId: created.ownerUid,
-        reason: `New ${created.partnerType} registration submitted with ${created.idType}; OTP channel verified=${created.channelVerified}.`,
-        afterSummary: `status=pending_review, attribution=${created.displayAttribution}`,
+        reason: `New ${created.partnerType} registration submitted with ${created.idType} and payout bank ${bankCheck.sanitized.bankName}; OTP channel verified=${created.channelVerified}.`,
+        afterSummary: `status=pending_review, attribution=${created.displayAttribution}, bank=${bankCheck.sanitized.bankCode}`,
       });
-      notify("Partner registration submitted — status is Pending Review until Super Admin approval.");
+      notify("Partner registration submitted with compulsory payout bank details — status is Pending Review.");
     },
     [appendAudit, notify]
   );
@@ -597,6 +611,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         status,
         paymentReference: params.paymentReference,
         paymentVerified: params.paymentVerifiedServerSide,
+        payoutStatus: "pending",
         cautionDepositStatus:
           staffQuote.cautionFeeKobo > 0
             ? params.paymentVerifiedServerSide
@@ -629,12 +644,13 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           {
             entryId: `${prefix}-RP`,
             bookingRef: params.bookingRef,
+            partnerUid: params.listing.originatorPartnerId,
             category: "rental_principal",
             amountKobo: staffQuote.rentalPrincipalKobo,
             currency: "NGN",
-            settlementStatus: "payable",
+            settlementStatus: "pending",
             paystackReference: params.paymentReference,
-            notes: `Main rental money for ${params.listing.listingId}`,
+            notes: `Main rental money for ${params.listing.listingId} (Pending in Escrow until 2:00 PM check-in + 6h window)`,
             createdAt: now,
           },
           {
@@ -871,6 +887,153 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       notify(`Ledger entry ${entryId} marked ${status}.`);
     },
     [appendAudit, firebaseUser?.uid, ledgerEntries, notify]
+  );
+
+  const runAutoCheckInCycle = useCallback(
+    (nowIsoOverride?: string) => {
+      const nowIso = nowIsoOverride ?? new Date().toISOString();
+      const evaluation = evaluateEscrowAndCheckIns({
+        bookings,
+        ledgerEntries,
+        supportIssues,
+        nowIso,
+      });
+
+      if (evaluation.updatedRefs.length > 0) {
+        setBookings(evaluation.bookings);
+        for (const bookingRef of evaluation.autoCheckedInRefs) {
+          const bk = evaluation.bookings.find((b) => b.bookingRef === bookingRef);
+          appendAudit({
+            actorUid: "system_auto_checkin",
+            actorRole: "system",
+            action: "AUTO_CHECKIN_2PM_WAT",
+            targetType: "booking",
+            targetId: bookingRef,
+            reason: `Automatic 2:00 PM WAT check-in processed; 6-hour issue window opened until ${bk?.issueWindowClosesAtIso ?? "N/A"}.`,
+            beforeSummary: "status=confirmed",
+            afterSummary: `status=checked_in, payoutStatus=${bk?.payoutStatus ?? "pending"}`,
+          });
+        }
+        if (evaluation.autoCheckedInRefs.length > 0) {
+          notify(
+            `Auto checked in ${evaluation.autoCheckedInRefs.length} booking(s) at 2:00 PM WAT — 6-hour guest issue window active.`
+          );
+        }
+      }
+
+      return {
+        autoCheckedInRefs: evaluation.autoCheckedInRefs,
+        updatedRefs: evaluation.updatedRefs,
+      };
+    },
+    [appendAudit, bookings, ledgerEntries, notify, supportIssues]
+  );
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const evaluation = evaluateEscrowAndCheckIns({
+        bookings,
+        ledgerEntries,
+        supportIssues,
+        nowIso: new Date().toISOString(),
+      });
+      if (evaluation.updatedRefs.length > 0) {
+        setBookings(evaluation.bookings);
+      }
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, [bookings, ledgerEntries, supportIssues]);
+
+  const releasePartnerPayout = useCallback(
+    (bookingRef: string, reason: string, nowIsoOverride?: string) => {
+      const nowIso = nowIsoOverride ?? new Date().toISOString();
+      const target = bookings.find((b) => b.bookingRef === bookingRef);
+      if (!target) {
+        return { ok: false, error: "Booking not found." };
+      }
+      const partnerProfile = target.partnerUid
+        ? partnerProfiles.find((p) => p.ownerUid === target.partnerUid) ?? null
+        : null;
+      const bookingIssues = supportIssues.filter((i) => i.bookingRef === bookingRef);
+      const eligibility = canReleasePartnerPayout({
+        booking: target,
+        partnerProfile,
+        supportIssues: bookingIssues,
+        nowIso,
+      });
+
+      if (!eligibility.eligible || !partnerProfile) {
+        notify(eligibility.reason);
+        return { ok: false, error: eligibility.reason };
+      }
+
+      const approverUid = firebaseUser?.uid ?? "super_admin_01";
+      const transferRef = `TRF_SC_${bookingRef}_${Date.now().toString(36).toUpperCase()}`;
+      const recipientCode =
+        partnerProfile.paystackRecipientCode ??
+        `RCP_SC_${partnerProfile.ownerUid.toUpperCase()}`;
+
+      if (!partnerProfile.paystackRecipientCode) {
+        setPartnerProfiles((prev) =>
+          prev.map((p) =>
+            p.ownerUid === partnerProfile.ownerUid
+              ? { ...p, paystackRecipientCode: recipientCode, updatedAt: nowIso }
+              : p
+          )
+        );
+      }
+
+      setBookings((prev) =>
+        prev.map((b) =>
+          b.bookingRef === bookingRef
+            ? {
+                ...b,
+                payoutStatus: "released",
+                payoutReleasedAtIso: nowIso,
+                payoutTransferRef: transferRef,
+                payoutApproverUid: approverUid,
+                updatedAt: nowIso,
+              }
+            : b
+        )
+      );
+
+      setLedgerEntries((prev) => [
+        {
+          entryId: `LED-PAY-${Date.now().toString(36).toUpperCase()}`,
+          bookingRef,
+          partnerUid: partnerProfile.ownerUid,
+          category: "partner_rental_payout",
+          amountKobo: target.rentalPrincipalKobo,
+          currency: "NGN",
+          settlementStatus: "paid",
+          paystackReference: transferRef,
+          notes: `Controlled Paystack Transfer to ${partnerProfile.bankDetails.bankName} (${partnerProfile.bankDetails.accountNumber}): ${reason.trim()}`,
+          createdAt: nowIso,
+        },
+        ...prev.map((e) =>
+          e.bookingRef === bookingRef && e.category === "rental_principal"
+            ? { ...e, settlementStatus: "paid" as const }
+            : e
+        ),
+      ]);
+
+      appendAudit({
+        actorUid: approverUid,
+        actorRole: "super_admin",
+        action: "PARTNER_PAYOUT_RELEASED",
+        targetType: "booking",
+        targetId: bookingRef,
+        reason: reason.trim(),
+        beforeSummary: `payoutStatus=${target.payoutStatus ?? "pending"}`,
+        afterSummary: `payoutStatus=released, transferRef=${transferRef}, bank=${partnerProfile.bankDetails.bankName}`,
+      });
+      notify(
+        `Controlled Paystack payout ${transferRef} released to ${partnerProfile.bankDetails.accountName} (${partnerProfile.bankDetails.bankName}).`
+      );
+      return { ok: true, transferRef };
+    },
+    [appendAudit, bookings, firebaseUser?.uid, notify, partnerProfiles, supportIssues]
   );
 
   const recordInboundEnquiry = useCallback(
@@ -1204,6 +1367,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         issueId: `SUP-${Date.now().toString(36).toUpperCase()}`,
         bookingRef: params.bookingRef,
         listingId: params.listingId,
+        reportedByUid: activeOpsAdminUid,
+        reportedByRole: "operational_admin",
         assignedAdminUid: activeOpsAdminUid,
         severity: params.severity,
         summary: params.summary.trim(),
@@ -1211,10 +1376,101 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         createdAt: now,
         updatedAt: now,
       };
-      setSupportIssues((prev) => [created, ...prev]);
-      notify(`Support issue ${created.issueId} logged against ${params.bookingRef}.`);
+      const nextIssues = [created, ...supportIssues];
+      setSupportIssues(nextIssues);
+      setBookings((prev) =>
+        evaluateEscrowAndCheckIns({
+          bookings: prev,
+          ledgerEntries,
+          supportIssues: nextIssues,
+          nowIso: now,
+        }).bookings
+      );
+      appendAudit({
+        actorUid: activeOpsAdminUid,
+        actorRole: "operational_admin",
+        action: "ESCROW_FROZEN_ISSUE_REPORTED",
+        targetType: "booking",
+        targetId: params.bookingRef,
+        reason: params.summary.trim(),
+        afterSummary: `issueId=${created.issueId}, payoutStatus=held_dispute`,
+      });
+      notify(`Support issue ${created.issueId} logged against ${params.bookingRef}; partner payout frozen in Escrow.`);
     },
-    [activeOpsAdminUid, notify]
+    [activeOpsAdminUid, appendAudit, ledgerEntries, notify, supportIssues]
+  );
+
+  const reportCustomerBookingIssue = useCallback(
+    (params: {
+      bookingRef: string;
+      summary: string;
+      severity?: SupportIssue["severity"];
+      nowIso?: string;
+    }) => {
+      const now = params.nowIso ?? new Date().toISOString();
+      const booking = bookings.find((b) => b.bookingRef === params.bookingRef);
+      if (!booking) {
+        return { ok: false, error: "Booking not found." };
+      }
+      if (!booking.paymentVerified || booking.status === "cancelled") {
+        return { ok: false, error: "Issues can only be reported on paid, active bookings." };
+      }
+      if (booking.payoutStatus === "released") {
+        return {
+          ok: false,
+          error: "Partner payout has already been released. Contact Concierge Support for assistance.",
+        };
+      }
+      if (
+        booking.issueWindowClosesAtIso &&
+        Date.parse(now) >= Date.parse(booking.issueWindowClosesAtIso)
+      ) {
+        return {
+          ok: false,
+          error: "The 6-hour post-check-in issue-reporting window has closed. Contact Concierge Support.",
+        };
+      }
+      const trimmed = params.summary.trim();
+      if (trimmed.length < 5) {
+        return { ok: false, error: "Please enter at least 5 characters describing the issue." };
+      }
+
+      const created: SupportIssue = {
+        issueId: `ISS-${Date.now().toString(36).toUpperCase()}`,
+        bookingRef: booking.bookingRef,
+        listingId: booking.listingId,
+        reportedByUid: customerSession?.contact ?? booking.customerContact,
+        reportedByRole: "customer",
+        assignedAdminUid: booking.assignedAdminUid ?? activeOpsAdminUid,
+        severity: params.severity ?? "high",
+        summary: trimmed,
+        status: "escalated",
+        createdAt: now,
+        updatedAt: now,
+      };
+      const nextIssues = [created, ...supportIssues];
+      setSupportIssues(nextIssues);
+      setBookings((prev) =>
+        evaluateEscrowAndCheckIns({
+          bookings: prev,
+          ledgerEntries,
+          supportIssues: nextIssues,
+          nowIso: now,
+        }).bookings
+      );
+      appendAudit({
+        actorUid: customerSession?.contact ?? booking.customerContact,
+        actorRole: "customer",
+        action: "ESCROW_FROZEN_ISSUE_REPORTED",
+        targetType: "booking",
+        targetId: booking.bookingRef,
+        reason: trimmed,
+        afterSummary: `issueId=${created.issueId}, payoutStatus=held_dispute`,
+      });
+      notify("Issue reported — partner escrow payout has been automatically frozen for Admin review.");
+      return { ok: true, issue: created };
+    },
+    [activeOpsAdminUid, appendAudit, bookings, customerSession?.contact, ledgerEntries, notify, supportIssues]
   );
 
   const updateSupportIssue = useCallback(
@@ -1224,22 +1480,29 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         return;
       }
       const now = new Date().toISOString();
-      setSupportIssues((prev) =>
-        prev.map((s) =>
-          s.issueId === issueId
-            ? {
-                ...s,
-                status,
-                severity: status === "escalated" ? "escalated_super_admin" : s.severity,
-                resolutionNotes: resolutionNotes ?? s.resolutionNotes,
-                updatedAt: now,
-              }
-            : s
-        )
+      const nextIssues = supportIssues.map((s) =>
+        s.issueId === issueId
+          ? {
+              ...s,
+              status,
+              severity: status === "escalated" ? "escalated_super_admin" : s.severity,
+              resolutionNotes: resolutionNotes ?? s.resolutionNotes,
+              updatedAt: now,
+            }
+          : s
+      );
+      setSupportIssues(nextIssues);
+      setBookings((prev) =>
+        evaluateEscrowAndCheckIns({
+          bookings: prev,
+          ledgerEntries,
+          supportIssues: nextIssues,
+          nowIso: now,
+        }).bookings
       );
       notify(`Support issue ${issueId} updated to ${status}.`);
     },
-    [notify]
+    [ledgerEntries, notify, supportIssues]
   );
 
   const upsertFeatureCatalogueItem = useCallback(
@@ -1407,6 +1670,8 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     proposeCautionAction,
     approveCautionRefund,
     markLedgerSettled,
+    runAutoCheckInCycle,
+    releasePartnerPayout,
     recordInboundEnquiry,
     assignTicket,
     linkTicketToListing,
@@ -1416,6 +1681,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     submitApartmentReview,
     moderateReview,
     createSupportIssue,
+    reportCustomerBookingIssue,
     updateSupportIssue,
     upsertFeatureCatalogueItem,
     toggleFeatureActive,

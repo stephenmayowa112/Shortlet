@@ -4,12 +4,15 @@ import type {
   BookingRecord,
   BookingStatus,
   EnquiryTicket,
+  PartnerProfile,
   PrivateListingRecord,
   PublicListing,
+  SupportIssue,
   SystemConfig,
 } from "@/lib/types";
 import { expandDeterministicSlotIds } from "@/lib/repositories/firestore-availability-repo";
-import { INITIAL_PRIVATE_LISTINGS } from "@/lib/seed-data";
+import { INITIAL_PARTNER_PROFILES, INITIAL_PRIVATE_LISTINGS } from "@/lib/seed-data";
+import { validatePartnerBankDetails } from "@/lib/domain/banks";
 import { toPublicListing } from "@/lib/domain/privacy";
 import type {
   AppendLedgerInput,
@@ -22,12 +25,14 @@ import type {
   ImmutableLedgerRecord,
   LedgerRepository,
   ListingsRepository,
+  PartnersRepository,
   PaymentConfirmationResult,
   PaymentsRepository,
   RepositoryBundle,
   StoredIdentityDocument,
   StoredPaymentRecord,
   StoredUserAccount,
+  SupportIssuesRepository,
   TicketsRepository,
   UsersRepository,
 } from "@/lib/repositories/types";
@@ -72,6 +77,8 @@ export function createInMemoryRepositories(options?: {
   const ledgerEntries: ImmutableLedgerRecord[] = [];
   const tickets = new Map<string, EnquiryTicket>();
   const users = new Map<string, StoredUserAccount>();
+  const partners = new Map<string, PartnerProfile>();
+  const supportIssues = new Map<string, SupportIssue>();
   const auditLogs: AuditLogEntry[] = [];
   const identityDocs = new Map<string, StoredIdentityDocument>();
   let systemConfig: SystemConfig = { ...DEFAULT_CONFIG };
@@ -83,6 +90,12 @@ export function createInMemoryRepositories(options?: {
       if (pub) {
         publicListings.set(pub.listingId, pub);
       }
+    }
+    for (const partner of INITIAL_PARTNER_PROFILES) {
+      partners.set(partner.ownerUid, {
+        ...partner,
+        bankDetails: { ...partner.bankDetails },
+      });
     }
   }
 
@@ -307,6 +320,10 @@ export function createInMemoryRepositories(options?: {
       );
     },
 
+    async listAll() {
+      return Array.from(bookings.values()).map((b) => ({ ...b }));
+    },
+
     async saveBooking(booking) {
       bookings.set(booking.bookingRef, { ...booking });
     },
@@ -372,6 +389,7 @@ export function createInMemoryRepositories(options?: {
           input.entryId ??
           `LED-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex")}`,
         bookingRef: input.bookingRef,
+        partnerUid: input.partnerUid,
         category: input.category,
         amountKobo: input.amountKobo,
         currency: input.currency,
@@ -502,6 +520,47 @@ export function createInMemoryRepositories(options?: {
     },
   };
 
+  const partnersRepo: PartnersRepository = {
+    async getPartner(ownerUid) {
+      const p = partners.get(ownerUid);
+      return p ? { ...p, bankDetails: { ...p.bankDetails } } : null;
+    },
+    async savePartner(profile) {
+      const bankCheck = validatePartnerBankDetails(profile.bankDetails);
+      if (!bankCheck.ok) {
+        throw new Error(`Compulsory partner bank details invalid: ${bankCheck.error}`);
+      }
+      partners.set(profile.ownerUid, {
+        ...profile,
+        bankDetails: { ...bankCheck.sanitized },
+      });
+    },
+    async listAll() {
+      return Array.from(partners.values()).map((p) => ({
+        ...p,
+        bankDetails: { ...p.bankDetails },
+      }));
+    },
+  };
+
+  const supportIssuesRepo: SupportIssuesRepository = {
+    async getIssue(issueId) {
+      const issue = supportIssues.get(issueId);
+      return issue ? { ...issue } : null;
+    },
+    async saveIssue(issue) {
+      supportIssues.set(issue.issueId, { ...issue });
+    },
+    async listByBookingRef(bookingRef) {
+      return Array.from(supportIssues.values())
+        .filter((i) => i.bookingRef === bookingRef)
+        .map((i) => ({ ...i }));
+    },
+    async listAll() {
+      return Array.from(supportIssues.values()).map((i) => ({ ...i }));
+    },
+  };
+
   return {
     listings: listingsRepo,
     bookings: bookingsRepo,
@@ -509,6 +568,8 @@ export function createInMemoryRepositories(options?: {
     ledger: ledgerRepo,
     tickets: ticketsRepo,
     users: usersRepo,
+    partners: partnersRepo,
+    supportIssues: supportIssuesRepo,
     audit: auditRepo,
     identityDocs: identityDocsRepo,
     config: configRepo,

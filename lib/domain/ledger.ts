@@ -30,10 +30,11 @@ export async function postVerifiedBookingLedgerEntries(
     quote: StaffFinancialBreakdown;
     paystackReference: string;
     coordinatingAdminUid?: string;
+    partnerUid?: string;
     nowIso?: string;
   }
 ): Promise<LedgerPostSummary> {
-  const { quote, bookingRef, paystackReference, coordinatingAdminUid, nowIso } = params;
+  const { quote, bookingRef, paystackReference, coordinatingAdminUid, partnerUid, nowIso } = params;
   const { internalAllocations } = quote;
 
   const allocationsSumKobo =
@@ -52,12 +53,13 @@ export async function postVerifiedBookingLedgerEntries(
   entries.push(
     await ledgerRepo.appendEntry({
       bookingRef,
+      partnerUid,
       category: "rental_principal",
       amountKobo: quote.rentalPrincipalKobo,
       currency: "NGN",
-      settlementStatus: "collected",
+      settlementStatus: "pending",
       paystackReference,
-      notes: "Rental principal collected via server-verified Paystack payment",
+      notes: "Rental principal held in Paystack merchant escrow (Pending until 2 PM WAT check-in + 6h clean window)",
       createdAt: nowIso,
     })
   );
@@ -166,6 +168,42 @@ export async function postCautionRefundPayout(
     settlementStatus: "paid",
     paystackReference: params.refundTransactionRef.trim(),
     notes: `Approved by ${params.approverUid.trim()}: ${params.reason.trim()}`,
+    createdAt: params.nowIso,
+  });
+}
+
+/**
+ * Records an audited controlled Paystack Transfer release of rental principal to an approved partner's bank account.
+ */
+export async function postPartnerControlledPayout(
+  ledgerRepo: LedgerRepository,
+  params: {
+    bookingRef: string;
+    partnerUid: string;
+    amountKobo: number;
+    approverUid: string;
+    transferRef: string;
+    reason: string;
+    nowIso?: string;
+  }
+): Promise<ImmutableLedgerRecord> {
+  if (!Number.isInteger(params.amountKobo) || params.amountKobo <= 0) {
+    throw new Error("Partner payout amount must be a positive integer in kobo.");
+  }
+  if (!params.partnerUid.trim() || !params.approverUid.trim() || !params.transferRef.trim()) {
+    throw new Error(
+      "Controlled partner payout requires partnerUid, approverUid, and traceable transferRef."
+    );
+  }
+  return ledgerRepo.appendEntry({
+    bookingRef: params.bookingRef,
+    partnerUid: params.partnerUid.trim(),
+    category: "partner_rental_payout",
+    amountKobo: params.amountKobo,
+    currency: "NGN",
+    settlementStatus: "paid",
+    paystackReference: params.transferRef.trim(),
+    notes: `Controlled payout released by ${params.approverUid.trim()}: ${params.reason.trim()}`,
     createdAt: params.nowIso,
   });
 }

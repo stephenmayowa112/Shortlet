@@ -8,6 +8,10 @@
     {
       "path": "/api/identity-docs/purge",
       "schedule": "0 1 * * *"
+    },
+    {
+      "path": "/api/bookings/auto-checkin",
+      "schedule": "0 * * * *"
     }
   ]
 }

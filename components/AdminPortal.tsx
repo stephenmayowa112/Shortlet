@@ -5,8 +5,10 @@ import {
   AlertTriangle,
   Calendar,
   CheckCircle2,
+  Clock,
   Link2,
   MessageSquare,
+  RefreshCw,
   Search,
   Send,
   ShieldAlert,
@@ -14,6 +16,10 @@ import {
   Video,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import {
+  computeScheduledCheckInIso,
+  resolveBookingPayoutState,
+} from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import { toOperationalAdminListing } from "@/lib/domain/privacy";
 import { filterPublicListings } from "@/lib/domain/search";
@@ -46,6 +52,7 @@ export function AdminPortal() {
     replyToTicket,
     updateBookingState,
     proposeCautionAction,
+    runAutoCheckInCycle,
     updateInspection,
     moderateReview,
     createSupportIssue,
@@ -145,20 +152,35 @@ export function AdminPortal() {
     }
   };
 
-  // Permitted Finance summary (operational admin sees principal + service charge, NOT global config edits)
+  // Permitted Finance summary (operational admin sees Pending vs Held vs Released Escrow Principal)
   const financeTotals = useMemo(() => {
     return myBookings.reduce(
       (acc, b) => {
-        if (b.paymentVerified) {
-          acc.principal += b.rentalPrincipalKobo;
+        if (b.paymentVerified && b.status !== "cancelled") {
+          const payoutState = resolveBookingPayoutState({
+            booking: b,
+            supportIssues,
+          });
+          if (payoutState === "released") acc.releasedPrincipal += b.rentalPrincipalKobo;
+          else if (payoutState === "held_dispute") acc.heldDisputePrincipal += b.rentalPrincipalKobo;
+          else if (payoutState === "ready_for_payout") acc.readyPrincipal += b.rentalPrincipalKobo;
+          else acc.pendingPrincipal += b.rentalPrincipalKobo;
+
           acc.serviceCharge += b.serviceChargeKobo;
           acc.caution += b.cautionFeeKobo;
         }
         return acc;
       },
-      { principal: 0, serviceCharge: 0, caution: 0 }
+      {
+        pendingPrincipal: 0,
+        heldDisputePrincipal: 0,
+        readyPrincipal: 0,
+        releasedPrincipal: 0,
+        serviceCharge: 0,
+        caution: 0,
+      }
     );
-  }, [myBookings]);
+  }, [myBookings, supportIssues]);
 
   return (
     <div className="space-y-8">
@@ -429,6 +451,28 @@ export function AdminPortal() {
           {/* TAB 2: Assigned Bookings & Caution Proposals (BOOK-02, FIN-03) */}
           {tab === "bookings" && (
             <div className="space-y-4">
+              <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs text-stone-600 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#9A6B32]" />
+                  <span>
+                    Verified bookings automatically check in at <strong>2:00 PM WAT</strong>, opening a <strong>6-hour issue window</strong>. Rental principal shows as <strong>Pending</strong> until clean completion.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const res = runAutoCheckInCycle();
+                    if (res.autoCheckedInRefs.length === 0) {
+                      notify("Escrow and 2:00 PM WAT check-in schedule is up to date.");
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white shrink-0"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  Sync 2:00 PM Check-Ins
+                </button>
+              </div>
+
               {myBookings.map((b) => {
                 const nextOptions: BookingStatus[] =
                   b.status === "confirmed"
@@ -440,6 +484,11 @@ export function AdminPortal() {
                     : b.status === "awaiting_payment"
                     ? ["confirmed", "cancelled"]
                     : [];
+                const payoutState = resolveBookingPayoutState({
+                  booking: b,
+                  supportIssues,
+                });
+                const scheduledCheckInIso = computeScheduledCheckInIso(b.startIso, b.category);
 
                 return (
                   <div
@@ -459,6 +508,12 @@ export function AdminPortal() {
                           Guest: {b.customerName} ({b.customerContact}) ·{" "}
                           {formatAfricaLagos(b.startIso)} → {formatAfricaLagos(b.endIso)}
                         </p>
+                        <p className="text-[11px] font-mono text-stone-600 mt-1">
+                          2 PM Auto Check-In: {formatAfricaLagos(b.checkedInAtIso ?? scheduledCheckInIso)} WAT
+                          {b.issueWindowClosesAtIso
+                            ? ` · 6h Issue Window Closes: ${formatAfricaLagos(b.issueWindowClosesAtIso)} WAT`
+                            : ""}
+                        </p>
                       </div>
                       <div className="text-right font-mono tabular-nums">
                         <p className="text-sm font-bold text-[#111318]">
@@ -466,6 +521,9 @@ export function AdminPortal() {
                         </p>
                         <p className="text-xs capitalize text-[#9A6B32] font-semibold">
                           {b.status.replace(/_/g, " ")}
+                        </p>
+                        <p className="text-[11px] capitalize text-stone-600 mt-0.5">
+                          Escrow: {payoutState.replace(/_/g, " ")}
                         </p>
                       </div>
                     </div>
@@ -940,28 +998,47 @@ export function AdminPortal() {
           {/* TAB 7: Permitted Operational Finance View */}
           {tab === "finance" && (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white border border-stone-200 rounded-xl p-5">
-                  <p className="text-xs text-stone-500">Assigned Rental Principal (Verified)</p>
+                  <p className="text-xs text-amber-800 font-semibold">
+                    Pending in Escrow (2 PM Check-In / 6h Window)
+                  </p>
                   <p className="font-mono text-2xl font-bold text-[#111318] mt-1 tabular-nums">
-                    {formatNairaFromKobo(financeTotals.principal)}
+                    {formatNairaFromKobo(financeTotals.pendingPrincipal)}
                   </p>
                 </div>
                 <div className="bg-white border border-stone-200 rounded-xl p-5">
-                  <p className="text-xs text-stone-500">Assigned Gross Service Charges</p>
-                  <p className="font-mono text-2xl font-bold text-[#111318] mt-1 tabular-nums">
-                    {formatNairaFromKobo(financeTotals.serviceCharge)}
+                  <p className="text-xs text-rose-800 font-semibold">
+                    Frozen (Open Dispute)
+                  </p>
+                  <p className="font-mono text-2xl font-bold text-rose-900 mt-1 tabular-nums">
+                    {formatNairaFromKobo(financeTotals.heldDisputePrincipal)}
                   </p>
                 </div>
                 <div className="bg-white border border-stone-200 rounded-xl p-5">
-                  <p className="text-xs text-stone-500">Held Caution Liabilities</p>
+                  <p className="text-xs text-emerald-800 font-semibold">
+                    Ready / Released Principal
+                  </p>
                   <p className="font-mono text-2xl font-bold text-[#111318] mt-1 tabular-nums">
-                    {formatNairaFromKobo(financeTotals.caution)}
+                    {formatNairaFromKobo(
+                      financeTotals.readyPrincipal + financeTotals.releasedPrincipal
+                    )}
+                  </p>
+                </div>
+                <div className="bg-white border border-stone-200 rounded-xl p-5">
+                  <p className="text-xs text-stone-500">
+                    Service Charges / Held Caution
+                  </p>
+                  <p className="font-mono text-base font-bold text-[#111318] mt-1.5 tabular-nums">
+                    Svc: {formatNairaFromKobo(financeTotals.serviceCharge)}
+                    <span className="block text-xs text-stone-600 font-normal mt-0.5">
+                      Caution: {formatNairaFromKobo(financeTotals.caution)}
+                    </span>
                   </p>
                 </div>
               </div>
               <p className="text-xs text-stone-500">
-                Global financial configuration, Paystack reconciliation, and final caution deposit refund releases require Super Admin authorization.
+                Guest funds remain marked Pending until 2:00 PM WAT automatic check-in and the 6-hour dispute-free window complete. Controlled Paystack Transfer releases and caution refunds require Super Admin authorization.
               </p>
             </div>
           )}

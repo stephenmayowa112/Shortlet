@@ -32,12 +32,23 @@
         "channelVerified": { "type": "boolean" },
         "idType": { "type": "string", "enum": ["nin_slip", "international_passport", "drivers_licence", "pvc"] },
         "privateIdDocRef": { "type": "string", "minLength": 3, "maxLength": 260 },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "bankName": { "type": "string", "minLength": 2, "maxLength": 140 },
+            "bankCode": { "type": "string", "minLength": 2, "maxLength": 16 },
+            "accountNumber": { "type": "string", "pattern": "^[0-9]{10}$" },
+            "accountName": { "type": "string", "minLength": 2, "maxLength": 140 }
+          },
+          "required": ["bankName", "bankCode", "accountNumber", "accountName"]
+        },
+        "paystackRecipientCode": { "type": "string", "maxLength": 120 },
         "verificationStatus": { "type": "string", "enum": ["pending_review", "more_info_requested", "approved", "rejected", "suspended"] },
         "reviewNotes": { "type": "string", "maxLength": 1000 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["ownerUid", "partnerType", "legalName", "displayAttribution", "email", "phone", "channelVerified", "idType", "privateIdDocRef", "verificationStatus", "createdAt", "updatedAt"]
+      "required": ["ownerUid", "partnerType", "legalName", "displayAttribution", "email", "phone", "channelVerified", "idType", "privateIdDocRef", "bankDetails", "verificationStatus", "createdAt", "updatedAt"]
     },
     "PublicListing": {
       "title": "PublicListing",
@@ -161,6 +172,13 @@
         "paymentReference": { "type": "string", "maxLength": 120 },
         "paymentVerified": { "type": "boolean" },
         "cautionDepositStatus": { "type": "string", "enum": ["not_applicable", "pending_collection", "collected", "release_proposed", "deduction_proposed", "refunded", "disputed"] },
+        "checkedInAtIso": { "type": "string", "format": "date-time" },
+        "autoCheckedIn": { "type": "boolean" },
+        "issueWindowClosesAtIso": { "type": "string", "format": "date-time" },
+        "payoutStatus": { "type": "string", "enum": ["pending", "held_dispute", "ready_for_payout", "released"] },
+        "payoutReleasedAtIso": { "type": "string", "format": "date-time" },
+        "payoutTransferRef": { "type": "string", "maxLength": 120 },
+        "payoutApproverUid": { "type": "string", "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -186,11 +204,12 @@
       "type": "object",
       "properties": {
         "bookingRef": { "type": "string", "minLength": 4, "maxLength": 48 },
-        "category": { "type": "string", "enum": ["rental_principal", "service_charge_gross", "coordinating_admin_allocation", "founder_allocation", "ads_ops_allocation", "caution_deposit_liability", "caution_refund_payout"] },
+        "category": { "type": "string", "enum": ["rental_principal", "service_charge_gross", "coordinating_admin_allocation", "founder_allocation", "ads_ops_allocation", "caution_deposit_liability", "caution_refund_payout", "partner_rental_payout"] },
         "amountKobo": { "type": "integer" },
         "currency": { "type": "string", "enum": ["NGN"] },
         "settlementStatus": { "type": "string", "enum": ["pending", "collected", "payable", "paid", "disputed"] },
         "coordinatingAdminUid": { "type": "string", "maxLength": 128 },
+        "partnerUid": { "type": "string", "maxLength": 128 },
         "paystackReference": { "type": "string", "maxLength": 120 },
         "notes": { "type": "string", "maxLength": 500 },
         "createdAt": { "type": "string", "format": "date-time" }

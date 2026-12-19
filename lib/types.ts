@@ -171,6 +171,14 @@ export interface PrivateListingRecord {
   updatedAt: string;
 }
 
+export interface PartnerBankDetails {
+  bankName: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+  paystackRecipientCode?: string;
+}
+
 export interface PartnerProfile {
   ownerUid: string;
   partnerType: PartnerType;
@@ -182,11 +190,19 @@ export interface PartnerProfile {
   channelVerified: boolean;
   idType: AcceptedIdType;
   privateIdDocRef: string;
+  bankDetails: PartnerBankDetails;
+  paystackRecipientCode?: string;
   verificationStatus: PartnerVerificationStatus;
   reviewNotes?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export type BookingPayoutStatus =
+  | "pending"
+  | "held_dispute"
+  | "ready_for_payout"
+  | "released";
 
 export interface BookingStatusHistoryEntry {
   from: BookingStatus | null;
@@ -220,6 +236,13 @@ export interface BookingRecord {
   status: BookingStatus;
   paymentReference?: string;
   paymentVerified: boolean;
+  checkedInAtIso?: string;
+  autoCheckedIn?: boolean;
+  issueWindowClosesAtIso?: string;
+  payoutStatus?: BookingPayoutStatus;
+  payoutReleasedAtIso?: string;
+  payoutTransferRef?: string;
+  payoutApproverUid?: string;
   cautionDepositStatus: CautionDepositStatus;
   cautionDeductionKobo?: number;
   cautionRefundRef?: string;
@@ -231,6 +254,7 @@ export interface BookingRecord {
 
 export type LedgerCategory =
   | "rental_principal"
+  | "partner_rental_payout"
   | "service_charge_gross"
   | "coordinating_admin_allocation"
   | "founder_allocation"
@@ -241,6 +265,7 @@ export type LedgerCategory =
 export interface LedgerEntry {
   entryId: string;
   bookingRef: string;
+  partnerUid?: string;
   category: LedgerCategory;
   amountKobo: number;
   currency: "NGN";
@@ -313,6 +338,8 @@ export interface SupportIssue {
   issueId: string;
   bookingRef: string;
   listingId: string;
+  reportedByUid?: string;
+  reportedByRole?: UserRole | "system";
   assignedAdminUid?: string;
   severity: "low" | "medium" | "high" | "escalated_super_admin";
   summary: string;
@@ -325,7 +352,7 @@ export interface SupportIssue {
 export interface AuditLogEntry {
   logId: string;
   actorUid: string;
-  actorRole: "partner" | "operational_admin" | "super_admin" | "system";
+  actorRole: UserRole | "system";
   action: string;
   targetType: string;
   targetId: string;

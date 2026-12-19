@@ -56,6 +56,36 @@ export interface StoredSandboxTx {
   paidAtIso?: string;
 }
 
+export interface TransferRecipientRequest {
+  accountName: string;
+  accountNumber: string;
+  bankCode: string;
+  currency?: "NGN";
+}
+
+export interface TransferRecipientResult {
+  recipientCode: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+}
+
+export interface TransferInitRequest {
+  amountKobo: number;
+  recipientCode: string;
+  reason: string;
+  reference: string;
+  currency?: "NGN";
+}
+
+export interface TransferInitResult {
+  transferCode: string;
+  reference: string;
+  status: "pending" | "success" | "otp" | "failed";
+  amountKobo: number;
+  currency: "NGN";
+}
+
 export interface PaymentProvider {
   initializeTransaction(req: PaymentInitRequest): Promise<PaymentInitResponse>;
   verifyTransaction(
@@ -73,6 +103,8 @@ export interface PaymentProvider {
     verification?: PaymentVerificationResult;
   }>;
   listGatewayTransactions(): Promise<StoredSandboxTx[]>;
+  createTransferRecipient(req: TransferRecipientRequest): Promise<TransferRecipientResult>;
+  initiateTransfer(req: TransferInitRequest): Promise<TransferInitResult>;
 }
 
 const PAYSTACK_API_BASE = "https://api.paystack.co";
@@ -358,6 +390,86 @@ export class LivePaystackAdapter implements PaymentProvider {
       paidAtIso: tx.paid_at,
     }));
   }
+
+  public async createTransferRecipient(
+    req: TransferRecipientRequest
+  ): Promise<TransferRecipientResult> {
+    if (!/^\d{10}$/.test(req.accountNumber.trim())) {
+      throw new Error("Paystack transfer recipient requires a 10-digit NUBAN account number.");
+    }
+    const res = await fetch(`${PAYSTACK_API_BASE}/transferrecipient`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.secretKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        type: "nuban",
+        name: req.accountName.trim(),
+        account_number: req.accountNumber.trim(),
+        bank_code: req.bankCode.trim(),
+        currency: req.currency ?? "NGN",
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const json = (await res.json()) as {
+      status?: boolean;
+      message?: string;
+      data?: { recipient_code?: string };
+    };
+    if (!res.ok || !json.status || !json.data?.recipient_code) {
+      throw new Error(json.message || "Paystack transfer recipient creation failed.");
+    }
+    return {
+      recipientCode: json.data.recipient_code,
+      bankCode: req.bankCode.trim(),
+      accountNumber: req.accountNumber.trim(),
+      accountName: req.accountName.trim(),
+    };
+  }
+
+  public async initiateTransfer(req: TransferInitRequest): Promise<TransferInitResult> {
+    if (!Number.isInteger(req.amountKobo) || req.amountKobo <= 0) {
+      throw new Error("Paystack transfer amountKobo must be a positive integer.");
+    }
+    const res = await fetch(`${PAYSTACK_API_BASE}/transfer`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.secretKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        source: "balance",
+        amount: req.amountKobo,
+        recipient: req.recipientCode,
+        reason: req.reason,
+        reference: req.reference,
+        currency: req.currency ?? "NGN",
+      }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const json = (await res.json()) as {
+      status?: boolean;
+      message?: string;
+      data?: { transfer_code?: string; reference?: string; status?: string };
+    };
+    if (!res.ok || !json.status || !json.data?.transfer_code) {
+      throw new Error(json.message || "Paystack transfer initiation failed.");
+    }
+    const status =
+      json.data.status === "success" ||
+      json.data.status === "otp" ||
+      json.data.status === "failed"
+        ? json.data.status
+        : "pending";
+    return {
+      transferCode: json.data.transfer_code,
+      reference: json.data.reference ?? req.reference,
+      status,
+      amountKobo: req.amountKobo,
+      currency: "NGN",
+    };
+  }
 }
 
 /**
@@ -618,6 +730,34 @@ export class SandboxPaystackAdapter implements PaymentProvider {
 
   public async listGatewayTransactions(): Promise<StoredSandboxTx[]> {
     return Array.from(this.transactions.values()).map((t) => ({ ...t }));
+  }
+
+  public async createTransferRecipient(
+    req: TransferRecipientRequest
+  ): Promise<TransferRecipientResult> {
+    if (!/^\d{10}$/.test(req.accountNumber.trim())) {
+      throw new Error("Paystack transfer recipient requires a 10-digit NUBAN account number.");
+    }
+    const recipientCode = `RCP_SC_${req.bankCode.trim()}_${req.accountNumber.trim().slice(-4)}`;
+    return {
+      recipientCode,
+      bankCode: req.bankCode.trim(),
+      accountNumber: req.accountNumber.trim(),
+      accountName: req.accountName.trim(),
+    };
+  }
+
+  public async initiateTransfer(req: TransferInitRequest): Promise<TransferInitResult> {
+    if (!Number.isInteger(req.amountKobo) || req.amountKobo <= 0) {
+      throw new Error("Paystack transfer amountKobo must be a positive integer.");
+    }
+    return {
+      transferCode: `TRF_SC_${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
+      reference: req.reference,
+      status: "success",
+      amountKobo: req.amountKobo,
+      currency: "NGN",
+    };
   }
 
   public resetForTests(): void {

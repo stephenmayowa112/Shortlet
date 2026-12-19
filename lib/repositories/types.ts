@@ -6,8 +6,10 @@ import type {
   LedgerCategory,
   LedgerEntry,
   ListingCategory,
+  PartnerProfile,
   PrivateListingRecord,
   PublicListing,
+  SupportIssue,
   SystemConfig,
   UserRole,
 } from "@/lib/types";
@@ -110,6 +112,7 @@ export interface BookingsRepository {
   }): Promise<{ releasedKeys: string[] }>;
   getBooking(bookingRef: string): Promise<BookingRecord | null>;
   listBookingsByContact(normalizedContact: string): Promise<BookingRecord[]>;
+  listAll(): Promise<BookingRecord[]>;
   saveBooking(booking: BookingRecord): Promise<void>;
   updateBookingStatus(
     bookingRef: string,
@@ -132,6 +135,7 @@ export interface PaymentsRepository {
 export interface AppendLedgerInput {
   entryId?: string;
   bookingRef: string;
+  partnerUid?: string;
   category: LedgerCategory | "reversal_adjustment";
   /** Integer kobo only (negative allowed ONLY for reversal_adjustment entries). */
   amountKobo: number;
@@ -193,6 +197,19 @@ export interface ConfigRepository {
   updateConfig(patch: Partial<SystemConfig>): Promise<SystemConfig>;
 }
 
+export interface PartnersRepository {
+  getPartner(ownerUid: string): Promise<PartnerProfile | null>;
+  savePartner(profile: PartnerProfile): Promise<void>;
+  listAll(): Promise<PartnerProfile[]>;
+}
+
+export interface SupportIssuesRepository {
+  getIssue(issueId: string): Promise<SupportIssue | null>;
+  saveIssue(issue: SupportIssue): Promise<void>;
+  listByBookingRef(bookingRef: string): Promise<SupportIssue[]>;
+  listAll(): Promise<SupportIssue[]>;
+}
+
 export interface RepositoryBundle {
   listings: ListingsRepository;
   bookings: BookingsRepository;
@@ -200,6 +217,8 @@ export interface RepositoryBundle {
   ledger: LedgerRepository;
   tickets: TicketsRepository;
   users: UsersRepository;
+  partners: PartnersRepository;
+  supportIssues: SupportIssuesRepository;
   audit: AuditRepository;
   identityDocs: IdentityDocsRepository;
   config: ConfigRepository;

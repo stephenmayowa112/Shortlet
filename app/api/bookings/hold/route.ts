@@ -53,6 +53,7 @@ export async function POST(req: NextRequest) {
 
     const repos = getRepositories();
     const approvedListing = await repos.listings.getPublicListingById(data.listingId);
+    const privateListing = await repos.listings.getPrivateListingById(data.listingId);
 
     // In production, refuse holds on unknown or unapproved listings (fail closed)
     if (!approvedListing && process.env.NODE_ENV === "production") {
@@ -119,6 +120,7 @@ export async function POST(req: NextRequest) {
       listingId: data.listingId,
       listingTitle: authoritativeTitle,
       category: authoritativeCategory,
+      partnerUid: privateListing?.originatorUid ?? approvedListing?.originatorPartnerId,
       customerName: data.customerName ?? "Guest Customer",
       customerContact: (data.customerContact ?? "guest@shortletconnect.ng").trim().toLowerCase(),
       startIso: data.startIso,
@@ -132,6 +134,7 @@ export async function POST(req: NextRequest) {
       customerTotalKobo: staffQuote.customerTotalKobo,
       currency: "NGN",
       paymentVerified: false,
+      payoutStatus: "pending",
       cautionDepositStatus:
         staffQuote.cautionFeeKobo > 0 ? "pending_collection" : "not_applicable",
       statusHistory: [

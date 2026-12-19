@@ -12,11 +12,17 @@ import {
   LogOut,
   ArrowRight,
   ExternalLink,
+  AlertTriangle,
+  Clock,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import {
+  computeScheduledCheckInIso,
+  isInsideIssueReportingWindow,
+} from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import { toCustomerBookingView } from "@/lib/domain/privacy";
-import type { PublicListing } from "@/lib/types";
+import type { PublicListing, SupportIssue } from "@/lib/types";
 
 interface CustomerBookingsViewProps {
   mode: "saved" | "bookings";
@@ -38,7 +44,9 @@ export function CustomerBookingsView({
     bookings,
     inspections,
     reviews,
+    supportIssues,
     submitApartmentReview,
+    reportCustomerBookingIssue,
     notify,
   } = useMarketplace();
 
@@ -55,6 +63,11 @@ export function CustomerBookingsView({
   const [reviewingBookingRef, setReviewingBookingRef] = useState<string | null>(null);
   const [reviewRating, setReviewRating] = useState<number>(5);
   const [reviewComment, setReviewComment] = useState("");
+
+  // 6-hour post-check-in issue reporting state
+  const [reportingBookingRef, setReportingBookingRef] = useState<string | null>(null);
+  const [issueSummaryDraft, setIssueSummaryDraft] = useState("");
+  const [issueSeverityDraft, setIssueSeverityDraft] = useState<SupportIssue["severity"]>("high");
 
   const savedListingObjects = useMemo(() => {
     const activeIds = customerSession
@@ -150,6 +163,22 @@ export function CustomerBookingsView({
     setReviewingBookingRef(null);
     setReviewComment("");
     setReviewRating(5);
+  };
+
+  const handleReportIssue = (e: React.FormEvent, bookingRef: string) => {
+    e.preventDefault();
+    const res = reportCustomerBookingIssue({
+      bookingRef,
+      summary: issueSummaryDraft,
+      severity: issueSeverityDraft,
+    });
+    if (!res.ok) {
+      notify(res.error ?? "Unable to submit booking issue.");
+      return;
+    }
+    setReportingBookingRef(null);
+    setIssueSummaryDraft("");
+    setIssueSeverityDraft("high");
   };
 
   if (mode === "saved") {
@@ -533,6 +562,139 @@ export function CustomerBookingsView({
                           </p>
                         </div>
                       </div>
+
+                      {/* 2:00 PM WAT Automatic Check-In & 6-Hour Issue-Reporting Window */}
+                      {bk.paymentVerified && bk.status !== "cancelled" && (() => {
+                        const scheduledCheckInIso = computeScheduledCheckInIso(
+                          bk.startIso,
+                          bk.category
+                        );
+                        const insideWindow = isInsideIssueReportingWindow(bk);
+                        const bookingIssues = supportIssues.filter(
+                          (iss) => iss.bookingRef === bk.bookingRef
+                        );
+                        const windowClosed =
+                          Boolean(bk.issueWindowClosesAtIso) &&
+                          Date.now() >= Date.parse(bk.issueWindowClosesAtIso!);
+                        const canCustomerReport =
+                          !windowClosed && bk.status !== "refunded_disputed";
+
+                        return (
+                          <div className="p-3.5 rounded-xl bg-[#F8F7F4] border border-stone-200 space-y-2.5 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 text-[#111318] font-medium">
+                                <Clock className="w-4 h-4 text-[#9A6B32]" />
+                                <span>
+                                  {bk.checkedInAtIso
+                                    ? `Checked in at ${formatAfricaLagos(bk.checkedInAtIso)} WAT${
+                                        bk.autoCheckedIn ? " (Automatic 2:00 PM WAT)" : ""
+                                      }`
+                                    : `Automatic Check-In at 2:00 PM WAT (${formatAfricaLagos(scheduledCheckInIso)} WAT)`}
+                                </span>
+                              </div>
+                              <span
+                                className={`font-semibold ${
+                                  bookingIssues.some((i) => i.status !== "closed")
+                                    ? "text-rose-700"
+                                    : insideWindow
+                                    ? "text-amber-800"
+                                    : "text-stone-600"
+                                }`}
+                              >
+                                {bookingIssues.some((i) => i.status !== "closed")
+                                  ? "Issue Logged — Escrow Held"
+                                  : bk.issueWindowClosesAtIso
+                                  ? windowClosed
+                                    ? "6-Hour Issue Window Closed"
+                                    : `6h Issue Window Closes ${formatAfricaLagos(bk.issueWindowClosesAtIso)} WAT`
+                                  : "6h Issue Window Opens at Check-In"}
+                              </span>
+                            </div>
+
+                            {bookingIssues.length > 0 && (
+                              <div className="space-y-1.5 pt-1">
+                                {bookingIssues.map((iss) => (
+                                  <div
+                                    key={iss.issueId}
+                                    className="px-3 py-2 rounded-lg bg-white border border-stone-200 flex flex-wrap items-center justify-between gap-2"
+                                  >
+                                    <span className="text-stone-700">
+                                      <strong className="font-mono">{iss.issueId}:</strong> {iss.summary}
+                                    </span>
+                                    <span className="capitalize font-semibold text-[#9A6B32]">
+                                      {iss.status}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {canCustomerReport && (
+                              reportingBookingRef === bk.bookingRef ? (
+                                <form
+                                  onSubmit={(e) => handleReportIssue(e, bk.bookingRef)}
+                                  className="space-y-2.5 pt-2 border-t border-stone-200"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <label className="font-semibold text-[#111318]">
+                                      Report Check-In or Property Issue (Freezes Partner Payout)
+                                    </label>
+                                    <select
+                                      value={issueSeverityDraft}
+                                      onChange={(e) =>
+                                        setIssueSeverityDraft(
+                                          e.target.value as SupportIssue["severity"]
+                                        )
+                                      }
+                                      className="px-2.5 py-1 bg-white border border-stone-300 rounded-lg text-xs"
+                                    >
+                                      <option value="high">High Severity</option>
+                                      <option value="medium">Medium Severity</option>
+                                      <option value="low">Low Severity</option>
+                                    </select>
+                                  </div>
+                                  <textarea
+                                    required
+                                    minLength={5}
+                                    rows={2}
+                                    value={issueSummaryDraft}
+                                    onChange={(e) => setIssueSummaryDraft(e.target.value)}
+                                    placeholder="Describe any mismatch, access delay, or maintenance defect..."
+                                    className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-xs"
+                                  />
+                                  <div className="flex justify-end gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => setReportingBookingRef(null)}
+                                      className="px-3 py-1.5 text-xs text-stone-600"
+                                    >
+                                      Cancel
+                                    </button>
+                                    <button
+                                      type="submit"
+                                      className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-700 text-white"
+                                    >
+                                      Submit &amp; Freeze Payout
+                                    </button>
+                                  </div>
+                                </form>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReportingBookingRef(bk.bookingRef);
+                                    setIssueSummaryDraft("");
+                                  }}
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:underline"
+                                >
+                                  <AlertTriangle className="w-3.5 h-3.5" />
+                                  Report Check-In / Stay Issue (6h Escrow Protection)
+                                </button>
+                              )
+                            )}
+                          </div>
+                        );
+                      })()}
 
                       {/* Verified Apartment Review Form (REV-01) */}
                       {eligibleForReview && (
