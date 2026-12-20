@@ -86,10 +86,14 @@ export async function POST(req: NextRequest) {
         if (calculation) {
           compensationId = `COMP-${crypto.randomBytes(8).toString("hex").toUpperCase()}`;
 
+          const guestTotalKobo =
+            calculation.guestRefundKobo + calculation.guestInconvenienceKobo;
+          const agentTotalKobo =
+            calculation.agentCompensationKobo + calculation.agentInconvenienceKobo;
           const affectedParty =
-            calculation.guestRefundKobo > 0 && calculation.agentCompensationKobo > 0
+            guestTotalKobo > 0 && agentTotalKobo > 0
               ? "both"
-              : calculation.guestRefundKobo > 0
+              : guestTotalKobo > 0
                 ? "guest"
                 : "agent";
 
@@ -102,7 +106,9 @@ export async function POST(req: NextRequest) {
             agentUid: booking.partnerUid,
             ownerUid: booking.partnerUid,
             guestRefundKobo: calculation.guestRefundKobo,
+            guestInconvenienceKobo: calculation.guestInconvenienceKobo,
             agentCompensationKobo: calculation.agentCompensationKobo,
+            agentInconvenienceKobo: calculation.agentInconvenienceKobo,
             totalCompensationKobo: calculation.totalCompensationKobo,
             currency: "NGN",
             status: "proposed",

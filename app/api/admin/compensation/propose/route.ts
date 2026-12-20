@@ -81,17 +81,37 @@ export async function POST(req: NextRequest) {
       overrideAmounts?.guestRefundKobo ?? calculation.guestRefundKobo;
     const agentCompensationKobo =
       overrideAmounts?.agentCompensationKobo ?? calculation.agentCompensationKobo;
+    const guestInconvenienceKobo = calculation.guestInconvenienceKobo;
+    const agentInconvenienceKobo = calculation.agentInconvenienceKobo;
+
+    // Validate amounts are non-negative
+    if (guestRefundKobo < 0 || agentCompensationKobo < 0) {
+      return NextResponse.json(
+        { error: "Compensation amounts cannot be negative" },
+        { status: 400 }
+      );
+    }
 
     const totalCompensationKobo =
       guestRefundKobo +
-      calculation.guestInconvenienceKobo +
       agentCompensationKobo +
-      calculation.agentInconvenienceKobo;
+      guestInconvenienceKobo +
+      agentInconvenienceKobo;
 
+    // Validate total compensation is positive
+    if (totalCompensationKobo <= 0) {
+      return NextResponse.json(
+        { error: "Total compensation must be greater than zero" },
+        { status: 400 }
+      );
+    }
+
+    const guestTotalKobo = guestRefundKobo + guestInconvenienceKobo;
+    const agentTotalKobo = agentCompensationKobo + agentInconvenienceKobo;
     const affectedParty =
-      guestRefundKobo > 0 && agentCompensationKobo > 0
+      guestTotalKobo > 0 && agentTotalKobo > 0
         ? "both"
-        : guestRefundKobo > 0
+        : guestTotalKobo > 0
           ? "guest"
           : "agent";
 
@@ -104,7 +124,9 @@ export async function POST(req: NextRequest) {
       agentUid,
       ownerUid: ownerUid || booking.partnerUid,
       guestRefundKobo,
+      guestInconvenienceKobo,
       agentCompensationKobo,
+      agentInconvenienceKobo,
       totalCompensationKobo,
       currency: "NGN",
       status: "proposed",

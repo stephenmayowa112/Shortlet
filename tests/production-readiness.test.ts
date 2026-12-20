@@ -14,6 +14,7 @@ import { LivePaystackAdapter } from "../lib/adapters/payment-provider";
 import { deliverOtpCode } from "../lib/adapters/otp-delivery";
 import { validateProductionReadiness } from "../lib/config/env";
 import { getRepositories, resetRepositoriesForTests } from "../lib/repositories";
+import type { CompensationRecord, DisputeRecord, PartnerViolation } from "../lib/types";
 import {
   authenticateSession,
   createServerSession,
@@ -56,6 +57,107 @@ async function runTests() {
   assert.equal(unauthDetailed.status, 401, "Detailed readiness requires Super Admin MFA or cron secret");
 
   const repos = getRepositories();
+  const protectionTimestamp = new Date().toISOString();
+  const violation: PartnerViolation = {
+    violationId: "VIOLATION-REPO-TEST",
+    partnerUid: "partner-repo-test",
+    partnerDisplayName: "Repository Test Partner",
+    violationType: "double_booking_breach",
+    severity: "major",
+    description: "Test violation persistence",
+    evidence: ["evidence-1"],
+    reportedBy: "ops_repo_test",
+    reportedByRole: "operational_admin",
+    status: "pending",
+    consequenceApplied: "none",
+    createdAt: protectionTimestamp,
+  };
+  await repos.violations.saveViolation(violation);
+  assert.deepEqual(await repos.violations.getViolation(violation.violationId), violation);
+  assert.equal((await repos.violations.listByPartner(violation.partnerUid)).length, 1);
+  violation.evidence.push("caller-mutation");
+  const savedViolation = await repos.violations.getViolation(violation.violationId);
+  savedViolation?.evidence.push("read-mutation");
+  assert.deepEqual(
+    (await repos.violations.getViolation(violation.violationId))?.evidence,
+    ["evidence-1"]
+  );
+
+  const compensation: CompensationRecord = {
+    compensationId: "COMP-REPO-TEST",
+    bookingRef: "BOOKING-REPO-TEST",
+    reason: "platform_failure",
+    affectedParty: "guest",
+    guestRefundKobo: 100,
+    guestInconvenienceKobo: 25,
+    agentCompensationKobo: 0,
+    agentInconvenienceKobo: 0,
+    totalCompensationKobo: 125,
+    currency: "NGN",
+    status: "proposed",
+    proposedBy: "ops_repo_test",
+    proposedAt: protectionTimestamp,
+    createdAt: protectionTimestamp,
+  };
+  await repos.compensations.saveCompensation(compensation);
+  assert.deepEqual(
+    await repos.compensations.getCompensation(compensation.compensationId),
+    compensation
+  );
+  await assert.rejects(
+    repos.compensations.saveCompensation({
+      ...compensation,
+      compensationId: "COMP-REPO-INVALID",
+      totalCompensationKobo: 99,
+    }),
+    /must equal the positive sum/
+  );
+  await assert.rejects(
+    repos.compensations.saveCompensation({
+      ...compensation,
+      compensationId: "COMP-REPO-NEGATIVE",
+      guestRefundKobo: -1,
+      totalCompensationKobo: 24,
+    }),
+    /guestRefundKobo must be a non-negative safe integer/
+  );
+
+  const dispute: DisputeRecord = {
+    disputeId: "DISPUTE-REPO-TEST",
+    bookingRef: "BOOKING-REPO-TEST",
+    listingId: "LISTING-REPO-TEST",
+    disputeType: "property_condition",
+    initiatedBy: "customer_repo_test",
+    initiatedByRole: "customer",
+    respondentUid: "partner-repo-test",
+    respondentRole: "partner",
+    summary: "Test dispute persistence",
+    status: "submitted",
+    priority: "low",
+    evidence: [{
+      evidenceId: "EVIDENCE-REPO-TEST",
+      submittedBy: "customer_repo_test",
+      submittedByRole: "customer",
+      evidenceType: "statement",
+      description: "Test evidence",
+      submittedAt: protectionTimestamp,
+    }],
+    escalatedToSuperAdmin: false,
+    createdAt: protectionTimestamp,
+  };
+  await repos.disputes.saveDispute(dispute);
+  assert.deepEqual(await repos.disputes.getDispute(dispute.disputeId), dispute);
+  assert.equal((await repos.disputes.listByBookingRef(dispute.bookingRef)).length, 1);
+  const originalDisputeEvidence = dispute.evidence[0];
+  assert.ok(originalDisputeEvidence);
+  originalDisputeEvidence.description = "caller mutation";
+  const savedDispute = await repos.disputes.getDispute(dispute.disputeId);
+  if (savedDispute?.evidence[0]) savedDispute.evidence[0].description = "read mutation";
+  assert.equal(
+    (await repos.disputes.getDispute(dispute.disputeId))?.evidence[0]?.description,
+    "Test evidence"
+  );
+
   await repos.users.saveUser({
     uid: "sa_health",
     role: "super_admin",

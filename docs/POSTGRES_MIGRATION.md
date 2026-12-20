@@ -20,7 +20,7 @@ The existing Firebase Auth/session flow is intentionally unchanged. Supabase is 
 5. Start the app with `npm run dev`. The runtime fails explicitly if Supabase URL or the service-role key is missing.
 6. Set `NEXT_PUBLIC_ENABLE_DEMO_SEED=false` for production. Development seed data is applied only by manually running `npx --yes tsx scripts/seed-dev.ts` after Supabase is configured.
 
-The SQL file is the initial-project schema. If an earlier version of its tables has already been deployed, back up the project and apply a reviewed additive migration for the newly added columns and functions instead of relying on `CREATE TABLE IF NOT EXISTS` to alter existing tables.
+The SQL file is the initial-project schema. If an earlier version of its tables has already been deployed, back up the project and apply reviewed additive migrations instead of relying on `CREATE TABLE IF NOT EXISTS` to alter existing tables. The protection-record tables are added by `docs/migrations/20261220_add_protection_record_tables.sql`; run that migration in the Supabase SQL Editor for projects where the original schema has already been applied.
 
 ## 2. Repository Boundary Verification
 
@@ -35,7 +35,7 @@ API routes continue using the same repository interface. The in-memory implement
 
 ---
 
-## 2. Table-by-Table PostgreSQL Schema Mapping (All 19 Collections)
+## 2. Table-by-Table PostgreSQL Schema Mapping
 
 | Firestore Collection | PostgreSQL Table | Primary Key & Foreign Keys | Notes & Split Privacy |
 |---|---|---|---|
@@ -58,6 +58,9 @@ API routes continue using the same repository interface. The in-memory implement
 | `supportIssues` | `support_issues` | `issue_id TEXT PK`, `booking_ref TEXT REFERENCES bookings(booking_ref)` | Booking-linked support escalations and mandatory resolution notes. |
 | `auditLogs` | `audit_logs` | `log_id TEXT PK` | Strictly append-only (`UPDATE` and `DELETE` revoked + trigger blocked for all roles). |
 | `systemConfig` | `system_config` | `config_key TEXT PK` | Single-row (`'default'`) runtime config (`operational_admin_cap`, `service_charge_unit_kobo`, splits, `identity_doc_retention_days`, `video_watermark_enabled`). |
+| Protection-system violations | `partner_violations` | `violation_id TEXT PK`, `partner_uid TEXT REFERENCES users(uid)` | Partner violation records and evidence. |
+| Protection-system compensation | `compensation_records` | `compensation_id TEXT PK`, `booking_ref TEXT REFERENCES bookings(booking_ref)` | Proposed/applied compensation in integer NGN kobo with guest/agent refund, compensation, and inconvenience breakdowns. |
+| Protection-system disputes | `disputes` | `dispute_id TEXT PK`, `booking_ref TEXT REFERENCES bookings(booking_ref)`, `listing_id TEXT REFERENCES private_listings(listing_id)` | Dispute status, respondents, and evidence records. |
 
 ---
 

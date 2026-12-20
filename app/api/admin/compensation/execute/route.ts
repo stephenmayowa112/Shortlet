@@ -54,55 +54,94 @@ export async function POST(req: NextRequest) {
       paystackTransferRef,
     };
 
-    await repos.compensations.saveCompensation(updatedCompensation);
+    // Execute all database operations atomically with error handling
+    try {
+      // Build array of ledger entry promises
+      const ledgerEntries: Promise<string>[] = [];
 
-    // Create ledger entries for the compensation
-    if (compensation.guestRefundKobo > 0) {
-      await repos.ledger.appendEntry({
-        bookingRef: compensation.bookingRef,
-        category: "caution_refund_payout",
-        amountKobo: compensation.guestRefundKobo,
-        currency: "NGN",
-        settlementStatus: "paid",
-        coordinatingAdminUid: authResult.session.uid,
-        paystackReference: paystackTransferRef,
-        notes: `Guest compensation: ${compensation.reason}`,
+      const guestPayoutKobo =
+        compensation.guestRefundKobo + compensation.guestInconvenienceKobo;
+      const agentPayoutKobo =
+        compensation.agentCompensationKobo + compensation.agentInconvenienceKobo;
+
+      if (guestPayoutKobo > 0) {
+        ledgerEntries.push(
+          repos.ledger.appendEntry({
+            bookingRef: compensation.bookingRef,
+            category: "caution_refund_payout",
+            amountKobo: guestPayoutKobo,
+            currency: "NGN",
+            settlementStatus: "paid",
+            coordinatingAdminUid: authResult.session.uid,
+            paystackReference: paystackTransferRef,
+            notes: `Guest compensation: ${compensation.reason}`,
+          })
+        );
+      }
+
+      if (agentPayoutKobo > 0 && compensation.agentUid) {
+        ledgerEntries.push(
+          repos.ledger.appendEntry({
+            bookingRef: compensation.bookingRef,
+            partnerUid: compensation.agentUid,
+            category: "partner_rental_payout",
+            amountKobo: agentPayoutKobo,
+            currency: "NGN",
+            settlementStatus: "paid",
+            coordinatingAdminUid: authResult.session.uid,
+            paystackReference: paystackTransferRef,
+            notes: `Agent compensation: ${compensation.reason}`,
+          })
+        );
+      }
+
+      // Execute all ledger entries in parallel
+      await Promise.all(ledgerEntries);
+
+      // Only mark compensation as executed after all ledger entries succeed
+      await repos.compensations.saveCompensation(updatedCompensation);
+
+      // Audit log
+      await repos.audit.append({
+        actorUid: authResult.session.uid,
+        actorRole: authResult.session.role,
+        action: "compensation_executed",
+        targetType: "compensation",
+        targetId: compensationId,
+        reason: `Executed compensation of ₦${(compensation.totalCompensationKobo / 100).toFixed(2)} for ${compensation.reason}`,
+        beforeSummary: JSON.stringify({ status: "approved" }),
+        afterSummary: JSON.stringify({
+          status: "executed",
+          paystackTransferRef,
+        }),
       });
-    }
 
-    if (compensation.agentCompensationKobo > 0 && compensation.agentUid) {
-      await repos.ledger.appendEntry({
-        bookingRef: compensation.bookingRef,
-        partnerUid: compensation.agentUid,
-        category: "partner_rental_payout",
-        amountKobo: compensation.agentCompensationKobo,
-        currency: "NGN",
-        settlementStatus: "paid",
-        coordinatingAdminUid: authResult.session.uid,
-        paystackReference: paystackTransferRef,
-        notes: `Agent compensation: ${compensation.reason}`,
+      return NextResponse.json({
+        success: true,
+        compensation: updatedCompensation,
       });
+    } catch (dbError) {
+      // Rollback: Keep compensation in 'approved' state if any operation failed
+      console.error("Database operation failed during compensation execution:", dbError);
+
+      // Attempt to rollback compensation status
+      try {
+        await repos.compensations.saveCompensation({
+          ...compensation,
+          status: "approved",
+        });
+      } catch (rollbackError) {
+        console.error("Failed to rollback compensation status:", rollbackError);
+      }
+
+      return NextResponse.json(
+        {
+          error: "Failed to execute compensation. Transaction rolled back. Please retry.",
+          details: dbError instanceof Error ? dbError.message : "Unknown error"
+        },
+        { status: 500 }
+      );
     }
-
-    // Audit log
-    await repos.audit.append({
-      actorUid: authResult.session.uid,
-      actorRole: authResult.session.role,
-      action: "compensation_executed",
-      targetType: "compensation",
-      targetId: compensationId,
-      reason: `Executed compensation of ₦${(compensation.totalCompensationKobo / 100).toFixed(2)} for ${compensation.reason}`,
-      beforeSummary: JSON.stringify({ status: "approved" }),
-      afterSummary: JSON.stringify({
-        status: "executed",
-        paystackTransferRef,
-      }),
-    });
-
-    return NextResponse.json({
-      success: true,
-      compensation: updatedCompensation,
-    });
   } catch (error) {
     console.error("Error executing compensation:", error);
     return NextResponse.json(

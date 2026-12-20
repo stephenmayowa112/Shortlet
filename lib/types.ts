@@ -480,7 +480,9 @@ export interface CompensationRecord {
   agentUid?: string;
   ownerUid?: string;
   guestRefundKobo: number;
+  guestInconvenienceKobo: number;
   agentCompensationKobo: number;
+  agentInconvenienceKobo: number;
   totalCompensationKobo: number;
   currency: "NGN";
   status: "proposed" | "approved" | "executed" | "rejected";

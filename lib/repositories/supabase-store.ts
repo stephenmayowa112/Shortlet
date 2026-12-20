@@ -4,9 +4,12 @@ import type {
   AuditLogEntry,
   BookingRecord,
   BookingStatus,
+  CompensationRecord,
+  DisputeRecord,
   EnquiryTicket,
   ListingCategory,
   PartnerProfile,
+  PartnerViolation,
   PrivateListingRecord,
   PublicListing,
   SupportIssue,
@@ -19,6 +22,8 @@ import type {
   AuditRepository,
   BookingsRepository,
   ConfigRepository,
+  CompensationsRepository,
+  DisputesRepository,
   HoldRequest,
   HoldResult,
   IdentityDocsRepository,
@@ -35,6 +40,7 @@ import type {
   SupportIssuesRepository,
   TicketsRepository,
   UsersRepository,
+  ViolationsRepository,
 } from "@/lib/repositories/types";
 
 type DbRow = Record<string, unknown>;
@@ -536,6 +542,96 @@ function mapConfig(row: DbRow): SystemConfig {
     identityDocRetentionDays: numberValue(row, "identity_doc_retention_days"),
     officialWhatsAppNumber: text(row, "official_whatsapp_number"),
     updatedAt: dateText(row, "updated_at"),
+  };
+}
+
+function mapViolation(row: DbRow): PartnerViolation {
+  return {
+    violationId: text(row, "violation_id"),
+    partnerUid: text(row, "partner_uid"),
+    partnerDisplayName: text(row, "partner_display_name"),
+    violationType: text(row, "violation_type") as PartnerViolation["violationType"],
+    severity: text(row, "severity") as PartnerViolation["severity"],
+    bookingRef: optionalText(row, "booking_ref"),
+    listingId: optionalText(row, "listing_id"),
+    description: text(row, "description"),
+    evidence: stringArray(row, "evidence"),
+    reportedBy: text(row, "reported_by"),
+    reportedByRole: text(row, "reported_by_role") as PartnerViolation["reportedByRole"],
+    status: text(row, "status") as PartnerViolation["status"],
+    investigationNotes: optionalText(row, "investigation_notes"),
+    investigatedBy: optionalText(row, "investigated_by"),
+    consequenceApplied: text(row, "consequence_applied") as PartnerViolation["consequenceApplied"],
+    consequenceReason: optionalText(row, "consequence_reason"),
+    suspensionStartIso: optionalText(row, "suspension_start"),
+    suspensionEndIso: optionalText(row, "suspension_end"),
+    appealSubmittedAt: optionalText(row, "appeal_submitted_at"),
+    appealReason: optionalText(row, "appeal_reason"),
+    appealDecision: optionalText(row, "appeal_decision") as PartnerViolation["appealDecision"],
+    appealResolvedAt: optionalText(row, "appeal_resolved_at"),
+    appealResolvedBy: optionalText(row, "appeal_resolved_by"),
+    createdAt: dateText(row, "created_at"),
+    resolvedAt: optionalText(row, "resolved_at"),
+    resolvedBy: optionalText(row, "resolved_by"),
+  };
+}
+
+function mapCompensation(row: DbRow): CompensationRecord {
+  return {
+    compensationId: text(row, "compensation_id"),
+    bookingRef: text(row, "booking_ref"),
+    reason: text(row, "reason") as CompensationRecord["reason"],
+    affectedParty: text(row, "affected_party") as CompensationRecord["affectedParty"],
+    guestUid: optionalText(row, "guest_uid"),
+    agentUid: optionalText(row, "agent_uid"),
+    ownerUid: optionalText(row, "owner_uid"),
+    guestRefundKobo: numberValue(row, "guest_refund_kobo"),
+    guestInconvenienceKobo: numberValue(row, "guest_inconvenience_kobo"),
+    agentCompensationKobo: numberValue(row, "agent_compensation_kobo"),
+    agentInconvenienceKobo: numberValue(row, "agent_inconvenience_kobo"),
+    totalCompensationKobo: numberValue(row, "total_compensation_kobo"),
+    currency: "NGN",
+    status: text(row, "status") as CompensationRecord["status"],
+    proposedBy: text(row, "proposed_by"),
+    proposedAt: dateText(row, "proposed_at"),
+    approvedBy: optionalText(row, "approved_by"),
+    approvedAt: optionalText(row, "approved_at"),
+    executedAt: optionalText(row, "executed_at"),
+    paystackTransferRef: optionalText(row, "paystack_transfer_ref"),
+    rejectionReason: optionalText(row, "rejection_reason"),
+    createdAt: dateText(row, "created_at"),
+  };
+}
+
+function mapDispute(row: DbRow): DisputeRecord {
+  return {
+    disputeId: text(row, "dispute_id"),
+    bookingRef: text(row, "booking_ref"),
+    listingId: text(row, "listing_id"),
+    disputeType: text(row, "dispute_type") as DisputeRecord["disputeType"],
+    initiatedBy: text(row, "initiated_by"),
+    initiatedByRole: text(row, "initiated_by_role") as DisputeRecord["initiatedByRole"],
+    respondentUid: text(row, "respondent_uid"),
+    respondentRole: text(row, "respondent_role") as DisputeRecord["respondentRole"],
+    summary: text(row, "summary"),
+    status: text(row, "status") as DisputeRecord["status"],
+    priority: text(row, "priority") as DisputeRecord["priority"],
+    assignedInvestigatorUid: optionalText(row, "assigned_investigator_uid"),
+    evidence: jsonArray<DisputeRecord["evidence"]>(row.evidence) ?? [],
+    evidenceDeadlineIso: optionalText(row, "evidence_deadline"),
+    resolutionDeadlineIso: optionalText(row, "resolution_deadline"),
+    investigationNotes: optionalText(row, "investigation_notes"),
+    recommendedResolution: optionalText(row, "recommended_resolution") as
+      | DisputeRecord["recommendedResolution"]
+      | undefined,
+    finalResolution: optionalText(row, "final_resolution") as DisputeRecord["finalResolution"],
+    resolutionReason: optionalText(row, "resolution_reason"),
+    compensationId: optionalText(row, "compensation_id"),
+    escalatedToSuperAdmin: booleanValue(row, "escalated_to_super_admin"),
+    escalationReason: optionalText(row, "escalation_reason"),
+    createdAt: dateText(row, "created_at"),
+    resolvedAt: optionalText(row, "resolved_at"),
+    resolvedBy: optionalText(row, "resolved_by"),
   };
 }
 
@@ -1130,5 +1226,208 @@ export function createSupabaseRepositories(): RepositoryBundle {
     },
   };
 
-  return { listings, bookings, payments, ledger, tickets, users, partners, supportIssues, audit, identityDocs, config };
+  const violations: ViolationsRepository = {
+    async getViolation(violationId) {
+      const { data, error } = await client
+        .from("partner_violations")
+        .select("*")
+        .eq("violation_id", violationId)
+        .maybeSingle();
+      checkError(error);
+      return data ? mapViolation(record(data)) : null;
+    },
+    async saveViolation(violation) {
+      const { error } = await client.from("partner_violations").upsert({
+        violation_id: violation.violationId,
+        partner_uid: violation.partnerUid,
+        partner_display_name: violation.partnerDisplayName,
+        violation_type: violation.violationType,
+        severity: violation.severity,
+        booking_ref: violation.bookingRef ?? null,
+        listing_id: violation.listingId ?? null,
+        description: violation.description,
+        evidence: violation.evidence,
+        reported_by: violation.reportedBy,
+        reported_by_role: violation.reportedByRole,
+        status: violation.status,
+        investigation_notes: violation.investigationNotes ?? null,
+        investigated_by: violation.investigatedBy ?? null,
+        consequence_applied: violation.consequenceApplied,
+        consequence_reason: violation.consequenceReason ?? null,
+        suspension_start: violation.suspensionStartIso ?? null,
+        suspension_end: violation.suspensionEndIso ?? null,
+        appeal_submitted_at: violation.appealSubmittedAt ?? null,
+        appeal_reason: violation.appealReason ?? null,
+        appeal_decision: violation.appealDecision ?? null,
+        appeal_resolved_at: violation.appealResolvedAt ?? null,
+        appeal_resolved_by: violation.appealResolvedBy ?? null,
+        created_at: violation.createdAt,
+        resolved_at: violation.resolvedAt ?? null,
+        resolved_by: violation.resolvedBy ?? null,
+      }, { onConflict: "violation_id" });
+      checkError(error);
+    },
+    async listByPartner(partnerUid) {
+      const { data, error } = await client
+        .from("partner_violations")
+        .select("*")
+        .eq("partner_uid", partnerUid)
+        .order("created_at", { ascending: false });
+      checkError(error);
+      return (data ?? []).map((item) => mapViolation(record(item)));
+    },
+    async listAll() {
+      const { data, error } = await client
+        .from("partner_violations")
+        .select("*")
+        .order("created_at", { ascending: false });
+      checkError(error);
+      return (data ?? []).map((item) => mapViolation(record(item)));
+    },
+  };
+
+  const compensations: CompensationsRepository = {
+    async getCompensation(compensationId) {
+      const { data, error } = await client
+        .from("compensation_records")
+        .select("*")
+        .eq("compensation_id", compensationId)
+        .maybeSingle();
+      checkError(error);
+      return data ? mapCompensation(record(data)) : null;
+    },
+    async saveCompensation(compensation) {
+      integerKobo(compensation.guestRefundKobo, "guestRefundKobo");
+      integerKobo(compensation.guestInconvenienceKobo, "guestInconvenienceKobo");
+      integerKobo(compensation.agentCompensationKobo, "agentCompensationKobo");
+      integerKobo(compensation.agentInconvenienceKobo, "agentInconvenienceKobo");
+      integerKobo(compensation.totalCompensationKobo, "totalCompensationKobo");
+      const expectedTotal =
+        compensation.guestRefundKobo +
+        compensation.guestInconvenienceKobo +
+        compensation.agentCompensationKobo +
+        compensation.agentInconvenienceKobo;
+      if (!Number.isSafeInteger(expectedTotal) || expectedTotal <= 0 || expectedTotal !== compensation.totalCompensationKobo) {
+        throw new Error("Compensation total must equal the positive sum of guest and agent amounts in kobo.");
+      }
+      const { error } = await client.from("compensation_records").upsert({
+        compensation_id: compensation.compensationId,
+        booking_ref: compensation.bookingRef,
+        reason: compensation.reason,
+        affected_party: compensation.affectedParty,
+        guest_uid: compensation.guestUid ?? null,
+        agent_uid: compensation.agentUid ?? null,
+        owner_uid: compensation.ownerUid ?? null,
+        guest_refund_kobo: compensation.guestRefundKobo,
+        guest_inconvenience_kobo: compensation.guestInconvenienceKobo,
+        agent_compensation_kobo: compensation.agentCompensationKobo,
+        agent_inconvenience_kobo: compensation.agentInconvenienceKobo,
+        total_compensation_kobo: compensation.totalCompensationKobo,
+        currency: compensation.currency,
+        status: compensation.status,
+        proposed_by: compensation.proposedBy,
+        proposed_at: compensation.proposedAt,
+        approved_by: compensation.approvedBy ?? null,
+        approved_at: compensation.approvedAt ?? null,
+        executed_at: compensation.executedAt ?? null,
+        paystack_transfer_ref: compensation.paystackTransferRef ?? null,
+        rejection_reason: compensation.rejectionReason ?? null,
+        created_at: compensation.createdAt,
+      }, { onConflict: "compensation_id" });
+      checkError(error);
+    },
+    async listByBookingRef(bookingRef) {
+      const { data, error } = await client
+        .from("compensation_records")
+        .select("*")
+        .eq("booking_ref", bookingRef)
+        .order("created_at", { ascending: false });
+      checkError(error);
+      return (data ?? []).map((item) => mapCompensation(record(item)));
+    },
+    async listAll() {
+      const { data, error } = await client
+        .from("compensation_records")
+        .select("*")
+        .order("created_at", { ascending: false });
+      checkError(error);
+      return (data ?? []).map((item) => mapCompensation(record(item)));
+    },
+  };
+
+  const disputes: DisputesRepository = {
+    async getDispute(disputeId) {
+      const { data, error } = await client
+        .from("disputes")
+        .select("*")
+        .eq("dispute_id", disputeId)
+        .maybeSingle();
+      checkError(error);
+      return data ? mapDispute(record(data)) : null;
+    },
+    async saveDispute(dispute) {
+      const { error } = await client.from("disputes").upsert({
+        dispute_id: dispute.disputeId,
+        booking_ref: dispute.bookingRef,
+        listing_id: dispute.listingId,
+        dispute_type: dispute.disputeType,
+        initiated_by: dispute.initiatedBy,
+        initiated_by_role: dispute.initiatedByRole,
+        respondent_uid: dispute.respondentUid,
+        respondent_role: dispute.respondentRole,
+        summary: dispute.summary,
+        status: dispute.status,
+        priority: dispute.priority,
+        assigned_investigator_uid: dispute.assignedInvestigatorUid ?? null,
+        evidence: dispute.evidence,
+        evidence_deadline: dispute.evidenceDeadlineIso ?? null,
+        resolution_deadline: dispute.resolutionDeadlineIso ?? null,
+        investigation_notes: dispute.investigationNotes ?? null,
+        recommended_resolution: dispute.recommendedResolution ?? null,
+        final_resolution: dispute.finalResolution ?? null,
+        resolution_reason: dispute.resolutionReason ?? null,
+        compensation_id: dispute.compensationId ?? null,
+        escalated_to_super_admin: dispute.escalatedToSuperAdmin,
+        escalation_reason: dispute.escalationReason ?? null,
+        created_at: dispute.createdAt,
+        resolved_at: dispute.resolvedAt ?? null,
+        resolved_by: dispute.resolvedBy ?? null,
+      }, { onConflict: "dispute_id" });
+      checkError(error);
+    },
+    async listByBookingRef(bookingRef) {
+      const { data, error } = await client
+        .from("disputes")
+        .select("*")
+        .eq("booking_ref", bookingRef)
+        .order("created_at", { ascending: false });
+      checkError(error);
+      return (data ?? []).map((item) => mapDispute(record(item)));
+    },
+    async listAll() {
+      const { data, error } = await client
+        .from("disputes")
+        .select("*")
+        .order("created_at", { ascending: false });
+      checkError(error);
+      return (data ?? []).map((item) => mapDispute(record(item)));
+    },
+  };
+
+  return {
+    listings,
+    bookings,
+    payments,
+    ledger,
+    tickets,
+    users,
+    partners,
+    supportIssues,
+    audit,
+    identityDocs,
+    config,
+    violations,
+    compensations,
+    disputes,
+  };
 }

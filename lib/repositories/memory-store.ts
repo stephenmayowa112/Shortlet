@@ -3,7 +3,10 @@ import type {
   AuditLogEntry,
   BookingRecord,
   BookingStatus,
+  CompensationRecord,
+  DisputeRecord,
   EnquiryTicket,
+  PartnerViolation,
   PartnerProfile,
   PrivateListingRecord,
   PublicListing,
@@ -19,6 +22,8 @@ import type {
   AuditRepository,
   BookingsRepository,
   ConfigRepository,
+  CompensationsRepository,
+  DisputesRepository,
   HoldRequest,
   HoldResult,
   IdentityDocsRepository,
@@ -35,6 +40,7 @@ import type {
   SupportIssuesRepository,
   TicketsRepository,
   UsersRepository,
+  ViolationsRepository,
 } from "@/lib/repositories/types";
 
 interface MemorySlot {
@@ -79,6 +85,9 @@ export function createInMemoryRepositories(options?: {
   const users = new Map<string, StoredUserAccount>();
   const partners = new Map<string, PartnerProfile>();
   const supportIssues = new Map<string, SupportIssue>();
+  const violations = new Map<string, PartnerViolation>();
+  const compensations = new Map<string, CompensationRecord>();
+  const disputes = new Map<string, DisputeRecord>();
   const auditLogs: AuditLogEntry[] = [];
   const identityDocs = new Map<string, StoredIdentityDocument>();
   let systemConfig: SystemConfig = { ...DEFAULT_CONFIG };
@@ -561,6 +570,97 @@ export function createInMemoryRepositories(options?: {
     },
   };
 
+  const violationsRepo: ViolationsRepository = {
+    async getViolation(violationId) {
+      const violation = violations.get(violationId);
+      return violation ? { ...violation, evidence: [...violation.evidence] } : null;
+    },
+    async saveViolation(violation) {
+      violations.set(violation.violationId, { ...violation, evidence: [...violation.evidence] });
+    },
+    async listByPartner(partnerUid) {
+      return Array.from(violations.values())
+        .filter((violation) => violation.partnerUid === partnerUid)
+        .map((violation) => ({ ...violation, evidence: [...violation.evidence] }));
+    },
+    async listAll() {
+      return Array.from(violations.values()).map((violation) => ({
+        ...violation,
+        evidence: [...violation.evidence],
+      }));
+    },
+  };
+
+  const compensationsRepo: CompensationsRepository = {
+    async getCompensation(compensationId) {
+      const compensation = compensations.get(compensationId);
+      return compensation ? { ...compensation } : null;
+    },
+    async saveCompensation(compensation) {
+      for (const [field, amount] of Object.entries({
+        guestRefundKobo: compensation.guestRefundKobo,
+        guestInconvenienceKobo: compensation.guestInconvenienceKobo,
+        agentCompensationKobo: compensation.agentCompensationKobo,
+        agentInconvenienceKobo: compensation.agentInconvenienceKobo,
+        totalCompensationKobo: compensation.totalCompensationKobo,
+      })) {
+        if (!Number.isSafeInteger(amount) || amount < 0) {
+          throw new Error(`${field} must be a non-negative safe integer in kobo.`);
+        }
+      }
+      const expectedTotal =
+        compensation.guestRefundKobo +
+        compensation.guestInconvenienceKobo +
+        compensation.agentCompensationKobo +
+        compensation.agentInconvenienceKobo;
+      if (
+        !Number.isSafeInteger(expectedTotal) ||
+        expectedTotal <= 0 ||
+        expectedTotal !== compensation.totalCompensationKobo
+      ) {
+        throw new Error("Compensation total must equal the positive sum of guest and agent amounts in kobo.");
+      }
+      compensations.set(compensation.compensationId, { ...compensation });
+    },
+    async listByBookingRef(bookingRef) {
+      return Array.from(compensations.values())
+        .filter((compensation) => compensation.bookingRef === bookingRef)
+        .map((compensation) => ({ ...compensation }));
+    },
+    async listAll() {
+      return Array.from(compensations.values()).map((compensation) => ({ ...compensation }));
+    },
+  };
+
+  const disputesRepo: DisputesRepository = {
+    async getDispute(disputeId) {
+      const dispute = disputes.get(disputeId);
+      return dispute
+        ? { ...dispute, evidence: dispute.evidence.map((evidence) => ({ ...evidence })) }
+        : null;
+    },
+    async saveDispute(dispute) {
+      disputes.set(dispute.disputeId, {
+        ...dispute,
+        evidence: dispute.evidence.map((evidence) => ({ ...evidence })),
+      });
+    },
+    async listByBookingRef(bookingRef) {
+      return Array.from(disputes.values())
+        .filter((dispute) => dispute.bookingRef === bookingRef)
+        .map((dispute) => ({
+          ...dispute,
+          evidence: dispute.evidence.map((evidence) => ({ ...evidence })),
+        }));
+    },
+    async listAll() {
+      return Array.from(disputes.values()).map((dispute) => ({
+        ...dispute,
+        evidence: dispute.evidence.map((evidence) => ({ ...evidence })),
+      }));
+    },
+  };
+
   return {
     listings: listingsRepo,
     bookings: bookingsRepo,
@@ -573,5 +673,8 @@ export function createInMemoryRepositories(options?: {
     audit: auditRepo,
     identityDocs: identityDocsRepo,
     config: configRepo,
+    violations: violationsRepo,
+    compensations: compensationsRepo,
+    disputes: disputesRepo,
   };
 }

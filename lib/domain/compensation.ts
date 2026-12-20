@@ -83,6 +83,9 @@ export function getCompensationPolicy(
   return COMPENSATION_POLICIES.find((p) => p.reason === reason) || null;
 }
 
+// Maximum safe integer for kobo calculations to prevent overflow
+const MAX_SAFE_KOBO = Number.MAX_SAFE_INTEGER; // 9,007,199,254,740,991
+
 /**
  * Calculates compensation amounts based on booking details and reason.
  */
@@ -116,6 +119,17 @@ export function calculateCompensation(params: {
     params.reason === "property_damage_refund"
       ? cautionFeeKobo
       : rentalPrincipalKobo + serviceChargeKobo;
+
+  // Validate base amount to prevent overflow in percentage calculations
+  // We need headroom for multiplication by percentages (up to 100)
+  if (baseAmount > MAX_SAFE_KOBO / 100) {
+    throw new Error("Booking amount too large for safe calculation");
+  }
+
+  // Validate agent commission separately
+  if (agentCommissionKobo > MAX_SAFE_KOBO / 100) {
+    throw new Error("Agent commission amount too large for safe calculation");
+  }
 
   const guestRefundKobo = Math.round(
     (baseAmount * policy.guestRefundPercentage) / 100

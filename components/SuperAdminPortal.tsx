@@ -16,6 +16,9 @@ import {
   Wallet,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import { ViolationsPanel } from "@/components/admin/ViolationsPanel";
+import { CompensationPanel } from "@/components/admin/CompensationPanel";
+import { DisputesPanel } from "@/components/admin/DisputesPanel";
 import {
   canReleasePartnerPayout,
   computeScheduledCheckInIso,
@@ -24,7 +27,7 @@ import {
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type { FeatureGroup, LedgerEntry } from "@/lib/types";
 
-type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit";
+type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes";
 
 export function SuperAdminPortal() {
   const {
@@ -181,6 +184,9 @@ export function SuperAdminPortal() {
             { id: "approvals", label: "Approvals & Claims" },
             { id: "staff", label: "Tickets & Staff" },
             { id: "finance", label: "Financial Ledger & Refunds" },
+            { id: "violations", label: "Violations & Suspensions" },
+            { id: "compensation", label: "Compensation" },
+            { id: "disputes", label: "Disputes" },
             { id: "catalogue", label: "Feature Catalogue & Config" },
             { id: "audit", label: `Audit Log (${auditLogs.length})` },
           ] as Array<{ id: SuperTab; label: string }>
@@ -1166,6 +1172,27 @@ export function SuperAdminPortal() {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* TAB 6: Violations & Suspensions */}
+      {tab === "violations" && (
+        <div>
+          <ViolationsPanel />
+        </div>
+      )}
+
+      {/* TAB 7: Compensation */}
+      {tab === "compensation" && (
+        <div>
+          <CompensationPanel />
+        </div>
+      )}
+
+      {/* TAB 8: Disputes */}
+      {tab === "disputes" && (
+        <div>
+          <DisputesPanel />
         </div>
       )}
     </div>
