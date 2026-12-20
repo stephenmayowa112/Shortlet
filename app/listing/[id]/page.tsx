@@ -1,6 +1,8 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCanonicalAppUrl } from "@/lib/config/env";
+import { getRepositories } from "@/lib/repositories";
 import { generateProductSchema, generateBreadcrumbSchema } from "@/lib/seo/structured-data";
 import type { PublicListing } from "@/lib/types";
 
@@ -8,16 +10,7 @@ const CANONICAL_URL = getCanonicalAppUrl();
 
 async function getPublicListing(id: string): Promise<PublicListing | null> {
   try {
-    const res = await fetch(`${CANONICAL_URL}/api/listings/public`, {
-      next: { revalidate: 300 }, // Revalidate every 5 minutes
-    });
-
-    if (!res.ok) {
-      return null;
-    }
-
-    const listings: PublicListing[] = await res.json();
-    return listings.find((listing) => listing.listingId === id) || null;
+    return await getRepositories().listings.getPublicListingById(id);
   } catch (error) {
     console.error("Error fetching listing:", error);
     return null;
@@ -110,18 +103,18 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
           <nav className="mb-6" aria-label="Breadcrumb">
             <ol className="flex items-center gap-2 text-sm text-stone-600">
               <li>
-                <a href="/" className="hover:text-[#9A6B32] transition-colors">
+                <Link href="/" className="hover:text-[#9A6B32] transition-colors">
                   Home
-                </a>
+                </Link>
               </li>
               <li>/</li>
               <li>
-                <a
+                <Link
                   href={`/?category=${listing.category}`}
                   className="hover:text-[#9A6B32] transition-colors"
                 >
                   {listing.category.charAt(0).toUpperCase() + listing.category.slice(1)}
-                </a>
+                </Link>
               </li>
               <li>/</li>
               <li className="text-[#111318] font-medium truncate max-w-xs">{listing.title}</li>
@@ -169,12 +162,12 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
             {/* Call to Action */}
             <div className="pt-6 border-t border-stone-200">
-              <a
+              <Link
                 href="/"
                 className="inline-flex items-center justify-center px-8 min-h-[52px] rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-[#111318] font-bold text-base shadow-lg transition-colors"
               >
                 View Full Details &amp; Book
-              </a>
+              </Link>
             </div>
           </div>
         </div>
