@@ -214,8 +214,8 @@ export function compensationApprovedEmail(params: {
     owner_double_booking: "Property Owner Double-Booked Your Reservation",
     fake_listing: "Fake Listing",
     major_misrepresentation: "Major Property Misrepresentation",
-    owner_no_show: "Property Owner No-Show",
-    platform_tech_failure: "Platform Technical Failure",
+    no_show: "Property Owner No-Show",
+    platform_failure: "Platform Technical Failure",
     property_damage_refund: "Property Damage Caution Refund",
     service_failure: "Service Failure",
   };
@@ -311,14 +311,14 @@ export function disputeSubmittedEmail(params: {
   const { submitterName, disputeType, bookingRef, disputeId } = params;
 
   const disputeLabels: Record<DisputeType, string> = {
+    booking_cancellation: "Booking Cancellation",
     property_condition: "Property Condition Issue",
-    amenities_missing: "Missing Amenities",
+    amenity_mismatch: "Amenity Mismatch",
+    pricing_dispute: "Pricing Dispute",
+    damage_claim: "Property Damage Claim",
     access_denied: "Access Denied",
-    property_damage_claim: "Property Damage Claim",
-    unauthorized_charges: "Unauthorized Charges",
-    early_checkout_forced: "Forced Early Checkout",
-    harassment: "Harassment",
-    refund_dispute: "Refund Dispute",
+    refund_request: "Refund Request",
+    service_quality: "Service Quality Issue",
   };
 
   const content = `
@@ -410,29 +410,29 @@ export function disputeResolvedEmail(params: {
   const { recipientName, disputeType, bookingRef, disputeId, resolution, financialAdjustmentKobo, resolutionNotes } = params;
 
   const disputeLabels: Record<DisputeType, string> = {
+    booking_cancellation: "Booking Cancellation",
     property_condition: "Property Condition Issue",
-    amenities_missing: "Missing Amenities",
+    amenity_mismatch: "Amenity Mismatch",
+    pricing_dispute: "Pricing Dispute",
+    damage_claim: "Property Damage Claim",
     access_denied: "Access Denied",
-    property_damage_claim: "Property Damage Claim",
-    unauthorized_charges: "Unauthorized Charges",
-    early_checkout_forced: "Forced Early Checkout",
-    harassment: "Harassment",
-    refund_dispute: "Refund Dispute",
+    refund_request: "Refund Request",
+    service_quality: "Service Quality Issue",
   };
 
   const resolutionLabels: Record<DisputeResolution, string> = {
-    full_refund_guest: "Full Refund to Guest",
-    partial_refund_guest: "Partial Refund to Guest",
-    no_refund_guest: "No Refund",
-    compensation_to_guest: "Compensation to Guest",
-    compensation_to_owner: "Compensation to Owner",
-    caution_returned_full: "Caution Deposit Returned in Full",
-    caution_deduction_approved: "Caution Deduction Approved",
-    violation_logged: "Violation Logged Against Property Owner",
-    no_action: "No Action Required",
+    guest_favor_full_refund: "Full Refund to Guest",
+    guest_favor_partial_refund: "Partial Refund to Guest",
+    owner_favor_no_refund: "No Refund",
+    owner_favor_damage_compensation: "Damage Compensation to Owner",
+    mutual_settlement: "Mutual Settlement",
+    no_fault_found: "No Fault Found",
   };
 
-  const isPositiveForGuest = ["full_refund_guest", "partial_refund_guest", "compensation_to_guest", "caution_returned_full"].includes(resolution);
+  const isPositiveForGuest = [
+    "guest_favor_full_refund",
+    "guest_favor_partial_refund",
+  ].includes(resolution);
   const borderColor = isPositiveForGuest ? "#10B981" : "#F59E0B";
   const bgColor = isPositiveForGuest ? "#ECFDF5" : "#FFFBEB";
 
