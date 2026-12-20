@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   FileText,
   Lock,
@@ -151,6 +152,14 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
                 <strong>Verified Reviews:</strong> In Version 1, reviews apply to completed apartment stays only. Genuine negative feedback is preserved; moderation removals require a documented spam, abuse, or policy violation reason.
               </li>
             </ul>
+            <div className="pt-2">
+              <Link
+                href="/terms"
+                className="text-xs font-semibold text-[#9A6B32] hover:underline"
+              >
+                Read the full Terms of Service page →
+              </Link>
+            </div>
           </>
         )}
 
@@ -180,6 +189,14 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
                 <strong>Guest Saved Listings:</strong> Guests may save listings locally in their browser without creating an account. Local saves are merged into a verified customer profile only after explicit user consent following OTP verification.
               </li>
             </ul>
+            <div className="pt-2">
+              <Link
+                href="/privacy"
+                className="text-xs font-semibold text-[#9A6B32] hover:underline"
+              >
+                Read the full Privacy Policy page →
+              </Link>
+            </div>
           </>
         )}
 

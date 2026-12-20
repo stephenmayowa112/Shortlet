@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import type { AppView } from "@/components/Navbar";
@@ -118,22 +119,20 @@ export function Footer({ onNavigate }: FooterProps) {
               </button>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => onNavigate("policies", "terms")}
+              <Link
+                href="/terms"
                 className="hover:text-[#111318] transition-colors"
               >
                 Terms of Service
-              </button>
+              </Link>
             </li>
             <li>
-              <button
-                type="button"
-                onClick={() => onNavigate("policies", "privacy")}
+              <Link
+                href="/privacy"
                 className="hover:text-[#111318] transition-colors"
               >
                 Privacy &amp; ID Retention Policy
-              </button>
+              </Link>
             </li>
             <li>
               <button
