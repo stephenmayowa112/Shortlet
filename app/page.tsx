@@ -21,8 +21,17 @@ const CustomerBookingsView = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-sm text-stone-500">
-        Loading your bookings...
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white rounded-xl border border-stone-200 p-6 animate-pulse">
+              <div className="h-5 bg-stone-200 rounded w-3/4 mb-4" />
+              <div className="h-4 bg-stone-200 rounded w-1/2 mb-3" />
+              <div className="h-3 bg-stone-200 rounded w-full mb-2" />
+              <div className="h-3 bg-stone-200 rounded w-2/3" />
+            </div>
+          ))}
+        </div>
       </div>
     ),
   }
@@ -33,8 +42,17 @@ const PortalsContainer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-sm text-stone-500">
-        Loading workspace portals...
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="space-y-6">
+          <div className="bg-white rounded-xl border border-stone-200 p-8 animate-pulse">
+            <div className="h-6 bg-stone-200 rounded w-1/3 mb-6" />
+            <div className="space-y-3">
+              <div className="h-4 bg-stone-200 rounded w-full" />
+              <div className="h-4 bg-stone-200 rounded w-5/6" />
+              <div className="h-4 bg-stone-200 rounded w-4/6" />
+            </div>
+          </div>
+        </div>
       </div>
     ),
   }
@@ -109,9 +127,17 @@ function ShortletConnectAppShell() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111318]">
+      {/* Skip to content link for accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#D4A259] focus:text-[#111318] focus:font-semibold focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to content
+      </a>
+
       <Navbar activeView={activeView} onNavigate={handleNavigate} />
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeView}

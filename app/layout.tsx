@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono } from "next/font/google";
 import { getCanonicalAppUrl } from "@/lib/config/env";
+import { generateLocalBusinessSchema } from "@/lib/seo/structured-data";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -44,7 +45,13 @@ export const metadata: Metadata = {
     "chauffeur car rental Lagos",
     "Lagos boat and yacht charter",
     "Shortlet Connect",
+    "luxury shortlet apartments Ikoyi",
+    "verified shortlets Lekki Phase 1",
+    "chauffeur car rental Victoria Island Lagos",
+    "private yacht charter Lagos lagoon",
+    "no double booking Lagos apartments",
   ],
+  authors: [{ name: "Shortlet Connect Nigeria" }],
   alternates: {
     canonical: "/",
   },
@@ -58,7 +65,7 @@ export const metadata: Metadata = {
     siteName: "Shortlet Connect",
     title: "Shortlet Connect — Verified Apartments, Cars & Boats in Nigeria",
     description:
-      "Verified only. See apartment on live video before you pay. No double booking. Book Lagos shortlet apartments, executive cars, and lagoon yachts.",
+      "See your apartment on live video before you pay. No double booking guarantee. Verified Lagos rentals.",
     images: [
       {
         url: "/api/media/public/hero_lagos_penthouse.jpg?submitter=platform",
@@ -72,7 +79,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Shortlet Connect — Verified Apartments, Cars & Boats in Nigeria",
     description:
-      "Verified only. See apartment on live video before you pay. No double booking. Book Lagos shortlet apartments, executive cars, and lagoon yachts.",
+      "See your apartment on live video before you pay. No double booking guarantee. Verified Lagos rentals.",
     images: ["/api/media/public/hero_lagos_penthouse.jpg?submitter=platform"],
   },
 };
@@ -97,6 +104,7 @@ const STRUCTURED_DATA = {
       url: CANONICAL_URL,
       inLanguage: "en-NG",
     },
+    generateLocalBusinessSchema(),
   ],
 };
 
@@ -111,6 +119,10 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        <meta name="geo.region" content="NG-LA" />
+        <meta name="geo.placename" content="Lagos" />
+        <meta name="geo.position" content="6.5244;3.3792" />
+        <meta name="ICBM" content="6.5244, 3.3792" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
