@@ -1,3 +1,4 @@
+import { getAdapterReadiness } from "@/lib/config/env";
 import { createInMemoryRepositories } from "@/lib/repositories/memory-store";
 import { createSupabaseRepositories } from "@/lib/repositories/supabase-store";
 import type { RepositoryBundle } from "@/lib/repositories/types";
@@ -16,12 +17,18 @@ declare global {
 }
 
 /**
- * Single server-side repository access point. Persistent runtime traffic uses
- * Supabase; tests can explicitly install the in-memory implementation below.
+ * Single server-side repository access point.
+ * Uses Supabase when NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are
+ * configured; falls back to the portable in-memory store for preview/local dev
+ * while /api/health?detailed=true continues reporting missing Supabase config.
  */
 export function getRepositories(): RepositoryBundle {
   if (!globalThis.__shortletConnectRepos) {
-    globalThis.__shortletConnectRepos = createSupabaseRepositories();
+    const readiness = getAdapterReadiness();
+    globalThis.__shortletConnectRepos =
+      readiness.databaseMode === "supabase_configured"
+        ? createSupabaseRepositories()
+        : createInMemoryRepositories({ seedDemo: readiness.demoSeedEnabled });
   }
   return globalThis.__shortletConnectRepos;
 }

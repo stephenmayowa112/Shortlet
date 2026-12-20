@@ -82,7 +82,7 @@ export function TestimonialsSection() {
                 <Quote className="w-8 h-8 text-[#D4A259] shrink-0" />
               </div>
               <blockquote className="text-base sm:text-lg text-[#111318] leading-relaxed mb-6 font-medium">
-                "{testimonials[currentIndex].quote}"
+                &ldquo;{testimonials[currentIndex].quote}&rdquo;
               </blockquote>
               <div className="flex items-center justify-between">
                 <div>
