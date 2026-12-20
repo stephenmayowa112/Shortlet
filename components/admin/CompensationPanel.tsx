@@ -31,8 +31,26 @@ export default function CompensationPanel({ sessionToken }: CompensationPanelPro
   }, [sessionToken]);
 
   useEffect(() => {
-    loadCompensations();
-  }, [loadCompensations]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/admin/compensation/list", {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        if (!cancelled && response.ok) {
+          const data = await response.json();
+          setCompensations(data.compensations || []);
+        }
+      } catch (error) {
+        console.error("Error loading compensations:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionToken]);
 
   const getStatusColor = (status: CompensationRecord["status"]) => {
     switch (status) {

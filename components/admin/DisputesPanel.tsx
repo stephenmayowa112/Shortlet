@@ -30,8 +30,26 @@ export default function DisputesPanel({ sessionToken }: DisputesPanelProps) {
   }, [sessionToken]);
 
   useEffect(() => {
-    loadDisputes();
-  }, [loadDisputes]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/admin/disputes/list", {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        if (!cancelled && response.ok) {
+          const data = await response.json();
+          setDisputes(data.disputes || []);
+        }
+      } catch (error) {
+        console.error("Error loading disputes:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionToken]);
 
   const getStatusColor = (status: DisputeRecord["status"]) => {
     switch (status) {

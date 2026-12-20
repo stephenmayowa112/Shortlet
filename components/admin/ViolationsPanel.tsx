@@ -37,8 +37,26 @@ export default function ViolationsPanel({ sessionToken }: ViolationsPanelProps) 
   }, [sessionToken]);
 
   useEffect(() => {
-    loadViolations();
-  }, [loadViolations]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch("/api/admin/violations/list", {
+          headers: { Authorization: `Bearer ${sessionToken}` },
+        });
+        if (!cancelled && response.ok) {
+          const data = await response.json();
+          setViolations(data.violations || []);
+        }
+      } catch (error) {
+        console.error("Error loading violations:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionToken]);
 
   const getSeverityColor = (severity: ViolationSeverity) => {
     switch (severity) {
