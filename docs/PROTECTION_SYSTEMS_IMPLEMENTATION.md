@@ -6,6 +6,8 @@ Comprehensive implementation of Partner Violation & Suspension, Compensation Pol
 **Implementation Date:** January 2024  
 **Status:** ✅ Complete - Ready for Deployment
 
+> **Database migration notice:** The SQL in `supabase/migrations/20240101_protection_systems.sql` is a legacy schema and is incompatible with the current repository tables. Do not run it against the current Supabase project. For a fresh project, run `docs/schema.sql`; for an existing project, run `docs/migrations/20261220_add_protection_record_tables.sql`.
+
 ---
 
 ## 📋 What Was Implemented
@@ -99,11 +101,11 @@ await sendWhatsAppMessage(partnerPhone, message);
 
 ---
 
-### Part C: Supabase Database Schema ✅
+### Part C: Supabase Database Schema (Legacy SQL; do not apply) ⚠️
 
-**File:** `supabase/migrations/20240101_protection_systems.sql`
+The original `supabase/migrations/20240101_protection_systems.sql` describes an earlier, incompatible data model. The current schema and its supported additive migration are documented in `docs/POSTGRES_MIGRATION.md`.
 
-Comprehensive PostgreSQL schema with 4 new tables, indexes, RLS policies, helper functions, and reporting views.
+Do not run the legacy file against a database where the current `partner_violations` or `compensation_records` tables exist. PostgreSQL's `CREATE TABLE IF NOT EXISTS` will leave those tables unchanged; later statements in the legacy script refer to columns that are not part of the current schema.
 
 #### Table 1: `partner_violations`
 **Purpose:** Track partner violations, enforcement actions, suspensions, and appeals
@@ -273,22 +275,7 @@ Returns: dispute counts by type/method, resolution rates, avg resolution time, s
 
 ### Step 1: Run Database Migration
 
-```bash
-# Connect to your Supabase project
-supabase link --project-ref <your-project-ref>
-
-# Apply the migration
-supabase db push
-
-# Verify tables were created
-supabase db diff
-```
-
-**Manual deployment via Supabase Dashboard:**
-1. Go to Supabase Dashboard → SQL Editor
-2. Copy contents of `supabase/migrations/20240101_protection_systems.sql`
-3. Paste and click "Run"
-4. Verify all tables, indexes, and policies created successfully
+For a **new Supabase project**, run `docs/schema.sql` once in the SQL Editor. For a project where the original schema has already been applied, run `docs/migrations/20261220_add_protection_record_tables.sql` in the SQL Editor. Do not run the legacy `supabase/migrations/20240101_protection_systems.sql`.
 
 ---
 
@@ -317,7 +304,7 @@ git push origin main
 #### Resend (Email)
 Already configured in `.env.local`:
 ```env
-RESEND_API_KEY=re_9vPsXDKW_98iQdh1M1dvJDHctPbvhtdyX
+RESEND_API_KEY=your_resend_api_key_here
 ```
 
 **Usage in API routes:**

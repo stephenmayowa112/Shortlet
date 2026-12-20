@@ -1,6 +1,9 @@
 -- ============================================================================
 -- SHORTLET CONNECT PROTECTION SYSTEMS DATABASE SCHEMA
 -- ============================================================================
+-- DEPRECATED: This is an older, incompatible data model. Do not run it against
+-- the current Shortlet Connect schema. Use docs/schema.sql for new projects or
+-- docs/migrations/20261220_add_protection_record_tables.sql for existing ones.
 -- Purpose: Partner Violation & Suspension, Compensation Policy, Dispute Resolution
 -- Created: 2024-01-01
 -- Author: Shortlet Connect Development Team
