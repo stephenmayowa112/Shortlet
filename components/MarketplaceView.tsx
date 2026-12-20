@@ -72,8 +72,8 @@ export function MarketplaceView({
     "Hello Shortlet Connect, I would like to book a verified apartment or request a live video inspection."
   )}`;
 
-  const handleBookVerifiedApartment = () => {
-    setCategory("apartment");
+  const handleSearch = () => {
+    setMobileSearchExpanded(false);
     collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -174,9 +174,9 @@ export function MarketplaceView({
 
   return (
     <div className="space-y-10 sm:space-y-16 pb-12 sm:pb-20">
-      {/* 1. Minimal Hero with Integrated Search (Cocos-inspired) */}
+      {/* 1. Minimal Editorial Hero with Integrated Search */}
       <section className="relative bg-[#111318]">
-        <div className="relative min-h-[85vh] sm:min-h-[90vh] w-full flex items-center justify-center">
+        <div className="relative min-h-[60vh] sm:min-h-[68vh] max-h-[680px] w-full flex items-center justify-center py-16 sm:py-24">
           <Image
             src="/images/hero_lagos_penthouse.jpg"
             alt="Luxury Lagos penthouse"
@@ -185,341 +185,335 @@ export function MarketplaceView({
             sizes="100vw"
             className="object-cover object-center"
           />
-          <div className="absolute inset-0 bg-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/35 to-black/25" />
 
-          <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-6 sm:space-y-8"
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-6 sm:space-y-7"
             >
               {/* Minimal Headline */}
               <h1
-                className="font-display font-semibold text-white tracking-tight"
+                className="font-display font-semibold text-white tracking-tight text-balance mx-auto max-w-3xl"
                 style={{
-                  fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
-                  lineHeight: "1.1",
-                  textShadow: "0 2px 20px rgba(0,0,0,0.3)",
+                  fontSize: "clamp(2.25rem, 5.5vw, 4.25rem)",
+                  lineHeight: "1.08",
+                  textShadow: "0 2px 20px rgba(0,0,0,0.35)",
                 }}
               >
                 Verified Lagos Shortlets
               </h1>
 
               {/* Integrated Search Widget - Desktop */}
-              <div className="hidden sm:block max-w-4xl mx-auto">
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSearch();
+                }}
+                className="hidden sm:block max-w-4xl mx-auto"
+              >
                 <div className="bg-white rounded-2xl shadow-2xl p-2 flex items-center gap-2">
                   {/* Category Selector */}
-                  <div className="flex-1 flex gap-1 border-r border-stone-200 pr-2">
-                    <button
-                      type="button"
-                      onClick={() => setCategory("apartment")}
-                      className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-                        category === "apartment"
-                          ? "bg-[#111318] text-white"
-                          : "text-stone-600 hover:bg-stone-50"
-                      }`}
-                    >
-                      Apartments
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCategory("car")}
-                      className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-                        category === "car"
-                          ? "bg-[#111318] text-white"
-                          : "text-stone-600 hover:bg-stone-50"
-                      }`}
-                    >
-                      Cars
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCategory("boat")}
-                      className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
-                        category === "boat"
-                          ? "bg-[#111318] text-white"
-                          : "text-stone-600 hover:bg-stone-50"
-                      }`}
-                    >
-                      Boats
-                    </button>
+                  <div
+                    role="tablist"
+                    aria-label="Listing categories"
+                    className="flex items-center gap-1 border-r border-stone-200 pr-2 shrink-0"
+                  >
+                    {(
+                      [
+                        { id: "all", label: "All" },
+                        { id: "apartment", label: "Apartments" },
+                        { id: "car", label: "Cars" },
+                        { id: "boat", label: "Boats" },
+                      ] as const
+                    ).map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={category === tab.id}
+                        onClick={() => setCategory(tab.id)}
+                        className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                          category === tab.id
+                            ? "bg-[#111318] text-white"
+                            : "text-stone-600 hover:bg-stone-100 hover:text-[#111318]"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
                   </div>
 
                   {/* Location Input */}
-                  <div className="flex-1 px-4 py-3">
+                  <div className="flex-1 min-w-0 px-3 py-2 flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-stone-400 shrink-0" />
                     <input
                       type="text"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       placeholder="Lekki, Ikoyi, VI..."
-                      className="w-full text-sm text-[#111318] placeholder:text-stone-400 focus:outline-none"
+                      aria-label="Search area or city"
+                      className="w-full text-sm text-[#111318] placeholder:text-stone-400 focus:outline-none bg-transparent"
                     />
                   </div>
 
                   {/* Search Button */}
                   <button
-                    type="button"
-                    onClick={handleBookVerifiedApartment}
-                    className="px-8 py-3 rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-white font-semibold text-sm transition-colors shadow-lg"
+                    type="submit"
+                    className="px-7 py-2.5 rounded-xl bg-[#9A6B32] hover:bg-[#845926] text-white font-semibold text-sm transition-colors shadow-sm whitespace-nowrap shrink-0"
                   >
                     Search
                   </button>
                 </div>
-              </div>
+              </form>
 
               {/* Mobile Search Trigger */}
-              <div className="sm:hidden">
+              <div className="sm:hidden max-w-md mx-auto">
                 <button
                   type="button"
                   onClick={() => setMobileSearchExpanded(true)}
-                  className="w-full bg-white rounded-2xl px-6 py-4 shadow-2xl flex items-center justify-between"
+                  className="w-full min-h-[52px] bg-white rounded-2xl px-5 py-3 shadow-2xl flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3">
-                    <Search className="w-5 h-5 text-stone-400" />
-                    <span className="text-sm text-stone-600 font-medium">
-                      {category === "apartment" ? "Apartments" : category === "car" ? "Cars" : "Boats"}
-                      {location && ` · ${location}`}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Search className="w-4 h-4 text-stone-500 shrink-0" />
+                    <span className="text-sm text-stone-700 font-medium truncate">
+                      {category === "apartment"
+                        ? "Apartments"
+                        : category === "car"
+                        ? "Cars"
+                        : category === "boat"
+                        ? "Boats"
+                        : "Search stays, cars, or boats"}
+                      {location ? ` · ${location}` : ""}
                     </span>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-stone-400" />
+                  <ArrowRight className="w-4 h-4 text-stone-400 shrink-0" />
                 </button>
               </div>
 
-              {/* Subtle Tagline Below Search */}
-              <p className="text-white/90 text-sm sm:text-base font-medium" style={{ textShadow: "0 1px 10px rgba(0,0,0,0.3)" }}>
-                See before you pay · No double booking
-              </p>
+              {/* Quiet Single-Line Tagline */}
+              <div
+                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-white/90 text-xs sm:text-sm font-medium"
+                style={{ textShadow: "0 1px 10px rgba(0,0,0,0.4)" }}
+              >
+                <span>See before you pay</span>
+                <span aria-hidden="true" className="text-white/50">·</span>
+                <span>No double booking</span>
+                <span aria-hidden="true" className="text-white/50">·</span>
+                <a
+                  href={officialWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 decoration-white/50 hover:decoration-white transition-colors whitespace-nowrap"
+                >
+                  Chat WhatsApp Desk
+                </a>
+              </div>
             </motion.div>
           </div>
         </div>
+      </section>
 
-            {/* Interactive Search & Category Bar */}
-            <div
-              className={`${
-                mobileSearchExpanded ? "block" : "hidden sm:block"
-              } mt-6 sm:mt-7 bg-white rounded-xl p-3 sm:p-4 shadow-xl border border-stone-200/90 max-w-5xl`}
-            >
-              <div className="flex sm:hidden items-center justify-between pb-2.5 mb-2.5 border-b border-stone-200/80">
-                <span className="text-xs font-semibold text-[#111318] tracking-wide">
-                  Search &amp; Filters
-                </span>
+      {/* Mobile Search & Filters Sheet */}
+      {mobileSearchExpanded && (
+        <div
+          className="sm:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end justify-center"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search and filters"
+        >
+          <div className="w-full max-h-[88vh] overflow-y-auto bg-white rounded-t-2xl p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
+              <span className="text-sm font-semibold text-[#111318]">
+                Search &amp; Filters
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileSearchExpanded(false)}
+                aria-label="Close search and filters"
+                className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-[#111318] px-2 py-1.5 rounded-md"
+              >
+                <X className="w-4 h-4" />
+                Close
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg overflow-x-auto no-scrollbar">
+              {(
+                [
+                  { id: "all", label: `All (${publicListings.length})` },
+                  { id: "apartment", label: `Apartments (${categoryCounts.apartment})` },
+                  { id: "car", label: `Cars (${categoryCounts.car})` },
+                  { id: "boat", label: `Boats (${categoryCounts.boat})` },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setCategory(tab.id)}
+                  className={`px-3 min-h-[38px] text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                    category === tab.id
+                      ? "bg-[#111318] text-white"
+                      : "text-stone-600 hover:text-[#111318]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2.5">
+              <div className="relative">
+                <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={keyword}
+                  onChange={(e) => setKeyword(e.target.value)}
+                  placeholder="Try “private pool”, “cinema”, “self compound”"
+                  aria-label="Search keywords or amenities"
+                  className="w-full h-11 pl-10 pr-3 text-base rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
+                />
+              </div>
+              <div className="relative">
+                <MapPin className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Area (Lekki Phase 1, Old Ikoyi, VI)"
+                  aria-label="Area or city"
+                  className="w-full h-11 pl-10 pr-3 text-base rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
+                />
+              </div>
+              <input
+                type="number"
+                min={0}
+                step={10000}
+                value={maxPriceNaira}
+                onChange={(e) => setMaxPriceNaira(e.target.value)}
+                placeholder="Max rate (₦)"
+                aria-label="Maximum rate in Naira"
+                className="w-full h-11 px-3.5 text-base font-mono tabular-nums rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:font-sans placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
+              />
+            </div>
+
+            {(category === "all" || category === "apartment") && (
+              <div className="space-y-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => setMobileSearchExpanded(false)}
-                  aria-label="Close search and filters"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-[#111318] px-2 py-1 rounded-md"
+                  onClick={() => setMoreFiltersOpen((v) => !v)}
+                  className={`inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] w-full text-xs font-medium rounded-lg border transition-colors ${
+                    moreFiltersOpen || activeFilterCount > 0
+                      ? "border-[#111318] bg-[#111318] text-white"
+                      : "border-stone-300 text-[#111318] hover:bg-stone-100"
+                  }`}
                 >
-                  <X className="w-4 h-4" />
-                  Close
+                  <SlidersHorizontal className="w-4 h-4" />
+                  More Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
                 </button>
-              </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 mb-3 border-b border-stone-200/80">
-                <div
-                  role="tablist"
-                  aria-label="Listing categories"
-                  className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg overflow-x-auto no-scrollbar max-w-full"
-                >
-                  {(
-                    [
-                      { id: "all", label: `All (${publicListings.length})` },
-                      { id: "apartment", label: `Apartments (${categoryCounts.apartment})` },
-                      { id: "car", label: `Cars (${categoryCounts.car})` },
-                      { id: "boat", label: `Boats (${categoryCounts.boat})` },
-                    ] as const
-                  ).map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={category === tab.id}
-                      onClick={() => setCategory(tab.id)}
-                      className={`px-3 min-h-[38px] sm:min-h-[34px] text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                        category === tab.id
-                          ? "bg-[#111318] text-white"
-                          : "text-stone-600 hover:text-[#111318]"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                {(category === "all" || category === "apartment") && (
-                  <button
-                    type="button"
-                    onClick={() => setMoreFiltersOpen((v) => !v)}
-                    className={`inline-flex items-center justify-center gap-2 px-3.5 min-h-[44px] sm:min-h-[38px] text-xs sm:text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 w-full sm:w-auto ${
-                      moreFiltersOpen || activeFilterCount > 0
-                        ? "border-[#111318] bg-[#111318] text-white"
-                        : "border-stone-300 text-[#111318] hover:bg-stone-100"
-                    }`}
-                  >
-                    <SlidersHorizontal className="w-4 h-4" />
-                    More Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-                  </button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
-                <div className="sm:col-span-5 relative">
-                  <label htmlFor="sc-keyword-search" className="sr-only">
-                    Search keywords or amenities
-                  </label>
-                  <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="sc-keyword-search"
-                    type="text"
-                    value={keyword}
-                    onChange={(e) => setKeyword(e.target.value)}
-                    placeholder="Try “private pool”, “cinema”, “self compound”"
-                    className="w-full h-11 pl-10 pr-3 text-base sm:text-sm rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
-                  />
-                </div>
-
-                <div className="sm:col-span-4 relative">
-                  <label htmlFor="sc-location-search" className="sr-only">
-                    Area or city
-                  </label>
-                  <MapPin className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="sc-location-search"
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Area (Lekki Phase 1, Old Ikoyi, VI)"
-                    className="w-full h-11 pl-10 pr-3 text-base sm:text-sm rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
-                  />
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="sc-max-price" className="sr-only">
-                    Maximum rate in Naira
-                  </label>
-                  <input
-                    id="sc-max-price"
-                    type="number"
-                    min={0}
-                    step={10000}
-                    value={maxPriceNaira}
-                    onChange={(e) => setMaxPriceNaira(e.target.value)}
-                    placeholder="Max rate (₦)"
-                    className="w-full h-11 px-3.5 text-base sm:text-sm font-mono tabular-nums rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:font-sans placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              {/* Structured "More Filters" Panel for Apartments (WEB-04) */}
-              {moreFiltersOpen && (category === "all" || category === "apartment") && (
-                <div className="mt-4 pt-4 border-t border-stone-200 space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs text-stone-600">
-                      Filter by verified apartment features and house rules.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={clearAllFilters}
-                      className="text-xs font-medium text-[#9A6B32] hover:underline"
-                    >
-                      Reset all filters
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {moreFiltersOpen && (
+                  <div className="space-y-4 pt-2 border-t border-stone-200">
                     {(Object.keys(groupedCatalogue) as FeatureGroup[]).map((groupKey) => {
                       const items = groupedCatalogue[groupKey];
                       if (!items || items.length === 0) return null;
                       return (
                         <fieldset key={groupKey} className="space-y-2">
-                          <legend className="text-xs font-semibold text-[#111318] tracking-wide">
+                          <legend className="text-xs font-semibold text-[#111318]">
                             {FEATURE_GROUP_LABELS[groupKey]}
                           </legend>
                           <div className="space-y-1.5">
-                            {items.map((feat) => {
-                              const checked = selectedFeatureIds.includes(feat.featureId);
-                              return (
-                                <label
-                                  key={feat.featureId}
-                                  className="flex items-center gap-2.5 text-sm text-stone-700 cursor-pointer select-none"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => toggleFeature(feat.featureId)}
-                                    className="w-4 h-4 rounded border-stone-300 text-[#111318] focus:ring-[#9A6B32]"
-                                  />
-                                  <span>{feat.label}</span>
-                                </label>
-                              );
-                            })}
+                            {items.map((feat) => (
+                              <label
+                                key={feat.featureId}
+                                className="flex items-center gap-2.5 text-sm text-stone-700"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={selectedFeatureIds.includes(feat.featureId)}
+                                  onChange={() => toggleFeature(feat.featureId)}
+                                  className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                                />
+                                <span>{feat.label}</span>
+                              </label>
+                            ))}
                           </div>
                         </fieldset>
                       );
                     })}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 border-t border-stone-100">
-                    <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={smokingAllowedOnly}
-                        onChange={(e) => setSmokingAllowedOnly(e.target.checked)}
-                        className="w-4 h-4 rounded border-stone-300 text-[#111318]"
-                      />
-                      Smoking explicitly allowed
-                    </label>
-                    <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={partyAllowedOnly}
-                        onChange={(e) => setPartyAllowedOnly(e.target.checked)}
-                        className="w-4 h-4 rounded border-stone-300 text-[#111318]"
-                      />
-                      Party explicitly allowed
-                    </label>
-                    <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={djAllowedOnly}
-                        onChange={(e) => setDjAllowedOnly(e.target.checked)}
-                        className="w-4 h-4 rounded border-stone-300 text-[#111318]"
-                      />
-                      DJ explicitly allowed
-                    </label>
-                    <div>
-                      <label
-                        htmlFor="sc-min-capacity"
-                        className="block text-xs font-medium text-stone-600 mb-1"
-                      >
-                        Min. gathering capacity
+                    <div className="space-y-2 pt-2 border-t border-stone-100">
+                      <label className="flex items-center gap-2 text-sm text-stone-700">
+                        <input
+                          type="checkbox"
+                          checked={smokingAllowedOnly}
+                          onChange={(e) => setSmokingAllowedOnly(e.target.checked)}
+                          className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                        />
+                        Smoking explicitly allowed
                       </label>
-                      <input
-                        id="sc-min-capacity"
-                        type="number"
-                        min={1}
-                        max={200}
-                        value={minGatheringCapacity}
-                        onChange={(e) => setMinGatheringCapacity(e.target.value)}
-                        placeholder="e.g. 15 guests"
-                        className="w-full h-9 px-3 text-sm font-mono tabular-nums rounded-lg border border-stone-200 bg-white text-[#111318]"
-                      />
+                      <label className="flex items-center gap-2 text-sm text-stone-700">
+                        <input
+                          type="checkbox"
+                          checked={partyAllowedOnly}
+                          onChange={(e) => setPartyAllowedOnly(e.target.checked)}
+                          className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                        />
+                        Party explicitly allowed
+                      </label>
+                      <label className="flex items-center gap-2 text-sm text-stone-700">
+                        <input
+                          type="checkbox"
+                          checked={djAllowedOnly}
+                          onChange={(e) => setDjAllowedOnly(e.target.checked)}
+                          className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                        />
+                        DJ explicitly allowed
+                      </label>
+                      <div>
+                        <label
+                          htmlFor="sc-mobile-min-capacity"
+                          className="block text-xs font-medium text-stone-600 mb-1"
+                        >
+                          Min. gathering capacity
+                        </label>
+                        <input
+                          id="sc-mobile-min-capacity"
+                          type="number"
+                          min={1}
+                          max={200}
+                          value={minGatheringCapacity}
+                          onChange={(e) => setMinGatheringCapacity(e.target.value)}
+                          placeholder="e.g. 15 guests"
+                          className="w-full h-10 px-3 text-sm font-mono tabular-nums rounded-lg border border-stone-200 bg-white text-[#111318]"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+            )}
 
+            <div className="flex items-center gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setMobileSearchExpanded(false)}
-                className="sm:hidden mt-3 w-full h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800 transition-colors"
+                onClick={clearAllFilters}
+                className="px-4 h-11 rounded-lg border border-stone-200 text-sm font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="flex-1 h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800 transition-colors"
               >
                 Show {filteredListings.length} Listing{filteredListings.length === 1 ? "" : "s"}
               </button>
             </div>
           </div>
         </div>
-      </section>
+      )}
 
       {/* 2. Category Quick-Entry Strip (WEB-01) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -607,15 +601,149 @@ export function MarketplaceView({
               {publicListings.length === 1 ? "" : "s"}.
             </p>
           </div>
-          {(keyword || location || maxPriceNaira || activeFilterCount > 0 || category !== "all") && (
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-[#111318]"
-            >
-              <X className="w-4 h-4" />
-              Clear filters
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {(keyword || location || maxPriceNaira || activeFilterCount > 0 || category !== "all") && (
+              <button
+                type="button"
+                onClick={clearAllFilters}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-[#111318] px-2 py-1"
+              >
+                <X className="w-4 h-4" />
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Compact Desktop Refine Bar */}
+        <div className="hidden sm:block bg-white border border-stone-200/90 rounded-xl p-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex-1 min-w-[200px] relative">
+              <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                id="sc-keyword-search"
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="Amenity or keyword (pool, cinema...)"
+                aria-label="Search keywords or amenities"
+                className="w-full h-10 pl-9 pr-3 text-sm rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
+              />
+            </div>
+
+            <div className="w-44">
+              <input
+                id="sc-max-price"
+                type="number"
+                min={0}
+                step={10000}
+                value={maxPriceNaira}
+                onChange={(e) => setMaxPriceNaira(e.target.value)}
+                placeholder="Max rate (₦)"
+                aria-label="Maximum rate in Naira"
+                className="w-full h-10 px-3 text-sm font-mono tabular-nums rounded-lg border border-stone-200 bg-stone-50/60 text-[#111318] placeholder:font-sans placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9A6B32] focus:bg-white"
+              />
+            </div>
+
+            {(category === "all" || category === "apartment") && (
+              <button
+                type="button"
+                onClick={() => setMoreFiltersOpen((v) => !v)}
+                className={`inline-flex items-center justify-center gap-2 px-4 h-10 text-sm font-medium rounded-lg border transition-colors whitespace-nowrap shrink-0 ${
+                  moreFiltersOpen || activeFilterCount > 0
+                    ? "border-[#111318] bg-[#111318] text-white"
+                    : "border-stone-300 text-[#111318] hover:bg-stone-100"
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                More Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+              </button>
+            )}
+          </div>
+
+          {moreFiltersOpen && (category === "all" || category === "apartment") && (
+            <div className="pt-4 border-t border-stone-200 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {(Object.keys(groupedCatalogue) as FeatureGroup[]).map((groupKey) => {
+                  const items = groupedCatalogue[groupKey];
+                  if (!items || items.length === 0) return null;
+                  return (
+                    <fieldset key={groupKey} className="space-y-2">
+                      <legend className="text-xs font-semibold text-[#111318] tracking-wide">
+                        {FEATURE_GROUP_LABELS[groupKey]}
+                      </legend>
+                      <div className="space-y-1.5">
+                        {items.map((feat) => {
+                          const checked = selectedFeatureIds.includes(feat.featureId);
+                          return (
+                            <label
+                              key={feat.featureId}
+                              className="flex items-center gap-2.5 text-sm text-stone-700 cursor-pointer select-none"
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleFeature(feat.featureId)}
+                                className="w-4 h-4 rounded border-stone-300 text-[#111318] focus:ring-[#9A6B32]"
+                              />
+                              <span>{feat.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-3 border-t border-stone-100">
+                <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={smokingAllowedOnly}
+                    onChange={(e) => setSmokingAllowedOnly(e.target.checked)}
+                    className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                  />
+                  Smoking explicitly allowed
+                </label>
+                <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={partyAllowedOnly}
+                    onChange={(e) => setPartyAllowedOnly(e.target.checked)}
+                    className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                  />
+                  Party explicitly allowed
+                </label>
+                <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={djAllowedOnly}
+                    onChange={(e) => setDjAllowedOnly(e.target.checked)}
+                    className="w-4 h-4 rounded border-stone-300 text-[#111318]"
+                  />
+                  DJ explicitly allowed
+                </label>
+                <div>
+                  <label
+                    htmlFor="sc-min-capacity"
+                    className="block text-xs font-medium text-stone-600 mb-1"
+                  >
+                    Min. gathering capacity
+                  </label>
+                  <input
+                    id="sc-min-capacity"
+                    type="number"
+                    min={1}
+                    max={200}
+                    value={minGatheringCapacity}
+                    onChange={(e) => setMinGatheringCapacity(e.target.value)}
+                    placeholder="e.g. 15 guests"
+                    className="w-full h-9 px-3 text-sm font-mono tabular-nums rounded-lg border border-stone-200 bg-white text-[#111318]"
+                  />
+                </div>
+              </div>
+            </div>
           )}
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { DollarSign, CheckCircle, XCircle, Clock, ArrowRight } from "lucide-react";
 import type { CompensationRecord, CompensationReason } from "@/lib/types";
 
@@ -14,11 +14,7 @@ export default function CompensationPanel({ sessionToken }: CompensationPanelPro
   const [selectedCompensation, setSelectedCompensation] = useState<CompensationRecord | null>(null);
   const [showProposeForm, setShowProposeForm] = useState(false);
 
-  useEffect(() => {
-    loadCompensations();
-  }, []);
-
-  const loadCompensations = async () => {
+  const loadCompensations = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/compensation/list", {
         headers: { Authorization: `Bearer ${sessionToken}` },
@@ -32,7 +28,11 @@ export default function CompensationPanel({ sessionToken }: CompensationPanelPro
     } finally {
       setLoading(false);
     }
-  };
+  }, [sessionToken]);
+
+  useEffect(() => {
+    loadCompensations();
+  }, [loadCompensations]);
 
   const getStatusColor = (status: CompensationRecord["status"]) => {
     switch (status) {
