@@ -50,7 +50,7 @@ export function MarketplaceView({
   onSelectListing,
   onNavigateToPortals,
 }: MarketplaceViewProps) {
-  const { publicListings, featureCatalogue, guestSavedIds, toggleGuestSave, systemConfig } =
+  const { publicListings, featureCatalogue, guestSavedIds, toggleGuestSave } =
     useMarketplace();
 
   const collectionRef = useRef<HTMLElement | null>(null);
@@ -66,11 +66,6 @@ export function MarketplaceView({
   const [djAllowedOnly, setDjAllowedOnly] = useState(false);
   const [minGatheringCapacity, setMinGatheringCapacity] = useState("");
   const [mobileSearchExpanded, setMobileSearchExpanded] = useState(false);
-
-  const officialWaDigits = systemConfig.officialWhatsAppNumber.replace(/\D/g, "") || "2348090001234";
-  const officialWaUrl = `https://wa.me/${officialWaDigits}?text=${encodeURIComponent(
-    "Hello Shortlet Connect, I would like to book a verified apartment or request a live video inspection."
-  )}`;
 
   const handleSearch = () => {
     setMobileSearchExpanded(false);
@@ -293,24 +288,6 @@ export function MarketplaceView({
                 </button>
               </div>
 
-              {/* Quiet Single-Line Tagline */}
-              <div
-                className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-white/90 text-xs sm:text-sm font-medium"
-                style={{ textShadow: "0 1px 10px rgba(0,0,0,0.4)" }}
-              >
-                <span>See before you pay</span>
-                <span aria-hidden="true" className="text-white/50">·</span>
-                <span>No double booking</span>
-                <span aria-hidden="true" className="text-white/50">·</span>
-                <a
-                  href={officialWaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-4 decoration-white/50 hover:decoration-white transition-colors whitespace-nowrap"
-                >
-                  Chat WhatsApp Desk
-                </a>
-              </div>
             </motion.div>
           </div>
         </div>
