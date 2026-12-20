@@ -20,7 +20,11 @@ export type PartnerVerificationStatus =
   | "more_info_requested"
   | "approved"
   | "rejected"
-  | "suspended";
+  | "suspended"
+  | "warned"
+  | "temporarily_suspended"
+  | "permanently_banned"
+  | "under_investigation";
 
 export type ListingApprovalStatus =
   | "pending_review"
@@ -384,4 +388,173 @@ export interface StaffAccount {
   status: "active" | "suspended" | "deactivated";
   mfaEnforced: boolean;
   createdAt: string;
+}
+
+export type ViolationType =
+  | "double_booking_breach"
+  | "fake_listing"
+  | "misrepresentation"
+  | "no_show"
+  | "property_damage_dispute"
+  | "harassment"
+  | "payment_fraud"
+  | "policy_violation";
+
+export type ViolationSeverity = "minor" | "major" | "critical";
+
+export type ViolationStatus = "pending" | "under_investigation" | "confirmed" | "dismissed" | "appealed";
+
+export type ConsequenceType =
+  | "warning"
+  | "listing_removal"
+  | "14_day_suspension"
+  | "30_day_suspension"
+  | "90_day_suspension"
+  | "permanent_ban"
+  | "police_referral"
+  | "none";
+
+export interface PartnerViolation {
+  violationId: string;
+  partnerUid: string;
+  partnerDisplayName: string;
+  violationType: ViolationType;
+  severity: ViolationSeverity;
+  bookingRef?: string;
+  listingId?: string;
+  description: string;
+  evidence: string[];
+  reportedBy: string;
+  reportedByRole: UserRole | "system";
+  status: ViolationStatus;
+  investigationNotes?: string;
+  investigatedBy?: string;
+  consequenceApplied: ConsequenceType;
+  consequenceReason?: string;
+  suspensionStartIso?: string;
+  suspensionEndIso?: string;
+  appealSubmittedAt?: string;
+  appealReason?: string;
+  appealDecision?: "upheld" | "overturned" | "reduced";
+  appealResolvedAt?: string;
+  appealResolvedBy?: string;
+  createdAt: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
+}
+
+export interface ViolationConsequenceRule {
+  violationType: ViolationType;
+  severity: ViolationSeverity;
+  firstOffense: ConsequenceType;
+  secondOffense: ConsequenceType;
+  thirdOffense: ConsequenceType;
+  autoApply: boolean;
+}
+
+export type CompensationReason =
+  | "owner_double_booking"
+  | "fake_listing"
+  | "major_misrepresentation"
+  | "no_show"
+  | "platform_failure"
+  | "property_damage_refund"
+  | "service_failure";
+
+export interface CompensationPolicy {
+  reason: CompensationReason;
+  guestRefundPercentage: number;
+  guestInconvenienceKobo: number;
+  agentCompensationPercentage: number;
+  agentInconvenienceKobo: number;
+  ownerPenalty: ConsequenceType;
+  requiresSuperAdminApproval: boolean;
+}
+
+export interface CompensationRecord {
+  compensationId: string;
+  bookingRef: string;
+  reason: CompensationReason;
+  affectedParty: "guest" | "agent" | "both";
+  guestUid?: string;
+  agentUid?: string;
+  ownerUid?: string;
+  guestRefundKobo: number;
+  agentCompensationKobo: number;
+  totalCompensationKobo: number;
+  currency: "NGN";
+  status: "proposed" | "approved" | "executed" | "rejected";
+  proposedBy: string;
+  proposedAt: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  executedAt?: string;
+  paystackTransferRef?: string;
+  rejectionReason?: string;
+  createdAt: string;
+}
+
+export type DisputeType =
+  | "booking_cancellation"
+  | "property_condition"
+  | "amenity_mismatch"
+  | "pricing_dispute"
+  | "damage_claim"
+  | "access_denied"
+  | "refund_request"
+  | "service_quality";
+
+export type DisputeStatus =
+  | "submitted"
+  | "evidence_collection"
+  | "under_investigation"
+  | "awaiting_decision"
+  | "resolved"
+  | "escalated"
+  | "closed";
+
+export type DisputeResolution =
+  | "guest_favor_full_refund"
+  | "guest_favor_partial_refund"
+  | "owner_favor_no_refund"
+  | "owner_favor_damage_compensation"
+  | "mutual_settlement"
+  | "no_fault_found";
+
+export interface DisputeEvidence {
+  evidenceId: string;
+  submittedBy: string;
+  submittedByRole: "customer" | "partner" | "admin";
+  evidenceType: "photo" | "video" | "document" | "statement" | "receipt";
+  fileUrl?: string;
+  description: string;
+  submittedAt: string;
+}
+
+export interface DisputeRecord {
+  disputeId: string;
+  bookingRef: string;
+  listingId: string;
+  disputeType: DisputeType;
+  initiatedBy: string;
+  initiatedByRole: "customer" | "partner";
+  respondentUid: string;
+  respondentRole: "partner" | "customer";
+  summary: string;
+  status: DisputeStatus;
+  priority: "low" | "medium" | "high" | "urgent";
+  assignedInvestigatorUid?: string;
+  evidence: DisputeEvidence[];
+  evidenceDeadlineIso?: string;
+  resolutionDeadlineIso?: string;
+  investigationNotes?: string;
+  recommendedResolution?: DisputeResolution;
+  finalResolution?: DisputeResolution;
+  resolutionReason?: string;
+  compensationId?: string;
+  escalatedToSuperAdmin: boolean;
+  escalationReason?: string;
+  createdAt: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
 }

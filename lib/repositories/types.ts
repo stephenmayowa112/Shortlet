@@ -210,6 +210,27 @@ export interface SupportIssuesRepository {
   listAll(): Promise<SupportIssue[]>;
 }
 
+export interface ViolationsRepository {
+  getViolation(violationId: string): Promise<import("@/lib/types").PartnerViolation | null>;
+  saveViolation(violation: import("@/lib/types").PartnerViolation): Promise<void>;
+  listByPartner(partnerUid: string): Promise<import("@/lib/types").PartnerViolation[]>;
+  listAll(): Promise<import("@/lib/types").PartnerViolation[]>;
+}
+
+export interface CompensationsRepository {
+  getCompensation(compensationId: string): Promise<import("@/lib/types").CompensationRecord | null>;
+  saveCompensation(compensation: import("@/lib/types").CompensationRecord): Promise<void>;
+  listByBookingRef(bookingRef: string): Promise<import("@/lib/types").CompensationRecord[]>;
+  listAll(): Promise<import("@/lib/types").CompensationRecord[]>;
+}
+
+export interface DisputesRepository {
+  getDispute(disputeId: string): Promise<import("@/lib/types").DisputeRecord | null>;
+  saveDispute(dispute: import("@/lib/types").DisputeRecord): Promise<void>;
+  listByBookingRef(bookingRef: string): Promise<import("@/lib/types").DisputeRecord[]>;
+  listAll(): Promise<import("@/lib/types").DisputeRecord[]>;
+}
+
 export interface RepositoryBundle {
   listings: ListingsRepository;
   bookings: BookingsRepository;
@@ -222,4 +243,7 @@ export interface RepositoryBundle {
   audit: AuditRepository;
   identityDocs: IdentityDocsRepository;
   config: ConfigRepository;
+  violations: ViolationsRepository;
+  compensations: CompensationsRepository;
+  disputes: DisputesRepository;
 }
