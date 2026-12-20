@@ -29,7 +29,7 @@ import type { FeatureGroup, LedgerEntry } from "@/lib/types";
 
 type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes";
 
-export function SuperAdminPortal() {
+export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string } = {}) {
   const {
     partnerProfiles,
     privateListings,
@@ -1178,21 +1178,21 @@ export function SuperAdminPortal() {
       {/* TAB 6: Violations & Suspensions */}
       {tab === "violations" && (
         <div>
-          <ViolationsPanel />
+          <ViolationsPanel sessionToken={sessionToken} />
         </div>
       )}
 
       {/* TAB 7: Compensation */}
       {tab === "compensation" && (
         <div>
-          <CompensationPanel />
+          <CompensationPanel sessionToken={sessionToken} />
         </div>
       )}
 
       {/* TAB 8: Disputes */}
       {tab === "disputes" && (
         <div>
-          <DisputesPanel />
+          <DisputesPanel sessionToken={sessionToken} />
         </div>
       )}
     </div>
