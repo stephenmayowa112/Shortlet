@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
           role: user.role,
           email: user.email,
           displayName: user.displayName,
+          mfaVerified: auth.session.mfaVerified,
         },
       },
       { headers: { "Cache-Control": "no-store" } }

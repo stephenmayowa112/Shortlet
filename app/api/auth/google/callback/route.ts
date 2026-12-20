@@ -5,6 +5,7 @@ import {
   getGoogleOAuthConfig,
   GOOGLE_OAUTH_STATE_COOKIE,
   GoogleAuthError,
+  type GoogleOAuthConfig,
   isGoogleAuthoritativeEmail,
   provisionGoogleUser,
   timingSafeStringEqual,
@@ -18,8 +19,22 @@ function redirectWithResult(
   result: "success" | "cancelled" | "inactive" | "failed"
 ): NextResponse {
   const destination = new URL("/", redirectUri);
-  destination.searchParams.set("google_auth", result);
-  const response = NextResponse.redirect(destination);
+  const message =
+    result === "cancelled"
+      ? "Google sign-in was cancelled."
+      : result === "inactive"
+      ? "This account is inactive. Contact an administrator."
+      : "Google sign-in failed. Try again or contact support.";
+  const response =
+    result === "success"
+      ? NextResponse.redirect(destination)
+      : new NextResponse(
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Google sign-in</title></head><body style="font-family:system-ui,sans-serif;max-width:36rem;margin:12vh auto;padding:0 1.5rem;color:#111318"><main><h1>Google sign-in</h1><p>${message}</p><a href="/" style="color:#805b2b">Return to Shortlet Connect</a></main></body></html>`,
+          {
+            status: result === "inactive" ? 403 : 400,
+            headers: { "Content-Type": "text/html; charset=utf-8" },
+          }
+        );
   response.headers.set("Cache-Control", "no-store");
   response.cookies.set({
     name: GOOGLE_OAUTH_STATE_COOKIE,
@@ -34,7 +49,7 @@ function redirectWithResult(
 }
 
 export async function GET(request: NextRequest) {
-  let config;
+  let config: GoogleOAuthConfig;
   try {
     config = getGoogleOAuthConfig();
   } catch (error) {

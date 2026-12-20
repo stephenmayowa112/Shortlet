@@ -61,6 +61,7 @@ export interface AuthenticatedUser {
   role: UserRole;
   email: string;
   displayName: string;
+  mfaVerified: boolean;
 }
 
 interface MarketplaceContextValue {
@@ -69,6 +70,7 @@ interface MarketplaceContextValue {
   authReady: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
+  verifyAdminMfa: (totpCode: string) => Promise<void>;
   activeRole: UserRole;
   activePartnerUid: string;
   setActivePartnerUid: (uid: string) => void;
@@ -270,20 +272,6 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     };
   }, [notify]);
 
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    const result = url.searchParams.get("google_auth");
-    if (!result) return;
-
-    if (result === "success") notify("Google sign-in complete.");
-    else if (result === "cancelled") notify("Google sign-in was cancelled.");
-    else if (result === "inactive") notify("This account is inactive. Contact an administrator.");
-    else notify("Google sign-in failed. Check the OAuth configuration and try again.");
-
-    url.searchParams.delete("google_auth");
-    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
-  }, [notify]);
-
   const appendAudit = useCallback(
     (entry: Omit<AuditLogEntry, "logId" | "createdAt">) => {
       const now = new Date().toISOString();
@@ -345,6 +333,30 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       notify(error instanceof Error ? error.message : "Unable to sign out.");
     }
   }, [notify]);
+
+  const verifyAdminMfa = useCallback(
+    async (totpCode: string) => {
+      const response = await fetch("/api/admin/mfa/verify", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-requested-with": "XMLHttpRequest",
+        },
+        body: JSON.stringify({ totpCode }),
+        cache: "no-store",
+      });
+      const data = (await response.json()) as { error?: string; mfaVerified?: boolean };
+      if (!response.ok || !data.mfaVerified) {
+        throw new Error(data.error ?? "Unable to verify your authenticator code.");
+      }
+
+      setAuthenticatedUser((current) =>
+        current ? { ...current, mfaVerified: true } : current
+      );
+      notify("Authenticator verification complete.");
+    },
+    [notify]
+  );
 
   const toggleGuestSave = useCallback(
     (listingId: string) => {
@@ -1645,6 +1657,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     authReady,
     signInWithGoogle,
     signOutUser,
+    verifyAdminMfa,
     activeRole,
     activePartnerUid,
     setActivePartnerUid,

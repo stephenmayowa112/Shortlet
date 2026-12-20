@@ -240,15 +240,17 @@ export async function authenticateSession(
 
   // Always check live account status so suspended accounts lose access immediately (Task 5 #5)
   const user = await getRepositories().users.getUser(record.uid);
-  if (user) {
-    if (user.status !== "active") {
-      revokeAllUserSessions(record.uid);
-      return { ok: false, code: "ACCOUNT_SUSPENDED" };
-    }
-    if (user.role !== record.role) {
-      revokeAllUserSessions(record.uid);
-      return { ok: false, code: "REVOKED" };
-    }
+  if (!user && !record.uid.startsWith("otp_")) {
+    revokeAllUserSessions(record.uid);
+    return { ok: false, code: "REVOKED" };
+  }
+  if (user && user.status !== "active") {
+    revokeAllUserSessions(record.uid);
+    return { ok: false, code: "ACCOUNT_SUSPENDED" };
+  }
+  if (user && user.role !== record.role) {
+    revokeAllUserSessions(record.uid);
+    return { ok: false, code: "REVOKED" };
   }
 
   return { ok: true, session: record };

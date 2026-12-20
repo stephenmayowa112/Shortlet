@@ -11,6 +11,7 @@ import {
   timingSafeStringEqual,
 } from "../lib/security/google-oauth";
 import { resetRepositoriesForTests } from "../lib/repositories";
+import { GET as googleOAuthStartGet } from "../app/api/auth/google/start/route";
 
 async function runTests() {
   const repositories = resetRepositoriesForTests();
@@ -33,6 +34,20 @@ async function runTests() {
   assert.equal(timingSafeStringEqual(transaction.state, transaction.state), true);
   assert.equal(timingSafeStringEqual(transaction.state, "different"), false);
   console.log("PASS [unit]: Google OAuth transaction expiry, PKCE challenge, and constant-time state comparison");
+
+  process.env.GOOGLE_CLIENT_ID = "test-client.apps.googleusercontent.com";
+  process.env.GOOGLE_CLIENT_SECRET = "test-client-secret";
+  process.env.GOOGLE_REDIRECT_URI = "http://localhost:3000/api/auth/google/callback";
+  const startResponse = await googleOAuthStartGet();
+  assert.equal(startResponse.status, 307);
+  const authorizationUrl = new URL(startResponse.headers.get("location") ?? "");
+  assert.equal(authorizationUrl.origin, "https://accounts.google.com");
+  assert.equal(authorizationUrl.searchParams.get("code_challenge_method"), "S256");
+  assert.ok(authorizationUrl.searchParams.get("state"));
+  assert.ok(authorizationUrl.searchParams.get("nonce"));
+  assert.ok(authorizationUrl.searchParams.get("code_challenge"));
+  assert.ok(startResponse.headers.get("set-cookie")?.includes("HttpOnly"));
+  console.log("PASS [route]: Google authorization redirect includes PKCE, state, nonce, and an HttpOnly state cookie");
 
   const customer = await provisionGoogleUser(
     {
@@ -137,6 +152,15 @@ async function runTests() {
   assert.equal(roleChangedSession.ok, false);
   if (!roleChangedSession.ok) assert.equal(roleChangedSession.code, "REVOKED");
 
+  const deletedUserSession = createServerSession({
+    uid: "deleted-google-user",
+    role: "customer",
+    verifiedContact: "deleted@gmail.com",
+  });
+  const missingUserSession = await authenticateSession(deletedUserSession.token);
+  assert.equal(missingUserSession.ok, false);
+  if (!missingUserSession.ok) assert.equal(missingUserSession.code, "REVOKED");
+
   const cookieFallback = extractSessionTokenFromRequest(
     new Headers({
       authorization: "Bearer ",
@@ -144,7 +168,7 @@ async function runTests() {
     })
   );
   assert.equal(cookieFallback, "google-session-token");
-  console.log("PASS [integration]: role changes invalidate stale sessions and empty bearer headers fall back to HttpOnly cookies");
+  console.log("PASS [integration]: deleted/role-changed accounts are rejected and empty bearer headers fall back to HttpOnly cookies");
 }
 
 runTests().catch((error) => {

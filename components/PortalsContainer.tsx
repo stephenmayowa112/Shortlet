@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { Building2, Shield, UserCog } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
@@ -41,7 +41,7 @@ function canAccessWorkspace(role: UserRole, workspace: WorkspaceTab): boolean {
 }
 
 export function PortalsContainer() {
-  const { activeRole, authenticatedUser } = useMarketplace();
+  const { activeRole, authenticatedUser, verifyAdminMfa } = useMarketplace();
   const [workspace, setWorkspace] = useState<WorkspaceTab>(
     activeRole === "super_admin"
       ? "super_admin"
@@ -49,6 +49,9 @@ export function PortalsContainer() {
       ? "operational_admin"
       : "partner"
   );
+  const [totpCode, setTotpCode] = useState("");
+  const [mfaPending, setMfaPending] = useState(false);
+  const [mfaError, setMfaError] = useState<string | null>(null);
 
   const allWorkspaceChoices: WorkspaceTab[] = [
     "partner",
@@ -59,23 +62,37 @@ export function PortalsContainer() {
     canAccessWorkspace(activeRole, choice)
   );
 
-  useEffect(() => {
-    const defaultWorkspace: WorkspaceTab | null =
-      activeRole === "super_admin"
-        ? "super_admin"
-        : activeRole === "operational_admin"
-        ? "operational_admin"
-        : activeRole === "partner"
-        ? "partner"
-        : null;
-    if (defaultWorkspace && !canAccessWorkspace(activeRole, workspace)) {
-      setWorkspace(defaultWorkspace);
-    }
-  }, [activeRole, workspace]);
+  const defaultWorkspace: WorkspaceTab | null =
+    activeRole === "super_admin"
+      ? "super_admin"
+      : activeRole === "operational_admin"
+      ? "operational_admin"
+      : activeRole === "partner"
+      ? "partner"
+      : null;
+  const currentWorkspace = workspaceChoices.includes(workspace)
+    ? workspace
+    : defaultWorkspace ?? "partner";
 
   const handleSelectWorkspace = (next: WorkspaceTab) => {
     if (!canAccessWorkspace(activeRole, next)) return;
     setWorkspace(next);
+  };
+
+  const handleVerifyMfa = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setMfaPending(true);
+    setMfaError(null);
+    try {
+      await verifyAdminMfa(totpCode);
+      setTotpCode("");
+    } catch (error) {
+      setMfaError(
+        error instanceof Error ? error.message : "Unable to verify your authenticator code."
+      );
+    } finally {
+      setMfaPending(false);
+    }
   };
 
   return (
@@ -100,7 +117,45 @@ export function PortalsContainer() {
         )}
       </div>
 
-      {!authenticatedUser || workspaceChoices.length === 0 ? (
+      {authenticatedUser?.role === "super_admin" && !authenticatedUser.mfaVerified ? (
+        <form
+          onSubmit={handleVerifyMfa}
+          className="max-w-md rounded-xl border border-stone-200 bg-white/80 p-6 space-y-4"
+        >
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#111318]">
+              Verify your authenticator
+            </h2>
+            <p className="mt-1 text-sm text-stone-600">
+              Enter the six-digit code to continue to the Super Admin portal.
+            </p>
+          </div>
+          <input
+            type="text"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            required
+            value={totpCode}
+            onChange={(event) => setTotpCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+            aria-label="Six-digit authenticator code"
+            className="w-full rounded-lg border border-stone-300 px-4 py-3 font-mono tracking-[0.3em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B32]"
+          />
+          {mfaError && (
+            <p role="alert" className="text-sm text-red-700">
+              {mfaError}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={mfaPending || totpCode.length !== 6}
+            className="clay-control min-h-[44px] rounded-lg bg-[#111318] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {mfaPending ? "Verifying..." : "Verify code"}
+          </button>
+        </form>
+      ) : !authenticatedUser || workspaceChoices.length === 0 ? (
         <div className="rounded-xl border border-stone-200 bg-white/80 p-6 text-sm text-stone-600">
           {authenticatedUser
             ? "This Google account does not have a partner or staff portal role assigned."
@@ -115,7 +170,7 @@ export function PortalsContainer() {
                 type="button"
                 onClick={() => handleSelectWorkspace("partner")}
                 className={`p-4 rounded-xl border text-left transition-colors ${
-                  workspace === "partner"
+                  currentWorkspace === "partner"
                     ? "bg-[#111318] text-white border-[#111318]"
                     : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
                 }`}
@@ -126,7 +181,7 @@ export function PortalsContainer() {
                 </div>
                 <p
                   className={`text-xs mt-1 ${
-                    workspace === "partner" ? "text-stone-300" : "text-stone-500"
+                    currentWorkspace === "partner" ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
                   Agents, owners &amp; managers · KYC onboarding &amp; server-watermarked media uploads
@@ -139,7 +194,7 @@ export function PortalsContainer() {
                 type="button"
                 onClick={() => handleSelectWorkspace("operational_admin")}
                 className={`p-4 rounded-xl border text-left transition-colors ${
-                  workspace === "operational_admin"
+                  currentWorkspace === "operational_admin"
                     ? "bg-[#111318] text-white border-[#111318]"
                     : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
                 }`}
@@ -150,7 +205,7 @@ export function PortalsContainer() {
                 </div>
                 <p
                   className={`text-xs mt-1 ${
-                    workspace === "operational_admin" ? "text-stone-300" : "text-stone-500"
+                    currentWorkspace === "operational_admin" ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
                   Official WhatsApp inbox, bookings, live video inspections, review moderation &amp; support
@@ -163,7 +218,7 @@ export function PortalsContainer() {
                 type="button"
                 onClick={() => handleSelectWorkspace("super_admin")}
                 className={`p-4 rounded-xl border text-left transition-colors ${
-                  workspace === "super_admin"
+                  currentWorkspace === "super_admin"
                     ? "bg-[#111318] text-white border-[#111318]"
                     : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
                 }`}
@@ -174,7 +229,7 @@ export function PortalsContainer() {
                 </div>
                 <p
                   className={`text-xs mt-1 ${
-                    workspace === "super_admin" ? "text-stone-300" : "text-stone-500"
+                    currentWorkspace === "super_admin" ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
                   KYC &amp; listing approvals, separated financial ledger, caution refunds, config &amp; audit trail
@@ -185,9 +240,9 @@ export function PortalsContainer() {
 
           {/* Active Workspace */}
           <div>
-            {workspace === "partner" && <PartnerPortal />}
-            {workspace === "operational_admin" && <AdminPortal />}
-            {workspace === "super_admin" && <SuperAdminPortal />}
+            {currentWorkspace === "partner" && <PartnerPortal />}
+            {currentWorkspace === "operational_admin" && <AdminPortal />}
+            {currentWorkspace === "super_admin" && <SuperAdminPortal />}
           </div>
         </>
       )}

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { CodeChallengeMethod } from "google-auth-library";
 import {
   createGoogleOAuthClient,
   createGoogleOAuthTransaction,
@@ -18,7 +19,7 @@ export async function GET() {
     const authorizationUrl = client.generateAuthUrl({
       access_type: "online",
       code_challenge: getGoogleCodeChallenge(transaction.codeVerifier),
-      code_challenge_method: "S256",
+      code_challenge_method: CodeChallengeMethod.S256,
       nonce: transaction.nonce,
       prompt: "select_account",
       scope: ["openid", "email", "profile"],

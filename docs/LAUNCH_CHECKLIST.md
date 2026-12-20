@@ -48,6 +48,7 @@ Configure in your hosting platform's secret store (Vercel / Cloud Run / Railway)
 2. Add the exact callback URL configured in `GOOGLE_REDIRECT_URI` to **Authorized redirect URIs**. For local development, use `http://localhost:3000/api/auth/google/callback`; add the production URL separately.
 3. Store the client ID and client secret as server-side environment variables. Never prefix the secret with `NEXT_PUBLIC_` or commit real credentials.
 4. Google sign-in creates new accounts with the `customer` role. Provision staff and partner roles in the `users` table before sign-in; the Google email alone never grants a privileged role. Existing accounts are linked by email only when Google is authoritative for that email (Gmail or a verified Google Workspace domain).
+5. Super Admin accounts must already have an enrolled TOTP secret; Google sign-in does not bypass the existing MFA requirement.
 
 ---
 

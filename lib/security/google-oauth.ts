@@ -45,7 +45,13 @@ export function getGoogleOAuthConfig(): GoogleOAuthConfig {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? "";
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "";
   const rawRedirectUri = process.env.GOOGLE_REDIRECT_URI?.trim() ?? "";
-  if (!clientId || !clientSecret || !rawRedirectUri) {
+  if (
+    !clientId ||
+    !clientSecret ||
+    !rawRedirectUri ||
+    clientId.includes("replace_with") ||
+    clientSecret.includes("replace_with")
+  ) {
     throw new Error(
       "GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI must be configured."
     );
