@@ -42,13 +42,16 @@
   backdrop-filter: blur(20px) saturate(145%);
 }
 
-.clay-card {
+.clay-surface {
   background: linear-gradient(145deg, #fff 0%, #f3f1ec 100%);
   border: 1px solid rgba(255, 255, 255, 0.9);
   box-shadow:
     9px 9px 22px rgba(28, 31, 36, 0.09),
     -6px -6px 18px rgba(255, 255, 255, 0.82),
     inset 1px 1px 0 rgba(255, 255, 255, 0.88);
+}
+
+.clay-card {
   transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
@@ -84,6 +87,12 @@
   .clay-card,
   .clay-control {
     transition: none;
+  }
+
+  .clay-card:hover,
+  .clay-control:hover,
+  .clay-control:active {
+    transform: none;
   }
 }
 

@@ -809,7 +809,7 @@ export function MarketplaceView({
               return (
                 <article
                   key={listing.listingId}
-                  className="clay-card group rounded-2xl overflow-hidden flex flex-col"
+                  className="clay-surface clay-card group rounded-2xl overflow-hidden flex flex-col"
                 >
                   {/* 4:3 Watermarked Photography */}
                   <div className="relative aspect-[4/3] bg-stone-200 overflow-hidden">
@@ -916,7 +916,7 @@ export function MarketplaceView({
 
       {/* 6. Managed Trust & Hospitality Standards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="clay-card rounded-2xl p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="clay-surface rounded-2xl p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="space-y-2">
             <Video className="w-5 h-5 text-[#9A6B32]" />
             <h3 className="font-display text-lg font-semibold text-[#111318]">
