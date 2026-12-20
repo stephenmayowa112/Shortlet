@@ -91,6 +91,7 @@ const STRUCTURED_DATA = {
       "@type": "Organization",
       name: "Shortlet Connect",
       url: CANONICAL_URL,
+      logo: `${CANONICAL_URL}/images/logo.webp`,
       areaServed: {
         "@type": "Country",
         name: "Nigeria",

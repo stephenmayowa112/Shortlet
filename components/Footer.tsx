@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import type { AppView } from "@/components/Navbar";
 import type { PolicySectionId } from "@/components/LegalPagesView";
@@ -21,9 +22,18 @@ export function Footer({ onNavigate }: FooterProps) {
     <footer className="mt-20 border-t border-stone-200 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs text-stone-600">
         <div className="space-y-3 md:col-span-2">
-          <p className="font-display text-base font-bold text-[#111318]">
-            Shortlet Connect
-          </p>
+          <div className="flex items-center gap-3">
+            <Image
+              src="/images/logo-mark.png"
+              alt=""
+              width={48}
+              height={48}
+              className="h-12 w-12 shrink-0 object-contain"
+            />
+            <p className="font-display text-base font-bold text-[#111318]">
+              Shortlet Connect
+            </p>
+          </div>
           <p className="max-w-md leading-relaxed">
             Verified shortlet apartments, chauffeur-driven cars, and lagoon boat charters across Lagos. See your apartment on live video before you pay, with upfront Naira pricing and no double booking.
           </p>

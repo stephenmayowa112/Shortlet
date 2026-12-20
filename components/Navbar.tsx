@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   BriefcaseBusiness,
   CalendarCheck,
@@ -55,9 +56,17 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
           <button
             type="button"
             onClick={() => handleNav("explore")}
-            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#111318] whitespace-nowrap shrink-0 min-h-[44px] flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B32] rounded"
+            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#111318] whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B32] rounded"
           >
-            Shortlet Connect
+            <Image
+              src="/images/logo-mark.png"
+              alt=""
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 shrink-0 object-contain"
+            />
+            <span>Shortlet Connect</span>
           </button>
 
           {/* Zone 2: 5 concise single-line text nav links (Desktop) */}
