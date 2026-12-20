@@ -1,11 +1,28 @@
-# Shortlet Connect V1 — Firestore MVP to Supabase / PostgreSQL Migration Plan
+# Shortlet Connect V1 — Supabase/PostgreSQL Setup and Operations
 
 **Prepared:** 24 November 2026  
 **Scope:** Task 9 — Portability, Lock-In Assessment, and Production PostgreSQL Migration Blueprint
 
 ---
 
-## 1. Repository Boundary Verification
+## 1. Current Repository Integration
+
+The server-side `RepositoryBundle` is implemented by `lib/repositories/supabase-store.ts` and selected by `getRepositories()` in `lib/repositories/index.ts`. The repository uses the Supabase JavaScript client with the service-role key, so all database access stays on the server and bypasses RLS only within trusted API routes. Never expose `SUPABASE_SERVICE_ROLE_KEY` to a browser or prefix it with `NEXT_PUBLIC_`.
+
+The existing Firebase Auth/session flow is intentionally unchanged. Supabase is currently the persistent PostgreSQL backend; migrating sign-in, session issuance, or identity providers is a separate project.
+
+### Provision and configure
+
+1. Create a Supabase project and open its SQL Editor.
+2. Run the complete `docs/schema.sql` against a new project. It creates the tables, constraints, RLS policies, append-only triggers, and private transactional RPC functions used for booking holds, confirmation, and cancellation.
+3. Copy the project URL to `NEXT_PUBLIC_SUPABASE_URL` and the service-role key to `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` for local work, and to the hosting provider's server-side secret store in production.
+4. Generate `MFA_ENCRYPTION_KEY` with `openssl rand -hex 32`. This separate key encrypts persisted TOTP secrets. Keep `ID_DOC_ENCRYPTION_KEY` configured for identity-document encryption.
+5. Start the app with `npm run dev`. The runtime fails explicitly if Supabase URL or the service-role key is missing.
+6. Set `NEXT_PUBLIC_ENABLE_DEMO_SEED=false` for production. Development seed data is applied only by manually running `npx --yes tsx scripts/seed-dev.ts` after Supabase is configured.
+
+The SQL file is the initial-project schema. If an earlier version of its tables has already been deployed, back up the project and apply a reviewed additive migration for the newly added columns and functions instead of relying on `CREATE TABLE IF NOT EXISTS` to alter existing tables.
+
+## 2. Repository Boundary Verification
 
 All data access across the Next.js application is isolated behind `lib/repositories/` (`RepositoryBundle` in `lib/repositories/types.ts`, accessed via `getRepositories()` in `lib/repositories/index.ts`).
 
@@ -14,7 +31,7 @@ Verified by repository-wide grep (`grep -rn "firebase/firestore" app components 
 - **0 pages or API routes** in `app/` import `firebase/firestore`.
 - Only `lib/firebase/client.ts` and `lib/repositories/` touch Firestore.
 
-To migrate from Firestore to Supabase/PostgreSQL, implement a `PostgresRepositoryBundle` satisfying `RepositoryBundle` (using Drizzle ORM or `pg`) and swap the factory inside `lib/repositories/index.ts`. No API routes, domain logic modules (`lib/domain/*`), or React UI components require schema rewrites.
+API routes continue using the same repository interface. The in-memory implementation remains available for isolated tests; production/runtime requests use Supabase.
 
 ---
 

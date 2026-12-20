@@ -9,7 +9,7 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 -- 1. Users & Roles
 CREATE TABLE IF NOT EXISTS users (
   uid TEXT PRIMARY KEY,
-  role TEXT NOT NULL CHECK (role IN ('customer', 'partner', 'operational_admin', 'super_admin')),
+  role TEXT NOT NULL CHECK (role IN ('guest', 'customer', 'partner', 'operational_admin', 'super_admin')),
   status TEXT NOT NULL CHECK (status IN ('active', 'pending_review', 'suspended', 'deactivated')),
   display_name TEXT NOT NULL,
   email TEXT NOT NULL UNIQUE,
@@ -27,7 +27,12 @@ CREATE TABLE IF NOT EXISTS partner_profiles (
   business_type TEXT NOT NULL CHECK (business_type IN ('agent', 'owner', 'manager')),
   email TEXT NOT NULL,
   phone TEXT NOT NULL,
-  verification_status TEXT NOT NULL CHECK (verification_status IN ('pending', 'approved', 'rejected', 'suspended')),
+  verification_status TEXT NOT NULL CHECK (verification_status IN ('pending', 'pending_review', 'more_info_requested', 'approved', 'rejected', 'suspended')),
+  legal_name TEXT NOT NULL,
+  agency_name TEXT,
+  display_attribution TEXT NOT NULL,
+  id_type TEXT NOT NULL CHECK (id_type IN ('nin_slip', 'international_passport', 'drivers_licence', 'pvc')),
+  private_id_doc_ref TEXT NOT NULL,
   channel_verified BOOLEAN NOT NULL DEFAULT FALSE,
   bank_code TEXT NOT NULL CHECK (char_length(bank_code) BETWEEN 2 AND 16),
   bank_name TEXT NOT NULL CHECK (char_length(bank_name) BETWEEN 2 AND 140),
@@ -78,7 +83,9 @@ CREATE TABLE IF NOT EXISTS private_listings (
   listing_id TEXT PRIMARY KEY,
   partner_uid TEXT NOT NULL REFERENCES users(uid),
   category TEXT NOT NULL CHECK (category IN ('apartment', 'car', 'boat')),
-  status TEXT NOT NULL CHECK (status IN ('draft', 'pending_review', 'approved', 'rejected', 'suspended')),
+  status TEXT NOT NULL CHECK (status IN ('draft', 'pending_review', 'approved', 'changes_requested', 'rejected', 'suspended')),
+  originator_display_name TEXT NOT NULL,
+  designated_agent_uid TEXT REFERENCES users(uid),
   title TEXT NOT NULL,
   summary TEXT NOT NULL,
   city TEXT NOT NULL,
@@ -87,13 +94,21 @@ CREATE TABLE IF NOT EXISTS private_listings (
   rate_kobo BIGINT NOT NULL CHECK (rate_kobo > 0),
   caution_fee_kobo BIGINT NOT NULL DEFAULT 0 CHECK (caution_fee_kobo >= 0),
   currency CHAR(3) NOT NULL DEFAULT 'NGN' CHECK (currency = 'NGN'),
+  rental_basis TEXT NOT NULL,
   specs JSONB NOT NULL DEFAULT '{}',
   rules JSONB NOT NULL DEFAULT '{}',
   feature_ids TEXT[] NOT NULL DEFAULT '{}',
   watermarked_photos TEXT[] NOT NULL DEFAULT '{}',
+  private_original_media_refs TEXT[] NOT NULL DEFAULT '{}',
+  watermarked_video_url TEXT,
+  vehicle_or_vessel_identifier TEXT,
+  authority_evidence_note TEXT,
+  ownership_claim_status TEXT CHECK (ownership_claim_status IN ('none', 'claim_pending', 'verified_owner_assigned', 'rejected')),
   original_introducer_uid TEXT REFERENCES users(uid),
   duplicate_flag_refs TEXT[] NOT NULL DEFAULT '{}',
   verified_property_badge BOOLEAN NOT NULL DEFAULT FALSE,
+  average_rating NUMERIC(3, 2),
+  review_count INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -118,6 +133,9 @@ CREATE TABLE IF NOT EXISTS public_listings (
   rules JSONB NOT NULL DEFAULT '{}',
   feature_ids TEXT[] NOT NULL DEFAULT '{}',
   watermarked_photos TEXT[] NOT NULL DEFAULT '{}',
+  watermarked_video_url TEXT,
+  originator_partner_uid TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   average_rating NUMERIC(3, 2),
   review_count INTEGER NOT NULL DEFAULT 0,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -145,6 +163,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   customer_name TEXT NOT NULL,
   customer_contact TEXT NOT NULL,
   partner_uid TEXT REFERENCES users(uid),
+  customer_uid TEXT,
+  assigned_admin_uid TEXT,
   start_at TIMESTAMPTZ NOT NULL,
   end_at TIMESTAMPTZ NOT NULL,
   units INTEGER NOT NULL CHECK (units > 0),
@@ -166,6 +186,9 @@ CREATE TABLE IF NOT EXISTS bookings (
   payout_transfer_ref TEXT,
   payout_approver_uid TEXT REFERENCES users(uid),
   caution_deposit_status TEXT NOT NULL,
+  caution_deduction_kobo BIGINT CHECK (caution_deduction_kobo IS NULL OR caution_deduction_kobo >= 0),
+  caution_refund_ref TEXT,
+  caution_approver_uid TEXT REFERENCES users(uid),
   status_history JSONB NOT NULL DEFAULT '[]',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -176,7 +199,8 @@ CREATE TABLE IF NOT EXISTS bookings (
 CREATE TABLE IF NOT EXISTS availability_reservations (
   id BIGSERIAL PRIMARY KEY,
   listing_id TEXT NOT NULL REFERENCES private_listings(listing_id),
-  booking_ref TEXT NOT NULL REFERENCES bookings(booking_ref),
+  -- The API acquires the hold before persisting its booking row.
+  booking_ref TEXT NOT NULL,
   hold_type TEXT NOT NULL CHECK (hold_type IN ('hold', 'confirmed')),
   reserved_range TSTZRANGE NOT NULL,
   expires_at TIMESTAMPTZ,
@@ -195,7 +219,7 @@ CREATE TABLE IF NOT EXISTS payments (
   payment_reference TEXT PRIMARY KEY,
   booking_ref TEXT NOT NULL UNIQUE REFERENCES bookings(booking_ref),
   expected_amount_kobo BIGINT NOT NULL CHECK (expected_amount_kobo > 0),
-  paid_amount_kobo BIGINT,
+  paid_amount_kobo BIGINT CHECK (paid_amount_kobo IS NULL OR paid_amount_kobo >= 0),
   currency CHAR(3) NOT NULL DEFAULT 'NGN' CHECK (currency = 'NGN'),
   status TEXT NOT NULL CHECK (status IN (
     'initialized', 'verified', 'failed', 'underpaid_review', 'overpaid_review', 'late_payment_review'
@@ -254,6 +278,7 @@ CREATE TABLE IF NOT EXISTS enquiry_tickets (
   customer_contact TEXT NOT NULL,
   customer_name TEXT NOT NULL,
   assigned_admin_uid TEXT NOT NULL REFERENCES users(uid),
+  assigned_admin_name TEXT,
   status TEXT NOT NULL,
   last_message_text TEXT NOT NULL,
   internal_notes TEXT NOT NULL DEFAULT '',
@@ -294,7 +319,11 @@ CREATE TABLE IF NOT EXISTS apartment_reviews (
 CREATE TABLE IF NOT EXISTS support_issues (
   issue_id TEXT PRIMARY KEY,
   booking_ref TEXT NOT NULL REFERENCES bookings(booking_ref),
+  listing_id TEXT NOT NULL REFERENCES private_listings(listing_id),
   reported_by_uid TEXT,
+  reported_by_role TEXT,
+  assigned_admin_uid TEXT REFERENCES users(uid),
+  severity TEXT NOT NULL DEFAULT 'low' CHECK (severity IN ('low', 'medium', 'high', 'escalated_super_admin')),
   escalated_to_super_admin BOOLEAN NOT NULL DEFAULT FALSE,
   status TEXT NOT NULL,
   summary TEXT NOT NULL,
@@ -312,6 +341,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   target_type TEXT NOT NULL,
   target_id TEXT NOT NULL,
   reason TEXT NOT NULL,
+  before_summary TEXT,
   after_summary TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -328,6 +358,7 @@ CREATE TABLE IF NOT EXISTS system_config (
   identity_doc_retention_days INTEGER NOT NULL DEFAULT 90,
   official_whatsapp_number TEXT NOT NULL DEFAULT '2348090001234',
   video_watermark_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  round_robin_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CHECK (admin_split_kobo + founder_split_kobo + ads_ops_split_kobo = service_charge_unit_kobo)
 );
@@ -377,3 +408,195 @@ CREATE POLICY public_listings_read ON public_listings
 DROP POLICY IF EXISTS published_reviews_read ON apartment_reviews;
 CREATE POLICY published_reviews_read ON apartment_reviews
   FOR SELECT USING (moderation_status = 'published');
+
+-- Transactional repository operations. The Supabase service-role key is used
+-- only by the Next.js server; clients must never receive it.
+CREATE OR REPLACE FUNCTION shortlet_acquire_booking_slots(
+  p_listing_id TEXT,
+  p_booking_ref TEXT,
+  p_hold_type TEXT,
+  p_range_start TIMESTAMPTZ,
+  p_range_end TIMESTAMPTZ,
+  p_expires_at TIMESTAMPTZ,
+  p_now TIMESTAMPTZ,
+  p_conflicting_key TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  requested_range TSTZRANGE := tstzrange(p_range_start, p_range_end, '[)');
+BEGIN
+  UPDATE availability_reservations
+  SET active = FALSE
+  WHERE listing_id = p_listing_id
+    AND active
+    AND hold_type = 'hold'
+    AND expires_at <= p_now
+    AND reserved_range && requested_range;
+
+  UPDATE availability_reservations
+  SET active = FALSE
+  WHERE listing_id = p_listing_id
+    AND booking_ref = p_booking_ref
+    AND active
+    AND reserved_range && requested_range;
+
+  BEGIN
+    INSERT INTO availability_reservations (
+      listing_id, booking_ref, hold_type, reserved_range, expires_at, active, created_at
+    )
+    VALUES (
+      p_listing_id, p_booking_ref, p_hold_type, requested_range,
+      CASE WHEN p_hold_type = 'hold' THEN p_expires_at ELSE NULL END,
+      TRUE, p_now
+    );
+  EXCEPTION WHEN exclusion_violation THEN
+    RETURN jsonb_build_object(
+      'ok', FALSE,
+      'conflictingKey', p_conflicting_key,
+      'reason', 'Inventory range is already held or confirmed.'
+    );
+  END;
+
+  RETURN jsonb_build_object('ok', TRUE);
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION shortlet_confirm_booking_after_payment(
+  p_booking_ref TEXT,
+  p_listing_id TEXT,
+  p_range_start TIMESTAMPTZ,
+  p_range_end TIMESTAMPTZ,
+  p_payment_reference TEXT,
+  p_now TIMESTAMPTZ,
+  p_audit_log_id TEXT
+)
+RETURNS JSONB
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  requested_range TSTZRANGE := tstzrange(p_range_start, p_range_end, '[)');
+  reservation availability_reservations%ROWTYPE;
+  failure_reason TEXT;
+BEGIN
+  SELECT * INTO reservation
+  FROM availability_reservations
+  WHERE booking_ref = p_booking_ref
+    AND listing_id = p_listing_id
+    AND reserved_range = requested_range
+    AND active
+  FOR UPDATE;
+
+  IF FOUND AND reservation.hold_type = 'confirmed' THEN
+    RETURN jsonb_build_object(
+      'outcome', 'already_confirmed',
+      'reason', 'Booking already confirmed.'
+    );
+  END IF;
+
+  IF NOT FOUND THEN
+    failure_reason := 'Hold expired, was released, or no longer matches the booking range.';
+  ELSIF reservation.expires_at IS NOT NULL AND reservation.expires_at <= p_now THEN
+    failure_reason := format('Hold expired at %s before payment arrived.', reservation.expires_at);
+  ELSE
+    UPDATE availability_reservations
+    SET hold_type = 'confirmed', expires_at = NULL
+    WHERE id = reservation.id;
+
+    UPDATE bookings
+    SET status = 'confirmed',
+        paystack_reference = p_payment_reference,
+        payment_verified = TRUE,
+        updated_at = p_now
+    WHERE booking_ref = p_booking_ref;
+
+    RETURN jsonb_build_object(
+      'outcome', 'confirmed',
+      'reason', 'Active hold upgraded to confirmed.'
+    );
+  END IF;
+
+  UPDATE bookings
+  SET status = 'refunded_disputed',
+      paystack_reference = p_payment_reference,
+      payment_verified = TRUE,
+      updated_at = p_now
+  WHERE booking_ref = p_booking_ref;
+
+  INSERT INTO audit_logs (
+    log_id, actor_uid, actor_role, action, target_type, target_id,
+    reason, after_summary, created_at
+  )
+  VALUES (
+    p_audit_log_id, 'system_paystack', 'system',
+    'LATE_PAYMENT_MANUAL_REVIEW_REQUIRED', 'booking', p_booking_ref,
+    failure_reason || ' Payment ' || p_payment_reference ||
+      ' routed to manual review/refund to prevent double sale.',
+    'status=refunded_disputed, paymentReference=' || p_payment_reference,
+    p_now
+  );
+
+  RETURN jsonb_build_object(
+    'outcome', 'late_payment_manual_review',
+    'auditLogId', p_audit_log_id,
+    'reason', failure_reason
+  );
+END;
+$$;
+
+CREATE OR REPLACE FUNCTION shortlet_cancel_booking_and_release_slots(
+  p_booking_ref TEXT,
+  p_listing_id TEXT,
+  p_range_start TIMESTAMPTZ,
+  p_range_end TIMESTAMPTZ,
+  p_reason TEXT,
+  p_actor_uid TEXT,
+  p_actor_role TEXT,
+  p_now TIMESTAMPTZ,
+  p_audit_log_id TEXT
+)
+RETURNS INTEGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  released_count INTEGER;
+BEGIN
+  UPDATE availability_reservations
+  SET active = FALSE
+  WHERE booking_ref = p_booking_ref
+    AND listing_id = p_listing_id
+    AND reserved_range && tstzrange(p_range_start, p_range_end, '[)')
+    AND active;
+  GET DIAGNOSTICS released_count = ROW_COUNT;
+
+  UPDATE bookings
+  SET status = 'cancelled', updated_at = p_now
+  WHERE booking_ref = p_booking_ref;
+
+  INSERT INTO audit_logs (
+    log_id, actor_uid, actor_role, action, target_type, target_id,
+    reason, after_summary, created_at
+  )
+  VALUES (
+    p_audit_log_id, p_actor_uid, p_actor_role,
+    'BOOKING_CANCELLED_SLOTS_RELEASED', 'booking', p_booking_ref,
+    p_reason, 'releasedSlots=' || released_count, p_now
+  );
+
+  RETURN released_count;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION shortlet_acquire_booking_slots(TEXT, TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION shortlet_confirm_booking_after_payment(TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TEXT, TIMESTAMPTZ, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION shortlet_cancel_booking_and_release_slots(TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TEXT, TEXT, TEXT, TIMESTAMPTZ, TEXT) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION shortlet_acquire_booking_slots(TEXT, TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, TIMESTAMPTZ, TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION shortlet_confirm_booking_after_payment(TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TEXT, TIMESTAMPTZ, TEXT) TO service_role;
+GRANT EXECUTE ON FUNCTION shortlet_cancel_booking_and_release_slots(TEXT, TEXT, TIMESTAMPTZ, TIMESTAMPTZ, TEXT, TEXT, TEXT, TIMESTAMPTZ, TEXT) TO service_role;

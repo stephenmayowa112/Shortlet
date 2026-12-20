@@ -10,6 +10,7 @@ import { getRepositories } from "../lib/repositories";
 import { toPublicListing } from "../lib/domain/privacy";
 import {
   INITIAL_PRIVATE_LISTINGS,
+  INITIAL_PARTNER_PROFILES,
   INITIAL_STAFF_ACCOUNTS,
   INITIAL_SYSTEM_CONFIG,
 } from "../lib/seed-data";
@@ -23,6 +24,34 @@ async function seedDevelopmentData() {
   const repos = getRepositories();
   await repos.config.updateConfig(INITIAL_SYSTEM_CONFIG);
 
+  for (const staff of INITIAL_STAFF_ACCOUNTS) {
+    await repos.users.saveUser({
+      uid: staff.uid,
+      role: staff.role,
+      status: staff.status,
+      displayName: staff.displayName,
+      email: staff.email,
+      mfaEnforced: staff.mfaEnforced,
+      createdAt: staff.createdAt,
+      updatedAt: staff.createdAt,
+    });
+  }
+
+  for (const partner of INITIAL_PARTNER_PROFILES) {
+    await repos.users.saveUser({
+      uid: partner.ownerUid,
+      role: "partner",
+      status: "active",
+      displayName: partner.displayAttribution,
+      email: partner.email,
+      phone: partner.phone,
+      mfaEnforced: false,
+      createdAt: partner.createdAt,
+      updatedAt: partner.updatedAt,
+    });
+    await repos.partners.savePartner(partner);
+  }
+
   let approvedCount = 0;
   for (const listing of INITIAL_PRIVATE_LISTINGS) {
     await repos.listings.savePrivateListing(listing);
@@ -33,21 +62,8 @@ async function seedDevelopmentData() {
     }
   }
 
-  for (const staff of INITIAL_STAFF_ACCOUNTS) {
-    await repos.users.saveUser({
-      uid: staff.uid,
-      role: staff.role,
-      status: staff.status,
-      displayName: staff.displayName,
-      email: staff.email,
-      mfaEnforced: staff.role === "super_admin",
-      createdAt: staff.createdAt,
-      updatedAt: staff.createdAt,
-    });
-  }
-
   console.log(
-    `Development seed verified: ${INITIAL_PRIVATE_LISTINGS.length} private listings (${approvedCount} approved public), ${INITIAL_STAFF_ACCOUNTS.length} staff records.`
+    `Development seed verified: ${INITIAL_PRIVATE_LISTINGS.length} private listings (${approvedCount} approved public), ${INITIAL_PARTNER_PROFILES.length} partner records, ${INITIAL_STAFF_ACCOUNTS.length} staff records.`
   );
 }
 

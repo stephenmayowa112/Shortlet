@@ -11,9 +11,10 @@ export interface AdapterReadiness {
   cronSecretConfigured: boolean;
   sessionSecretConfigured: boolean;
   idDocEncryptionConfigured: boolean;
+  mfaEncryptionConfigured: boolean;
   demoSeedEnabled: boolean;
   videoWatermarkEnabled: boolean;
-  databaseMode: "in_memory_starter_tier" | "postgres_url_configured";
+  databaseMode: "not_configured" | "supabase_configured";
 }
 
 const PLACEHOLDER_TOKENS = [
@@ -26,6 +27,19 @@ function isRealSecret(value: string | undefined, minLength = 16): boolean {
   const trimmed = value?.trim() ?? "";
   if (trimmed.length < minLength) return false;
   return !PLACEHOLDER_TOKENS.some((p) => trimmed.includes(p));
+}
+
+function hasSupabaseConfig(): boolean {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+  try {
+    const parsedUrl = new URL(url);
+    return (
+      (parsedUrl.protocol === "https:" || parsedUrl.protocol === "http:") &&
+      isRealSecret(process.env.SUPABASE_SERVICE_ROLE_KEY, 24)
+    );
+  } catch {
+    return false;
+  }
 }
 
 export function getPaystackMode(): "live" | "test_api" | "sandbox_mock" {
@@ -77,13 +91,14 @@ export function getAdapterReadiness(): AdapterReadiness {
     idDocEncryptionConfigured: /^[0-9a-fA-F]{64}$/.test(
       process.env.ID_DOC_ENCRYPTION_KEY?.trim() ?? ""
     ),
+    mfaEncryptionConfigured: /^[0-9a-fA-F]{64}$/.test(
+      process.env.MFA_ENCRYPTION_KEY?.trim() ?? ""
+    ),
     demoSeedEnabled:
       process.env.NODE_ENV !== "production" ||
       process.env.NEXT_PUBLIC_ENABLE_DEMO_SEED === "true",
     videoWatermarkEnabled: process.env.VIDEO_WATERMARK_ENABLED === "true",
-    databaseMode: process.env.DATABASE_URL?.trim()
-      ? "postgres_url_configured"
-      : "in_memory_starter_tier",
+    databaseMode: hasSupabaseConfig() ? "supabase_configured" : "not_configured",
   };
 }
 
@@ -110,16 +125,17 @@ export function validateProductionReadiness(): {
   if (!readiness.idDocEncryptionConfigured) {
     missingCriticalSecrets.push("ID_DOC_ENCRYPTION_KEY (64 hex chars / 32 bytes AES-256)");
   }
+  if (!readiness.mfaEncryptionConfigured) {
+    missingCriticalSecrets.push("MFA_ENCRYPTION_KEY (64 hex chars / 32 bytes AES-256)");
+  }
   if (readiness.paystackMode === "sandbox_mock") {
     missingCriticalSecrets.push("PAYSTACK_SECRET_KEY (real sk_live_ or sk_test_ key)");
   }
   if (readiness.smsOtpMode === "sandbox_mock" && readiness.emailOtpMode === "sandbox_mock") {
     missingCriticalSecrets.push("TERMII_API_KEY and/or RESEND_API_KEY for OTP delivery");
   }
-  if (readiness.databaseMode === "in_memory_starter_tier") {
-    missingCriticalSecrets.push(
-      "Persistent production database (upgrade GCP Starter Tier or configure DATABASE_URL)"
-    );
+  if (readiness.databaseMode !== "supabase_configured") {
+    missingCriticalSecrets.push("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY");
   }
 
   if (readiness.demoSeedEnabled && process.env.NODE_ENV === "production") {

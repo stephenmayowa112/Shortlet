@@ -25,6 +25,22 @@ async function runTests() {
   resetRepositoriesForTests();
   getRateLimiter().reset();
 
+  const previousSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const previousSupabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    assert.equal(validateProductionReadiness().readiness.databaseMode, "not_configured");
+    process.env.NEXT_PUBLIC_SUPABASE_URL = "https://shortlet-test.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "local-test-service-role-key";
+    assert.equal(validateProductionReadiness().readiness.databaseMode, "supabase_configured");
+  } finally {
+    if (previousSupabaseUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    else process.env.NEXT_PUBLIC_SUPABASE_URL = previousSupabaseUrl;
+    if (previousSupabaseServiceKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = previousSupabaseServiceKey;
+  }
+
   // -------------------------------------------------------------------------
   // 1. /api/health liveness & gated detailed readiness
   // -------------------------------------------------------------------------

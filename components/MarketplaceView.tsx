@@ -2,6 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
+import Image from "next/image";
 import {
   Search,
   SlidersHorizontal,
@@ -20,6 +21,8 @@ import {
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { filterPublicListings } from "@/lib/domain/search";
 import { formatNairaFromKobo } from "@/lib/domain/pricing";
+import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { TrustSection } from "@/components/TrustSection";
 import type {
   ApartmentSpecs,
   BoatSpecs,
@@ -173,12 +176,14 @@ export function MarketplaceView({
     <div className="space-y-10 sm:space-y-16 pb-12 sm:pb-20">
       {/* 1. Architectural Hero Banner */}
       <section className="relative bg-[#111318]">
-        <div className="relative min-h-[390px] sm:min-h-[470px] w-full flex flex-col justify-end">
-          <img
+        <div className="relative min-h-[500px] sm:min-h-[600px] lg:min-h-[700px] w-full flex flex-col justify-end">
+          <Image
             src="/images/hero_lagos_penthouse.jpg"
             alt="Luxury penthouse terrace overlooking the Lagos Lagoon at golden hour"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/65 to-[#111318]/30" />
 
@@ -199,10 +204,10 @@ export function MarketplaceView({
                   textWrap: "balance",
                 }}
               >
-                Verified stays, cars &amp; yachts.
+                Verified Apartments, Cars &amp; Boats in Lagos
               </h1>
               <p className="text-sm sm:text-base text-stone-100 font-medium leading-snug">
-                Live video tour before you pay. No double booking.
+                See your apartment on live video before you pay. No double booking. Upfront Naira pricing.
               </p>
 
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -214,15 +219,14 @@ export function MarketplaceView({
                   Book Verified Apartment
                   <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
-                <a
-                  href={officialWaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={handleBookVerifiedApartment}
                   className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm font-semibold text-sm sm:text-base transition-colors whitespace-nowrap shrink-0"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#D4A259] shrink-0" />
-                  Chat on WhatsApp
-                </a>
+                  <Video className="w-4 h-4 text-[#D4A259] shrink-0" />
+                  Request Live Video Inspection
+                </button>
               </div>
             </motion.div>
 
@@ -499,19 +503,19 @@ export function MarketplaceView({
             {
               cat: "apartment" as const,
               title: "Shortlet Apartments",
-              subtitle: "Curated residences · Live video inspection available",
+              subtitle: `Lekki, Ikoyi & Victoria Island · ${categoryCounts.apartment} verified properties`,
               icon: Building2,
             },
             {
               cat: "car" as const,
               title: "Executive Cars",
-              subtitle: "12h & 24h flexible rentals · Chauffeur options",
+              subtitle: `Chauffeur-driven luxury fleet · ${categoryCounts.car} available`,
               icon: Car,
             },
             {
               cat: "boat" as const,
               title: "Lagoon Boats & Yachts",
-              subtitle: "Private charters & cruises · Licensed crew & safety gear",
+              subtitle: `Private lagoon yacht charters · ${categoryCounts.boat} available`,
               icon: Ship,
             },
           ].map((item) => {
@@ -521,8 +525,11 @@ export function MarketplaceView({
               <button
                 key={item.cat}
                 type="button"
-                onClick={() => setCategory(isSelected ? "all" : item.cat)}
-                className={`text-left p-6 rounded-xl border transition-all ${
+                onClick={() => {
+                  setCategory(isSelected ? "all" : item.cat);
+                  collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className={`text-left p-6 rounded-xl border transition-all duration-200 hover:shadow-lg hover:-translate-y-1 ${
                   isSelected
                     ? "bg-[#111318] text-white border-[#111318]"
                     : "bg-white text-[#111318] border-stone-200 hover:border-stone-400"
@@ -535,21 +542,31 @@ export function MarketplaceView({
                     }`}
                   />
                 </div>
-                <h2 className="font-display text-lg font-semibold">{item.title}</h2>
+                <h2 className="font-display text-lg font-semibold mb-1.5">{item.title}</h2>
                 <p
-                  className={`mt-1.5 text-sm leading-relaxed ${
+                  className={`text-sm leading-relaxed ${
                     isSelected ? "text-stone-300" : "text-stone-600"
                   }`}
                 >
                   {item.subtitle}
                 </p>
+                <div className="mt-3 inline-flex items-center gap-1 text-sm font-medium">
+                  <span>Explore</span>
+                  <ArrowRight className="w-4 h-4" />
+                </div>
               </button>
             );
           })}
         </div>
       </section>
 
-      {/* 3. Approved Inventory Collection Grid */}
+      {/* 3. Trust Signals Section */}
+      <TrustSection />
+
+      {/* 4. Testimonials Section */}
+      <TestimonialsSection />
+
+      {/* 5. Approved Inventory Collection Grid */}
       <section
         id="featured-collection"
         ref={collectionRef}
@@ -648,12 +665,12 @@ export function MarketplaceView({
                       onClick={() => onSelectListing(listing, selectedFeatureIds)}
                       className="w-full h-full block text-left focus-visible:outline-none"
                     >
-                      <img
+                      <Image
                         src={listing.watermarkedPhotos[0]}
                         alt={listing.title}
-                        loading="lazy"
-                        referrerPolicy="no-referrer"
-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                     </button>
 
@@ -744,7 +761,7 @@ export function MarketplaceView({
         )}
       </section>
 
-      {/* 4. Managed Trust & Hospitality Standards */}
+      {/* 6. Managed Trust & Hospitality Standards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-white border border-stone-200 rounded-2xl p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="space-y-2">

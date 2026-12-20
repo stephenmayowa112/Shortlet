@@ -10,9 +10,9 @@ Because the AI Studio preview Firebase project (`gen-lang-client-0828454544`) is
 
 - **Option A (Recommended): Supabase / Managed PostgreSQL**
   - Provision PostgreSQL (e.g., Supabase Pro with PITR backups).
-  - Run `docs/schema.sql` directly in Supabase SQL Editor (or `psql "$DATABASE_URL" -f docs/schema.sql`) to provision all 19 tables, `EXCLUDE USING gist` overlap constraint, integer-kobo `CHECK` constraints, append-only `ledger_entries` & `audit_logs` triggers, and RLS policies.
-  - Implement `PostgresRepositoryBundle` behind `lib/repositories/types.ts` and wire it in `lib/repositories/index.ts`.
-  - Set `DATABASE_URL` in production secrets.
+  - Run `docs/schema.sql` in the Supabase SQL Editor to provision the tables, `EXCLUDE USING gist` overlap constraint, integer-kobo `CHECK` constraints, append-only `ledger_entries` & `audit_logs` triggers, RLS policies, and repository RPC functions.
+  - Set `NEXT_PUBLIC_SUPABASE_URL` and the server-only `SUPABASE_SERVICE_ROLE_KEY` in production secrets. Never expose the service-role key to client code.
+  - Set `MFA_ENCRYPTION_KEY` to a separate 32-byte random key (64 hex characters) for encrypted persisted TOTP secrets.
 - **Option B: Upgraded User-Owned Firebase / GCP Project**
   - Upgrade ("grow out") the GCP project, wire `firebase-admin` behind `lib/repositories/`, and deploy the verified local `firestore.rules` (`firebase deploy --only firestore:rules`).
 
@@ -38,6 +38,8 @@ Configure in your hosting platform's secret store (Vercel / Cloud Run / Railway)
 - `RESEND_API_KEY=...` and `RESEND_FROM_EMAIL="Shortlet Connect <no-reply@shortletconnect.ng>"`
 - `WHATSAPP_CLOUD_ACCESS_TOKEN=...`, `WHATSAPP_PHONE_NUMBER_ID=...`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN=...`, `WHATSAPP_APP_SECRET=...`
 - `VIDEO_WATERMARK_ENABLED=false` (photo watermarking is live; video burn-in deferred to V2)
+- `NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`
+- `SUPABASE_SERVICE_ROLE_KEY=...` (server-side secret; never expose to browser code)
 
 ---
 

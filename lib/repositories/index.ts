@@ -1,4 +1,5 @@
 import { createInMemoryRepositories } from "@/lib/repositories/memory-store";
+import { createSupabaseRepositories } from "@/lib/repositories/supabase-store";
 import type { RepositoryBundle } from "@/lib/repositories/types";
 
 export * from "@/lib/repositories/types";
@@ -7,6 +8,7 @@ export {
   expandDeterministicSlotIds,
 } from "@/lib/repositories/firestore-availability-repo";
 export { createInMemoryRepositories } from "@/lib/repositories/memory-store";
+export { createSupabaseRepositories } from "@/lib/repositories/supabase-store";
 export { fetchApprovedPublicListingsCountFromFirestore } from "@/lib/repositories/client-listings";
 
 declare global {
@@ -14,16 +16,12 @@ declare global {
 }
 
 /**
- * Single server-side repository access point (Task 9 #1).
- * All API routes and server services read/write through this abstraction so
- * swapping Firestore (MVP) -> Supabase/Postgres (production) only changes this factory.
+ * Single server-side repository access point. Persistent runtime traffic uses
+ * Supabase; tests can explicitly install the in-memory implementation below.
  */
 export function getRepositories(): RepositoryBundle {
   if (!globalThis.__shortletConnectRepos) {
-    const seedDemo =
-      process.env.NODE_ENV !== "production" ||
-      process.env.NEXT_PUBLIC_ENABLE_DEMO_SEED === "true";
-    globalThis.__shortletConnectRepos = createInMemoryRepositories({ seedDemo });
+    globalThis.__shortletConnectRepos = createSupabaseRepositories();
   }
   return globalThis.__shortletConnectRepos;
 }
