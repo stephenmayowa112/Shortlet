@@ -16,9 +16,9 @@ import {
   Wallet,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
-import { ViolationsPanel } from "@/components/admin/ViolationsPanel";
-import { CompensationPanel } from "@/components/admin/CompensationPanel";
-import { DisputesPanel } from "@/components/admin/DisputesPanel";
+import ViolationsPanel from "@/components/admin/ViolationsPanel";
+import CompensationPanel from "@/components/admin/CompensationPanel";
+import DisputesPanel from "@/components/admin/DisputesPanel";
 import {
   canReleasePartnerPayout,
   computeScheduledCheckInIso,

@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     // Execute all database operations atomically with error handling
     try {
       // Build array of ledger entry promises
-      const ledgerEntries: Promise<string>[] = [];
+      const ledgerEntries: Promise<import("@/lib/repositories/types").ImmutableLedgerRecord>[] = [];
 
       const guestPayoutKobo =
         compensation.guestRefundKobo + compensation.guestInconvenienceKobo;
