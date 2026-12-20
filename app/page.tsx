@@ -126,7 +126,7 @@ function ShortletConnectAppShell() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111318]">
+    <div className="ambient-canvas min-h-screen flex flex-col bg-[#F8F7F4] text-[#111318]">
       {/* Skip to content link for accessibility */}
       <a
         href="#main-content"

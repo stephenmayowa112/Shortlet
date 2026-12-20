@@ -214,7 +214,7 @@ export function MarketplaceView({
                 }}
                 className="hidden sm:block max-w-4xl mx-auto"
               >
-                <div className="bg-white rounded-2xl shadow-2xl p-2 flex items-center gap-2">
+                <div className="glass-panel rounded-2xl p-2 flex items-center gap-2">
                   {/* Category Selector */}
                   <div
                     role="tablist"
@@ -262,7 +262,7 @@ export function MarketplaceView({
                   {/* Search Button */}
                   <button
                     type="submit"
-                    className="px-7 py-2.5 rounded-xl bg-[#9A6B32] hover:bg-[#845926] text-white font-semibold text-sm transition-colors shadow-sm whitespace-nowrap shrink-0"
+                    className="clay-control px-7 py-2.5 rounded-xl bg-[#9A6B32] hover:bg-[#845926] text-white font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
                   >
                     Search
                   </button>
@@ -274,7 +274,7 @@ export function MarketplaceView({
                 <button
                   type="button"
                   onClick={() => setMobileSearchExpanded(true)}
-                  className="w-full min-h-[52px] bg-white rounded-2xl px-5 py-3 shadow-2xl flex items-center justify-between gap-3"
+                  className="glass-panel w-full min-h-[52px] rounded-2xl px-5 py-3 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <Search className="w-4 h-4 text-stone-500 shrink-0" />
@@ -809,7 +809,7 @@ export function MarketplaceView({
               return (
                 <article
                   key={listing.listingId}
-                  className="group bg-white border border-stone-200/90 rounded-xl overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="clay-card group rounded-2xl overflow-hidden flex flex-col"
                 >
                   {/* 4:3 Watermarked Photography */}
                   <div className="relative aspect-[4/3] bg-stone-200 overflow-hidden">
@@ -900,7 +900,7 @@ export function MarketplaceView({
                         <button
                           type="button"
                           onClick={() => onSelectListing(listing, selectedFeatureIds)}
-                          className="px-4 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
+                          className="clay-control px-4 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
                         >
                           View &amp; Book
                         </button>
@@ -916,7 +916,7 @@ export function MarketplaceView({
 
       {/* 6. Managed Trust & Hospitality Standards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white border border-stone-200 rounded-2xl p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="clay-card rounded-2xl p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="space-y-2">
             <Video className="w-5 h-5 text-[#9A6B32]" />
             <h3 className="font-display text-lg font-semibold text-[#111318]">

@@ -50,7 +50,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#F8F7F4]/95 backdrop-blur-md border-b border-stone-200/80">
+      <header className="glass-header sticky top-0 z-40 border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8">
           {/* Zone 1: Brand Wordmark (single text element, no clutter) */}
           <button
@@ -102,7 +102,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               <button
                 type="button"
                 onClick={() => void signOutUser()}
-                className="hidden md:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg border border-stone-300 text-[#111318] hover:bg-stone-100 transition-colors whitespace-nowrap shrink-0"
+                className="clay-control hidden md:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg border border-stone-300 bg-[#F8F7F4] text-[#111318] hover:bg-stone-100 transition-colors whitespace-nowrap shrink-0"
               >
                 Sign Out
               </button>
@@ -110,7 +110,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               <button
                 type="button"
                 onClick={() => void signInWithGoogle()}
-                className="hidden md:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
+                className="clay-control hidden md:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
               >
                 Staff Sign In
               </button>
@@ -129,7 +129,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
 
         {/* Mobile Secondary Drawer (Policies & Staff Sign-In) */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-stone-200 bg-[#F8F7F4] px-4 py-4 space-y-2 shadow-lg">
+          <div className="glass-panel md:hidden border-t border-stone-200 px-4 py-4 space-y-2">
             {navItems.map((item) => (
               <button
                 key={item.id}
@@ -163,7 +163,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                     setMobileMenuOpen(false);
                     void signInWithGoogle();
                   }}
-                  className="w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-[#111318] text-white"
+                  className="clay-control w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-[#111318] text-white"
                 >
                   Staff Sign In with Google
                 </button>
@@ -176,7 +176,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
       {/* Mobile Fixed Thumb-Zone Bottom Tab Bar */}
       <nav
         aria-label="Mobile quick navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#F8F7F4]/95 backdrop-blur-md border-t border-stone-200 pb-safe"
+        className="glass-header md:hidden fixed bottom-0 inset-x-0 z-40 border-t pb-safe"
       >
         <div className="grid grid-cols-4 h-14 items-center">
           {mobileTabs.map((item) => {
