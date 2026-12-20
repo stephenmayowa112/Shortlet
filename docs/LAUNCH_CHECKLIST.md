@@ -40,6 +40,14 @@ Configure in your hosting platform's secret store (Vercel / Cloud Run / Railway)
 - `VIDEO_WATERMARK_ENABLED=false` (photo watermarking is live; video burn-in deferred to V2)
 - `NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co`
 - `SUPABASE_SERVICE_ROLE_KEY=...` (server-side secret; never expose to browser code)
+- `GOOGLE_CLIENT_ID=...`, `GOOGLE_CLIENT_SECRET=...`, and `GOOGLE_REDIRECT_URI=https://shortletconnect.ng/api/auth/google/callback`
+
+### Direct Google sign-in
+
+1. In Google Cloud Console, configure the OAuth consent screen and create an OAuth 2.0 Client ID of type **Web application**.
+2. Add the exact callback URL configured in `GOOGLE_REDIRECT_URI` to **Authorized redirect URIs**. For local development, use `http://localhost:3000/api/auth/google/callback`; add the production URL separately.
+3. Store the client ID and client secret as server-side environment variables. Never prefix the secret with `NEXT_PUBLIC_` or commit real credentials.
+4. Google sign-in creates new accounts with the `customer` role. Provision staff and partner roles in the `users` table before sign-in; the Google email alone never grants a privileged role. Existing accounts are linked by email only when Google is authoritative for that email (Gmail or a verified Google Workspace domain).
 
 ---
 

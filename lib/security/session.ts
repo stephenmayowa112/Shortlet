@@ -199,7 +199,8 @@ export function revokeAllUserSessions(uid: string): number {
 export function extractSessionTokenFromRequest(headers: Headers): string | null {
   const authHeader = headers.get("authorization");
   if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7).trim();
+    const bearerToken = authHeader.slice(7).trim();
+    if (bearerToken) return bearerToken;
   }
   const cookieHeader = headers.get("cookie");
   if (!cookieHeader) return null;
@@ -239,9 +240,15 @@ export async function authenticateSession(
 
   // Always check live account status so suspended accounts lose access immediately (Task 5 #5)
   const user = await getRepositories().users.getUser(record.uid);
-  if (user && user.status !== "active") {
-    revokeAllUserSessions(record.uid);
-    return { ok: false, code: "ACCOUNT_SUSPENDED" };
+  if (user) {
+    if (user.status !== "active") {
+      revokeAllUserSessions(record.uid);
+      return { ok: false, code: "ACCOUNT_SUSPENDED" };
+    }
+    if (user.role !== record.role) {
+      revokeAllUserSessions(record.uid);
+      return { ok: false, code: "REVOKED" };
+    }
   }
 
   return { ok: true, session: record };

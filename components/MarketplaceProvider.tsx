@@ -1,15 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from "firebase/auth";
-import {
-  auth,
-  googleAuthProvider,
-  handleFirestoreError,
-  OperationType,
-  testFirestoreConnection,
-} from "@/lib/firebase/client";
-import { fetchApprovedPublicListingsCountFromFirestore } from "@/lib/repositories/client-listings";
+import { testFirestoreConnection } from "@/lib/firebase/client";
 import {
   INITIAL_AUDIT_LOGS,
   INITIAL_BOOKINGS,
@@ -64,14 +56,20 @@ export interface CustomerOtpSession {
   expiresAtIso: string;
 }
 
+export interface AuthenticatedUser {
+  uid: string;
+  role: UserRole;
+  email: string;
+  displayName: string;
+}
+
 interface MarketplaceContextValue {
   // Auth & Role workspace
-  firebaseUser: User | null;
+  authenticatedUser: AuthenticatedUser | null;
   authReady: boolean;
   signInWithGoogle: () => Promise<void>;
   signOutUser: () => Promise<void>;
   activeRole: UserRole;
-  setActiveRole: (role: UserRole) => void;
   activePartnerUid: string;
   setActivePartnerUid: (uid: string) => void;
   activeOpsAdminUid: string;
@@ -159,7 +157,7 @@ interface MarketplaceContextValue {
 const MarketplaceContext = createContext<MarketplaceContextValue | null>(null);
 
 export function MarketplaceProvider({ children }: { children: React.ReactNode }) {
-  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authenticatedUser, setAuthenticatedUser] = useState<AuthenticatedUser | null>(null);
   const [authReady, setAuthReady] = useState(false);
 
   const [activeRole, setActiveRole] = useState<UserRole>("guest");
@@ -246,33 +244,45 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     };
   }, []);
 
-  // Boot Firebase connection check + auth listener
+  // Restore the server-issued Google session; the session cookie is HttpOnly.
   useEffect(() => {
     void testFirestoreConnection();
-    const unsub = onAuthStateChanged(auth, (user) => {
-      setFirebaseUser(user);
-      setAuthReady(true);
-      if (user?.email === "stephenmayowa112@gmail.com" && user.emailVerified) {
-        // Hydrate approved public listings from Firestore if present
-        void (async () => {
-          try {
-            const count = await fetchApprovedPublicListingsCountFromFirestore();
-            if (count > 0) {
-              console.info(`Connected to Firestore (${count} public listings synced).`);
-            }
-          } catch (error) {
-            // Surface structured Firestore permission diagnostics without crashing public UI
-            try {
-              handleFirestoreError(error, OperationType.LIST, "publicListings");
-            } catch {
-              // Logged cleanly by handleFirestoreError
-            }
-          }
-        })();
+    let active = true;
+    void (async () => {
+      try {
+        const response = await fetch("/api/auth/session", { cache: "no-store" });
+        if (response.status === 401) return;
+        if (!response.ok) throw new Error("Unable to restore the sign-in session.");
+        const data = (await response.json()) as { user?: AuthenticatedUser | null };
+        if (active && data.user) {
+          setAuthenticatedUser(data.user);
+          setActiveRole(data.user.role);
+        }
+      } catch (error) {
+        console.error("Unable to restore sign-in session", error);
+        if (active) notify("Unable to check your sign-in session.");
+      } finally {
+        if (active) setAuthReady(true);
       }
-    });
-    return () => unsub();
-  }, []);
+    })();
+    return () => {
+      active = false;
+    };
+  }, [notify]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("google_auth");
+    if (!result) return;
+
+    if (result === "success") notify("Google sign-in complete.");
+    else if (result === "cancelled") notify("Google sign-in was cancelled.");
+    else if (result === "inactive") notify("This account is inactive. Contact an administrator.");
+    else notify("Google sign-in failed. Check the OAuth configuration and try again.");
+
+    url.searchParams.delete("google_auth");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  }, [notify]);
 
   const appendAudit = useCallback(
     (entry: Omit<AuditLogEntry, "logId" | "createdAt">) => {
@@ -317,23 +327,23 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   }, [privateListings, serverPublicListings]);
 
   const signInWithGoogle = useCallback(async () => {
-    try {
-      const cred = await signInWithPopup(auth, googleAuthProvider);
-      if (cred.user.email === "stephenmayowa112@gmail.com") {
-        setActiveRole("super_admin");
-        notify(`Signed in as Super Admin (${cred.user.email}).`);
-      } else {
-        notify(`Signed in as ${cred.user.displayName ?? cred.user.email}.`);
-      }
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "Google sign-in was cancelled.");
-    }
-  }, [notify]);
+    window.location.assign("/api/auth/google/start");
+  }, []);
 
   const signOutUser = useCallback(async () => {
-    await signOut(auth);
-    setActiveRole("guest");
-    notify("Signed out safely.");
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+        headers: { "x-requested-with": "XMLHttpRequest" },
+        cache: "no-store",
+      });
+      if (!response.ok) throw new Error("Unable to sign out. Please try again.");
+      setAuthenticatedUser(null);
+      setActiveRole("guest");
+      notify("Signed out safely.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Unable to sign out.");
+    }
   }, [notify]);
 
   const toggleGuestSave = useCallback(
@@ -406,7 +416,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         )
       );
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: `PARTNER_${status.toUpperCase()}`,
         targetType: "partner_profile",
@@ -417,7 +427,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Partner ${target.legalName} marked ${status.replace(/_/g, " ")}.`);
     },
-    [appendAudit, firebaseUser?.uid, notify, partnerProfiles]
+    [appendAudit, authenticatedUser?.uid, notify, partnerProfiles]
   );
 
   const submitPartnerListing = useCallback(
@@ -512,7 +522,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       );
 
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: `LISTING_${status.toUpperCase()}`,
         targetType: "listing",
@@ -523,7 +533,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Listing ${listingId} updated to ${status.replace(/_/g, " ")}.`);
     },
-    [appendAudit, firebaseUser?.uid, notify, privateListings]
+    [appendAudit, authenticatedUser?.uid, notify, privateListings]
   );
 
   const resolveOwnershipClaim = useCallback(
@@ -543,7 +553,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         )
       );
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: "OWNERSHIP_CLAIM_RESOLVED",
         targetType: "listing",
@@ -554,7 +564,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Ownership claim on ${listingId} resolved (${resolution.replace(/_/g, " ")}).`);
     },
-    [appendAudit, firebaseUser?.uid, notify, privateListings]
+    [appendAudit, authenticatedUser?.uid, notify, privateListings]
   );
 
   const createVerifiedBooking = useCallback(
@@ -742,7 +752,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       const actorRole = activeRole === "super_admin" ? "super_admin" : "operational_admin";
       const actorUid =
         actorRole === "super_admin"
-          ? firebaseUser?.uid ?? "super_admin_01"
+          ? authenticatedUser?.uid ?? "super_admin_01"
           : activeOpsAdminUid;
 
       try {
@@ -772,7 +782,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         notify(err instanceof Error ? err.message : "Invalid status transition.");
       }
     },
-    [activeOpsAdminUid, activeRole, appendAudit, bookings, firebaseUser?.uid, notify]
+    [activeOpsAdminUid, activeRole, appendAudit, bookings, authenticatedUser?.uid, notify]
   );
 
   const proposeCautionAction = useCallback(
@@ -817,7 +827,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       const target = bookings.find((b) => b.bookingRef === bookingRef);
       if (!target) return;
       const now = new Date().toISOString();
-      const approverUid = firebaseUser?.uid ?? "super_admin_01";
+      const approverUid = authenticatedUser?.uid ?? "super_admin_01";
       const refundAmount = Math.max(
         0,
         target.cautionFeeKobo - (target.cautionDeductionKobo ?? 0)
@@ -864,7 +874,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Caution refund ${refundRef} approved and customer notified.`);
     },
-    [appendAudit, bookings, firebaseUser?.uid, notify]
+    [appendAudit, bookings, authenticatedUser?.uid, notify]
   );
 
   const markLedgerSettled = useCallback(
@@ -875,7 +885,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         prev.map((e) => (e.entryId === entryId ? { ...e, settlementStatus: status } : e))
       );
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: "LEDGER_SETTLEMENT_UPDATED",
         targetType: "ledger_entry",
@@ -886,7 +896,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Ledger entry ${entryId} marked ${status}.`);
     },
-    [appendAudit, firebaseUser?.uid, ledgerEntries, notify]
+    [appendAudit, authenticatedUser?.uid, ledgerEntries, notify]
   );
 
   const runAutoCheckInCycle = useCallback(
@@ -967,7 +977,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         return { ok: false, error: eligibility.reason };
       }
 
-      const approverUid = firebaseUser?.uid ?? "super_admin_01";
+      const approverUid = authenticatedUser?.uid ?? "super_admin_01";
       const transferRef = `TRF_SC_${bookingRef}_${Date.now().toString(36).toUpperCase()}`;
       const recipientCode =
         partnerProfile.paystackRecipientCode ??
@@ -1033,7 +1043,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       );
       return { ok: true, transferRef };
     },
-    [appendAudit, bookings, firebaseUser?.uid, notify, partnerProfiles, supportIssues]
+    [appendAudit, bookings, authenticatedUser?.uid, notify, partnerProfiles, supportIssues]
   );
 
   const recordInboundEnquiry = useCallback(
@@ -1123,7 +1133,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         )
       );
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: "TICKET_REASSIGNED",
         targetType: "ticket",
@@ -1134,7 +1144,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Ticket ${ticketRef} assigned to ${admin.displayName}.`);
     },
-    [appendAudit, firebaseUser?.uid, notify, staffAccounts, tickets]
+    [appendAudit, authenticatedUser?.uid, notify, staffAccounts, tickets]
   );
 
   const linkTicketToListing = useCallback(
@@ -1340,7 +1350,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       appendAudit({
         actorUid:
           activeRole === "super_admin"
-            ? firebaseUser?.uid ?? "super_admin_01"
+            ? authenticatedUser?.uid ?? "super_admin_01"
             : activeOpsAdminUid,
         actorRole: activeRole === "super_admin" ? "super_admin" : "operational_admin",
         action: `REVIEW_${status.toUpperCase()}`,
@@ -1352,7 +1362,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Review ${reviewId} marked ${status}.`);
     },
-    [activeOpsAdminUid, activeRole, appendAudit, firebaseUser?.uid, notify, reviews]
+    [activeOpsAdminUid, activeRole, appendAudit, authenticatedUser?.uid, notify, reviews]
   );
 
   const createSupportIssue = useCallback(
@@ -1518,7 +1528,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         return [...prev, { ...item, updatedAt: now }];
       });
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: "FEATURE_CATALOGUE_UPDATED",
         targetType: "feature_catalogue",
@@ -1527,7 +1537,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Apartment filter '${item.label}' saved with stable ID ${item.featureId}.`);
     },
-    [appendAudit, firebaseUser?.uid, notify]
+    [appendAudit, authenticatedUser?.uid, notify]
   );
 
   const toggleFeatureActive = useCallback(
@@ -1551,7 +1561,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         prev.map((s) => (s.uid === uid ? { ...s, status } : s))
       );
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: `STAFF_${status.toUpperCase()}`,
         targetType: "staff_account",
@@ -1562,7 +1572,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify(`Staff account ${target.displayName} is now ${status}.`);
     },
-    [appendAudit, firebaseUser?.uid, notify, staffAccounts]
+    [appendAudit, authenticatedUser?.uid, notify, staffAccounts]
   );
 
   const addOperationalAdmin = useCallback(
@@ -1587,7 +1597,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       };
       setStaffAccounts((prev) => [...prev, created]);
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: "OPERATIONAL_ADMIN_CREATED",
         targetType: "staff_account",
@@ -1597,7 +1607,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       notify(`Operational Admin ${created.displayName} added.`);
       return { ok: true };
     },
-    [appendAudit, firebaseUser?.uid, notify, staffAccounts, systemConfig.operationalAdminCap]
+    [appendAudit, authenticatedUser?.uid, notify, staffAccounts, systemConfig.operationalAdminCap]
   );
 
   const updateSystemConfig = useCallback(
@@ -1616,7 +1626,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       }
       setSystemConfig(next);
       appendAudit({
-        actorUid: firebaseUser?.uid ?? "super_admin_01",
+        actorUid: authenticatedUser?.uid ?? "super_admin_01",
         actorRole: "super_admin",
         action: "SYSTEM_CONFIG_UPDATED",
         targetType: "system_config",
@@ -1627,16 +1637,15 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       });
       notify("Global system configuration updated and logged.");
     },
-    [appendAudit, firebaseUser?.uid, notify, systemConfig]
+    [appendAudit, authenticatedUser?.uid, notify, systemConfig]
   );
 
   const value: MarketplaceContextValue = {
-    firebaseUser,
+    authenticatedUser,
     authReady,
     signInWithGoogle,
     signOutUser,
     activeRole,
-    setActiveRole,
     activePartnerUid,
     setActivePartnerUid,
     activeOpsAdminUid,

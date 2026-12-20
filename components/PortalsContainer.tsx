@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Building2, Shield, UserCog } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import type { UserRole } from "@/lib/types";
 
 const PartnerPortal = dynamic(
   () => import("@/components/PartnerPortal").then((mod) => mod.PartnerPortal),
@@ -31,8 +32,16 @@ const SuperAdminPortal = dynamic(
 
 type WorkspaceTab = "partner" | "operational_admin" | "super_admin";
 
+function canAccessWorkspace(role: UserRole, workspace: WorkspaceTab): boolean {
+  return (
+    role === "super_admin" ||
+    (workspace === "partner" && role === "partner") ||
+    (workspace === "operational_admin" && role === "operational_admin")
+  );
+}
+
 export function PortalsContainer() {
-  const { activeRole, setActiveRole, firebaseUser } = useMarketplace();
+  const { activeRole, authenticatedUser } = useMarketplace();
   const [workspace, setWorkspace] = useState<WorkspaceTab>(
     activeRole === "super_admin"
       ? "super_admin"
@@ -41,9 +50,32 @@ export function PortalsContainer() {
       : "partner"
   );
 
+  const allWorkspaceChoices: WorkspaceTab[] = [
+    "partner",
+    "operational_admin",
+    "super_admin",
+  ];
+  const workspaceChoices = allWorkspaceChoices.filter((choice) =>
+    canAccessWorkspace(activeRole, choice)
+  );
+
+  useEffect(() => {
+    const defaultWorkspace: WorkspaceTab | null =
+      activeRole === "super_admin"
+        ? "super_admin"
+        : activeRole === "operational_admin"
+        ? "operational_admin"
+        : activeRole === "partner"
+        ? "partner"
+        : null;
+    if (defaultWorkspace && !canAccessWorkspace(activeRole, workspace)) {
+      setWorkspace(defaultWorkspace);
+    }
+  }, [activeRole, workspace]);
+
   const handleSelectWorkspace = (next: WorkspaceTab) => {
+    if (!canAccessWorkspace(activeRole, next)) return;
     setWorkspace(next);
-    setActiveRole(next);
   };
 
   return (
@@ -61,88 +93,104 @@ export function PortalsContainer() {
           </p>
         </div>
 
-        {firebaseUser && (
+        {authenticatedUser && (
           <p className="text-xs font-mono text-stone-500">
-            Signed in: {firebaseUser.email}
+            Signed in: {authenticatedUser.email}
           </p>
         )}
       </div>
 
-      {/* Role Workspace Switcher */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <button
-          type="button"
-          onClick={() => handleSelectWorkspace("partner")}
-          className={`p-4 rounded-xl border text-left transition-colors ${
-            workspace === "partner"
-              ? "bg-[#111318] text-white border-[#111318]"
-              : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
-          }`}
-        >
-          <div className="flex items-center gap-2 font-display font-bold text-sm">
-            <Building2 className="w-4 h-4 text-[#9A6B32]" />
-            Partner Dashboard
-          </div>
-          <p
-            className={`text-xs mt-1 ${
-              workspace === "partner" ? "text-stone-300" : "text-stone-500"
-            }`}
-          >
-            Agents, owners &amp; managers · KYC onboarding &amp; server-watermarked media uploads
-          </p>
-        </button>
+      {!authenticatedUser || workspaceChoices.length === 0 ? (
+        <div className="rounded-xl border border-stone-200 bg-white/80 p-6 text-sm text-stone-600">
+          {authenticatedUser
+            ? "This Google account does not have a partner or staff portal role assigned."
+            : "Sign in with an authorized Google account to access a partner or staff portal."}
+        </div>
+      ) : (
+        <>
+          {/* Role Workspace Switcher */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {workspaceChoices.includes("partner") && (
+              <button
+                type="button"
+                onClick={() => handleSelectWorkspace("partner")}
+                className={`p-4 rounded-xl border text-left transition-colors ${
+                  workspace === "partner"
+                    ? "bg-[#111318] text-white border-[#111318]"
+                    : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
+                }`}
+              >
+                <div className="flex items-center gap-2 font-display font-bold text-sm">
+                  <Building2 className="w-4 h-4 text-[#9A6B32]" />
+                  Partner Dashboard
+                </div>
+                <p
+                  className={`text-xs mt-1 ${
+                    workspace === "partner" ? "text-stone-300" : "text-stone-500"
+                  }`}
+                >
+                  Agents, owners &amp; managers · KYC onboarding &amp; server-watermarked media uploads
+                </p>
+              </button>
+            )}
 
-        <button
-          type="button"
-          onClick={() => handleSelectWorkspace("operational_admin")}
-          className={`p-4 rounded-xl border text-left transition-colors ${
-            workspace === "operational_admin"
-              ? "bg-[#111318] text-white border-[#111318]"
-              : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
-          }`}
-        >
-          <div className="flex items-center gap-2 font-display font-bold text-sm">
-            <UserCog className="w-4 h-4 text-[#9A6B32]" />
-            Operational Admin
-          </div>
-          <p
-            className={`text-xs mt-1 ${
-              workspace === "operational_admin" ? "text-stone-300" : "text-stone-500"
-            }`}
-          >
-            Official WhatsApp inbox, bookings, live video inspections, review moderation &amp; support
-          </p>
-        </button>
+            {workspaceChoices.includes("operational_admin") && (
+              <button
+                type="button"
+                onClick={() => handleSelectWorkspace("operational_admin")}
+                className={`p-4 rounded-xl border text-left transition-colors ${
+                  workspace === "operational_admin"
+                    ? "bg-[#111318] text-white border-[#111318]"
+                    : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
+                }`}
+              >
+                <div className="flex items-center gap-2 font-display font-bold text-sm">
+                  <UserCog className="w-4 h-4 text-[#9A6B32]" />
+                  Operational Admin
+                </div>
+                <p
+                  className={`text-xs mt-1 ${
+                    workspace === "operational_admin" ? "text-stone-300" : "text-stone-500"
+                  }`}
+                >
+                  Official WhatsApp inbox, bookings, live video inspections, review moderation &amp; support
+                </p>
+              </button>
+            )}
 
-        <button
-          type="button"
-          onClick={() => handleSelectWorkspace("super_admin")}
-          className={`p-4 rounded-xl border text-left transition-colors ${
-            workspace === "super_admin"
-              ? "bg-[#111318] text-white border-[#111318]"
-              : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
-          }`}
-        >
-          <div className="flex items-center gap-2 font-display font-bold text-sm">
-            <Shield className="w-4 h-4 text-[#9A6B32]" />
-            Super Admin Console
+            {workspaceChoices.includes("super_admin") && (
+              <button
+                type="button"
+                onClick={() => handleSelectWorkspace("super_admin")}
+                className={`p-4 rounded-xl border text-left transition-colors ${
+                  workspace === "super_admin"
+                    ? "bg-[#111318] text-white border-[#111318]"
+                    : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
+                }`}
+              >
+                <div className="flex items-center gap-2 font-display font-bold text-sm">
+                  <Shield className="w-4 h-4 text-[#9A6B32]" />
+                  Super Admin Console
+                </div>
+                <p
+                  className={`text-xs mt-1 ${
+                    workspace === "super_admin" ? "text-stone-300" : "text-stone-500"
+                  }`}
+                >
+                  KYC &amp; listing approvals, separated financial ledger, caution refunds, config &amp; audit trail
+                </p>
+              </button>
+            )}
           </div>
-          <p
-            className={`text-xs mt-1 ${
-              workspace === "super_admin" ? "text-stone-300" : "text-stone-500"
-            }`}
-          >
-            KYC &amp; listing approvals, separated financial ledger, caution refunds, config &amp; audit trail
-          </p>
-        </button>
-      </div>
 
-      {/* Active Workspace */}
-      <div>
-        {workspace === "partner" && <PartnerPortal />}
-        {workspace === "operational_admin" && <AdminPortal />}
-        {workspace === "super_admin" && <SuperAdminPortal />}
-      </div>
+          {/* Active Workspace */}
+          <div>
+            {workspace === "partner" && <PartnerPortal />}
+            {workspace === "operational_admin" && <AdminPortal />}
+            {workspace === "super_admin" && <SuperAdminPortal />}
+          </div>
+        </>
+      )}
     </section>
   );
 }

@@ -1,0 +1,49 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getRepositories } from "@/lib/repositories";
+import { authenticateSession, extractSessionTokenFromRequest } from "@/lib/security/session";
+
+export const runtime = "nodejs";
+
+export async function GET(request: NextRequest) {
+  try {
+    const auth = await authenticateSession(extractSessionTokenFromRequest(request.headers));
+    if (!auth.ok) {
+      return NextResponse.json(
+        { user: null, code: auth.code },
+        {
+          status: auth.code === "ACCOUNT_SUSPENDED" ? 403 : 401,
+          headers: { "Cache-Control": "no-store" },
+        }
+      );
+    }
+
+    const user = await getRepositories().users.getUser(auth.session.uid);
+    if (!user || user.status !== "active") {
+      return NextResponse.json(
+        { user: null, code: "ACCOUNT_UNAVAILABLE" },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        user: {
+          uid: user.uid,
+          role: user.role,
+          email: user.email,
+          displayName: user.displayName,
+        },
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error) {
+    console.error(
+      "Unable to restore application session",
+      error instanceof Error ? error.message : "Unknown session error"
+    );
+    return NextResponse.json(
+      { error: "Unable to check your sign-in session." },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+}

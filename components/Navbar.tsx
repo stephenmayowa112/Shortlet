@@ -20,7 +20,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ activeView, onNavigate }: NavbarProps) {
-  const { firebaseUser, guestSavedIds, signInWithGoogle, signOutUser } = useMarketplace();
+  const { authenticatedUser, guestSavedIds, signInWithGoogle, signOutUser } = useMarketplace();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems: Array<{ id: AppView; label: string }> = [
@@ -98,7 +98,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
 
           {/* Zone 3: 1 primary CTA action */}
           <div className="flex items-center gap-2 shrink-0">
-            {firebaseUser ? (
+            {authenticatedUser ? (
               <button
                 type="button"
                 onClick={() => void signOutUser()}
@@ -112,7 +112,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                 onClick={() => void signInWithGoogle()}
                 className="clay-control hidden md:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
               >
-                Staff Sign In
+                Sign In with Google
               </button>
             )}
 
@@ -145,7 +145,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               </button>
             ))}
             <div className="pt-2 border-t border-stone-200">
-              {firebaseUser ? (
+              {authenticatedUser ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -154,7 +154,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   }}
                   className="w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg border border-stone-300 text-[#111318] truncate"
                 >
-                  Sign Out ({firebaseUser.email})
+                  Sign Out ({authenticatedUser.email})
                 </button>
               ) : (
                 <button
