@@ -85,9 +85,9 @@ export function violationWarningEmail(params: {
     misrepresentation: "Property Misrepresentation",
     no_show: "No-Show",
     property_damage_dispute: "Property Damage Dispute",
-    unauthorized_cancellation: "Unauthorized Cancellation",
     payment_fraud: "Payment Fraud",
     harassment: "Harassment",
+    policy_violation: "Policy Violation",
   };
 
   const consequenceLabels: Record<ConsequenceType, string> = {
@@ -98,7 +98,7 @@ export function violationWarningEmail(params: {
     "90_day_suspension": "90-Day Suspension",
     permanent_ban: "Permanent Ban",
     police_referral: "Police Referral",
-    legal_action: "Legal Action",
+    none: "No Action",
   };
 
   const content = `
