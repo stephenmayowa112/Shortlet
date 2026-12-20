@@ -3,9 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "cross-env NODE_OPTIONS=--max-old-space-size=1280 next dev",
-    "build": "cross-env NODE_OPTIONS=--max-old-space-size=1536 next build",
-    "build:win": "next build",
+    "dev": "next dev",
+    "dev:mem": "cross-env NODE_OPTIONS=--max-old-space-size=1280 next dev",
+    "build": "next build",
+    "build:mem": "cross-env NODE_OPTIONS=--max-old-space-size=1536 next build",
     "start": "next start",
     "lint": "eslint .",
     "clean": "next clean"

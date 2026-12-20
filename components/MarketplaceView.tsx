@@ -174,100 +174,125 @@ export function MarketplaceView({
 
   return (
     <div className="space-y-10 sm:space-y-16 pb-12 sm:pb-20">
-      {/* 1. Architectural Hero Banner */}
+      {/* 1. Minimal Hero with Integrated Search (Cocos-inspired) */}
       <section className="relative bg-[#111318]">
-        <div className="relative min-h-[500px] sm:min-h-[600px] lg:min-h-[700px] w-full flex flex-col justify-end">
+        <div className="relative min-h-[85vh] sm:min-h-[90vh] w-full flex items-center justify-center">
           <Image
             src="/images/hero_lagos_penthouse.jpg"
-            alt="Luxury penthouse terrace overlooking the Lagos Lagoon at golden hour"
+            alt="Luxury Lagos penthouse"
             fill
             priority
             sizes="100vw"
             className="object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/65 to-[#111318]/30" />
+          <div className="absolute inset-0 bg-black/20" />
 
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-7 sm:pb-11">
+          <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <motion.div
-              initial={{ opacity: 0, y: 14 }}
+              initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="max-w-2xl space-y-2.5 sm:space-y-3"
+              transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-6 sm:space-y-8"
             >
-              <p className="text-xs sm:text-sm font-medium tracking-wide text-stone-300">
-                Lagos, Nigeria
-              </p>
+              {/* Minimal Headline */}
               <h1
-                className="font-display font-semibold text-white tracking-tight leading-[1.08]"
+                className="font-display font-semibold text-white tracking-tight"
                 style={{
-                  fontSize: "clamp(1.85rem, 4.2vw, 3.5rem)",
-                  textWrap: "balance",
+                  fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
+                  lineHeight: "1.1",
+                  textShadow: "0 2px 20px rgba(0,0,0,0.3)",
                 }}
               >
-                Verified Apartments, Cars &amp; Boats in Lagos
+                Verified Lagos Shortlets
               </h1>
-              <p className="text-sm sm:text-base text-stone-100 font-medium leading-snug">
-                See your apartment on live video before you pay. No double booking. Upfront Naira pricing.
-              </p>
 
-              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              {/* Integrated Search Widget - Desktop */}
+              <div className="hidden sm:block max-w-4xl mx-auto">
+                <div className="bg-white rounded-2xl shadow-2xl p-2 flex items-center gap-2">
+                  {/* Category Selector */}
+                  <div className="flex-1 flex gap-1 border-r border-stone-200 pr-2">
+                    <button
+                      type="button"
+                      onClick={() => setCategory("apartment")}
+                      className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                        category === "apartment"
+                          ? "bg-[#111318] text-white"
+                          : "text-stone-600 hover:bg-stone-50"
+                      }`}
+                    >
+                      Apartments
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCategory("car")}
+                      className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                        category === "car"
+                          ? "bg-[#111318] text-white"
+                          : "text-stone-600 hover:bg-stone-50"
+                      }`}
+                    >
+                      Cars
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCategory("boat")}
+                      className={`flex-1 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+                        category === "boat"
+                          ? "bg-[#111318] text-white"
+                          : "text-stone-600 hover:bg-stone-50"
+                      }`}
+                    >
+                      Boats
+                    </button>
+                  </div>
+
+                  {/* Location Input */}
+                  <div className="flex-1 px-4 py-3">
+                    <input
+                      type="text"
+                      value={location}
+                      onChange={(e) => setLocation(e.target.value)}
+                      placeholder="Lekki, Ikoyi, VI..."
+                      className="w-full text-sm text-[#111318] placeholder:text-stone-400 focus:outline-none"
+                    />
+                  </div>
+
+                  {/* Search Button */}
+                  <button
+                    type="button"
+                    onClick={handleBookVerifiedApartment}
+                    className="px-8 py-3 rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-white font-semibold text-sm transition-colors shadow-lg"
+                  >
+                    Search
+                  </button>
+                </div>
+              </div>
+
+              {/* Mobile Search Trigger */}
+              <div className="sm:hidden">
                 <button
                   type="button"
-                  onClick={handleBookVerifiedApartment}
-                  className="inline-flex items-center justify-center gap-2 px-7 min-h-[48px] rounded-xl bg-[#D4A259] hover:bg-[#C49147] text-[#111318] font-bold text-sm sm:text-base shadow-xl transition-colors whitespace-nowrap shrink-0"
+                  onClick={() => setMobileSearchExpanded(true)}
+                  className="w-full bg-white rounded-2xl px-6 py-4 shadow-2xl flex items-center justify-between"
                 >
-                  Book Verified Apartment
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleBookVerifiedApartment}
-                  className="inline-flex items-center justify-center gap-2 px-6 min-h-[48px] rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm font-semibold text-sm sm:text-base transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Video className="w-4 h-4 text-[#D4A259] shrink-0" />
-                  Request Live Video Inspection
+                  <div className="flex items-center gap-3">
+                    <Search className="w-5 h-5 text-stone-400" />
+                    <span className="text-sm text-stone-600 font-medium">
+                      {category === "apartment" ? "Apartments" : category === "car" ? "Cars" : "Boats"}
+                      {location && ` · ${location}`}
+                    </span>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-stone-400" />
                 </button>
               </div>
-            </motion.div>
 
-            {/* Mobile Compact Search Trigger (expands full panel on click; desktop always shows full panel) */}
-            {!mobileSearchExpanded && (
-              <button
-                type="button"
-                onClick={() => setMobileSearchExpanded(true)}
-                aria-expanded={false}
-                aria-label="Open search and filters"
-                className="sm:hidden mt-6 w-full bg-white rounded-xl px-4 h-12 shadow-xl border border-stone-200/90 flex items-center gap-3 text-left focus:outline-none focus:ring-2 focus:ring-[#9A6B32]"
-              >
-                <Search className="w-4 h-4 text-stone-400 shrink-0" />
-                <span
-                  className={`text-sm truncate flex-1 ${
-                    keyword || location || maxPriceNaira || category !== "all"
-                      ? "text-[#111318] font-medium"
-                      : "text-stone-400"
-                  }`}
-                >
-                  {[
-                    keyword.trim(),
-                    location.trim(),
-                    category !== "all"
-                      ? category === "apartment"
-                        ? "Apartments"
-                        : category === "car"
-                        ? "Cars"
-                        : "Boats"
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ") || "Search apartments, cars, boats or area..."}
-                </span>
-                {activeFilterCount > 0 && (
-                  <span className="text-xs font-semibold text-[#9A6B32] shrink-0">
-                    {activeFilterCount} filter{activeFilterCount === 1 ? "" : "s"}
-                  </span>
-                )}
-              </button>
-            )}
+              {/* Subtle Tagline Below Search */}
+              <p className="text-white/90 text-sm sm:text-base font-medium" style={{ textShadow: "0 1px 10px rgba(0,0,0,0.3)" }}>
+                See before you pay · No double booking
+              </p>
+            </motion.div>
+          </div>
+        </div>
 
             {/* Interactive Search & Category Bar */}
             <div
