@@ -5,10 +5,10 @@ import { DollarSign, CheckCircle, XCircle, Clock, ArrowRight } from "lucide-reac
 import type { CompensationRecord, CompensationReason } from "@/lib/types";
 
 interface CompensationPanelProps {
-  sessionToken: string;
+  sessionToken?: string;
 }
 
-export default function CompensationPanel({ sessionToken }: CompensationPanelProps) {
+export default function CompensationPanel({ sessionToken = "" }: CompensationPanelProps) {
   const [compensations, setCompensations] = useState<CompensationRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCompensation, setSelectedCompensation] = useState<CompensationRecord | null>(null);

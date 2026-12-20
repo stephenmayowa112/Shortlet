@@ -5,10 +5,10 @@ import { Scale, AlertCircle, CheckCircle, Clock, FileText, Image as ImageIcon } 
 import type { DisputeRecord, DisputeEvidence, DisputeResolution } from "@/lib/types";
 
 interface DisputesPanelProps {
-  sessionToken: string;
+  sessionToken?: string;
 }
 
-export default function DisputesPanel({ sessionToken }: DisputesPanelProps) {
+export default function DisputesPanel({ sessionToken = "" }: DisputesPanelProps) {
   const [disputes, setDisputes] = useState<DisputeRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDispute, setSelectedDispute] = useState<DisputeRecord | null>(null);

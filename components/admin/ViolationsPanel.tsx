@@ -11,10 +11,10 @@ import type {
 } from "@/lib/types";
 
 interface ViolationsPanelProps {
-  sessionToken: string;
+  sessionToken?: string;
 }
 
-export default function ViolationsPanel({ sessionToken }: ViolationsPanelProps) {
+export default function ViolationsPanel({ sessionToken = "" }: ViolationsPanelProps) {
   const [violations, setViolations] = useState<PartnerViolation[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedViolation, setSelectedViolation] = useState<PartnerViolation | null>(null);
