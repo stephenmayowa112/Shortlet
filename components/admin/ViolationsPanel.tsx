@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { AlertTriangle, Shield, Clock, Ban, CheckCircle, XCircle } from "lucide-react";
 import type {
   PartnerViolation,
@@ -20,11 +20,7 @@ export default function ViolationsPanel({ sessionToken }: ViolationsPanelProps) 
   const [selectedViolation, setSelectedViolation] = useState<PartnerViolation | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  useEffect(() => {
-    loadViolations();
-  }, []);
-
-  const loadViolations = async () => {
+  const loadViolations = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/violations/list", {
         headers: { Authorization: `Bearer ${sessionToken}` },
@@ -38,7 +34,11 @@ export default function ViolationsPanel({ sessionToken }: ViolationsPanelProps) 
     } finally {
       setLoading(false);
     }
-  };
+  }, [sessionToken]);
+
+  useEffect(() => {
+    loadViolations();
+  }, [loadViolations]);
 
   const getSeverityColor = (severity: ViolationSeverity) => {
     switch (severity) {

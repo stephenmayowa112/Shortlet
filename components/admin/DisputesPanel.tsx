@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Scale, AlertCircle, CheckCircle, Clock, FileText, Image } from "lucide-react";
+import React, { useState, useEffect, useCallback } from "react";
+import { Scale, AlertCircle, CheckCircle, Clock, FileText, Image as ImageIcon } from "lucide-react";
 import type { DisputeRecord, DisputeEvidence, DisputeResolution } from "@/lib/types";
 
 interface DisputesPanelProps {
@@ -13,11 +13,7 @@ export default function DisputesPanel({ sessionToken }: DisputesPanelProps) {
   const [loading, setLoading] = useState(true);
   const [selectedDispute, setSelectedDispute] = useState<DisputeRecord | null>(null);
 
-  useEffect(() => {
-    loadDisputes();
-  }, []);
-
-  const loadDisputes = async () => {
+  const loadDisputes = useCallback(async () => {
     try {
       const response = await fetch("/api/admin/disputes/list", {
         headers: { Authorization: `Bearer ${sessionToken}` },
@@ -31,7 +27,11 @@ export default function DisputesPanel({ sessionToken }: DisputesPanelProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [sessionToken]);
+
+  useEffect(() => {
+    loadDisputes();
+  }, [loadDisputes]);
 
   const getStatusColor = (status: DisputeRecord["status"]) => {
     switch (status) {
@@ -415,9 +415,9 @@ function DisputeDetailModal({
                             : "bg-orange-50 text-orange-600"
                         }`}>
                           {evidence.evidenceType === "photo" ? (
-                            <Image className="w-4 h-4" />
+                            <ImageIcon className="w-4 h-4" aria-hidden="true" />
                           ) : (
-                            <FileText className="w-4 h-4" />
+                            <FileText className="w-4 h-4" aria-hidden="true" />
                           )}
                         </div>
                         <div className="flex-1">
