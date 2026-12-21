@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
     preloadEntriesOnStart: false,
     webpackBuildWorker: false,
     cpus: 1,
-    optimizePackageImports: ['lucide-react', 'motion'],
+    optimizePackageImports: ['lucide-react'],
   },
   async headers() {
     return [

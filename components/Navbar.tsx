@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
+import { AuthModal } from "@/components/AuthModal";
 
 export type AppView = "explore" | "saved" | "bookings" | "portals";
 
@@ -22,6 +23,7 @@ interface NavbarProps {
 export function Navbar({ activeView, onNavigate }: NavbarProps) {
   const { authenticatedUser, guestSavedIds, signInWithGoogle, signOutUser } = useMarketplace();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const navItems: Array<{ id: AppView; label: string }> = [
     { id: "explore", label: "Explore" },
@@ -108,10 +110,10 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
             ) : (
               <button
                 type="button"
-                onClick={() => void signInWithGoogle()}
+                onClick={() => setAuthModalOpen(true)}
                 className="clay-control hidden md:inline-flex items-center px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
               >
-                Sign In with Google
+                Sign In
               </button>
             )}
 
@@ -160,11 +162,11 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    void signInWithGoogle();
+                    setAuthModalOpen(true);
                   }}
                   className="clay-control w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-[#111318] text-white"
                 >
-                  Staff Sign In with Google
+                  Sign In
                 </button>
               )}
             </div>
@@ -214,6 +216,13 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
           })}
         </div>
       </nav>
+
+      {/* Auth Modal */}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        onGoogleSignIn={signInWithGoogle}
+      />
     </>
   );
 }
