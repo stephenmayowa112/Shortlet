@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
       category: authoritativeCategory,
       partnerUid: privateListing?.originatorUid ?? approvedListing?.originatorPartnerId,
       customerName: data.customerName ?? "Guest Customer",
-      customerContact: (data.customerContact ?? "guest@shortletconnect.ng").trim().toLowerCase(),
+      customerContact: (data.customerContact ?? "guest@shortlectconnect.ng").trim().toLowerCase(),
       startIso: data.startIso,
       endIso: data.endIso,
       units: staffQuote.chargeableUnits,

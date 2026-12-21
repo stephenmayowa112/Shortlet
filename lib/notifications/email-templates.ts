@@ -11,7 +11,7 @@ import type {
   DisputeResolution 
 } from "@/lib/types";
 
-const APP_URL = process.env.APP_URL || "https://shortletconnect.ng";
+const APP_URL = process.env.APP_URL || "https://www.shortlectconnect.ng";
 const BRAND_COLOR = "#9A6B32";
 
 /**

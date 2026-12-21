@@ -41,7 +41,7 @@ ${description}
 
 ⏰ This matter is under investigation. Please respond within 48 hours with any relevant information or evidence.
 
-📧 Contact: support@shortletconnect.ng
+📧 Contact: support@shortlectconnect.ng
 📱 WhatsApp: +234-XXX-XXX-XXXX
 
 Shortlet Connect Protection Team`;
@@ -81,7 +81,7 @@ Your account will be automatically reviewed for reinstatement on ${formatAfricaL
 
 🔍 Case ID: ${violationId}
 
-📧 Appeal: support@shortletconnect.ng
+📧 Appeal: legal@shortlectconnect.ng (within 7 days)
 (Include Case ID in subject line)
 
 Shortlet Connect Governance Team`;

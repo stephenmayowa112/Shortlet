@@ -36,7 +36,7 @@ export async function POST(
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://shortletconnect.ng'}/auth/callback`,
+        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.shortlectconnect.ng'}/auth/callback`,
       },
     });
 

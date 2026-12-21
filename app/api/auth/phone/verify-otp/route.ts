@@ -93,7 +93,7 @@ export async function POST(req: NextRequest) {
     // Generate session token
     const { data: sessionData, error: sessionError } = await supabase.auth.admin.generateLink({
       type: 'magiclink',
-      email: existingUser?.email || `${phone.replace(/\+/g, '')}@phone.shortletconnect.ng`,
+      email: existingUser?.email || `${phone.replace(/\+/g, '')}@phone.shortlectconnect.ng`,
     });
 
     if (sessionError || !sessionData) {

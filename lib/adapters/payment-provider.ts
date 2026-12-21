@@ -382,7 +382,7 @@ export class LivePaystackAdapter implements PaymentProvider {
     return (json.data ?? []).map((tx) => ({
       reference: tx.reference,
       bookingRef: tx.metadata?.bookingRef ?? "UNKNOWN",
-      customerEmail: tx.customer?.email ?? "unknown@shortletconnect.ng",
+      customerEmail: tx.customer?.email ?? "unknown@shortlectconnect.ng",
       amountKobo: tx.amount,
       paidAmountKobo: tx.amount,
       currency: tx.currency,
@@ -666,7 +666,7 @@ export class SandboxPaystackAdapter implements PaymentProvider {
         this.transactions.set(payload.data.reference, {
           reference: payload.data.reference,
           bookingRef: refBooking,
-          customerEmail: "webhook@shortletconnect.ng",
+          customerEmail: "webhook@shortlectconnect.ng",
           amountKobo: payload.data.amount,
           paidAmountKobo: payload.data.amount,
           currency: payload.data.currency,
@@ -699,7 +699,7 @@ export class SandboxPaystackAdapter implements PaymentProvider {
         this.transactions.set(payload.data.reference, {
           reference: payload.data.reference,
           bookingRef: refBooking,
-          customerEmail: "webhook@shortletconnect.ng",
+          customerEmail: "webhook@shortlectconnect.ng",
           amountKobo: payload.data.amount,
           paidAmountKobo: payload.data.amount,
           currency: payload.data.currency,

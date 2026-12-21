@@ -68,7 +68,7 @@ export function getCanonicalAppUrl(): string {
       // Fallback below
     }
   }
-  return "https://shortletconnect.ng";
+  return "https://www.shortlectconnect.ng";
 }
 
 export function getAdapterReadiness(): AdapterReadiness {

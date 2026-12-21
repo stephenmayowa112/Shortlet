@@ -177,7 +177,7 @@ export function ListingDetailModal({
 
   const whatsappLink = useMemo(() => {
     const baseUrl =
-      typeof window !== "undefined" ? window.location.origin : "https://shortletconnect.ng";
+      typeof window !== "undefined" ? window.location.origin : "https://www.shortlectconnect.ng";
     return buildWhatsAppDeepLink({
       officialNumber: systemConfig.officialWhatsAppNumber,
       baseUrl,
