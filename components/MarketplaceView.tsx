@@ -18,7 +18,6 @@ import {
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { filterPublicListings } from "@/lib/domain/search";
 import { formatNairaFromKobo } from "@/lib/domain/pricing";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { TrustSection } from "@/components/TrustSection";
 import type {
   ApartmentSpecs,
@@ -654,10 +653,7 @@ export function MarketplaceView({
       {/* 3. Trust Signals Section */}
       <TrustSection />
 
-      {/* 4. Testimonials Section */}
-      <TestimonialsSection />
-
-      {/* 5. Approved Inventory Collection Grid */}
+      {/* 4. Approved Inventory Collection Grid */}
       <section
         id="featured-collection"
         ref={collectionRef}
