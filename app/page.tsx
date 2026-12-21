@@ -7,7 +7,6 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { MarketplaceProvider, useMarketplace } from "@/components/MarketplaceProvider";
 import { Navbar, type AppView } from "@/components/Navbar";
 import { MarketplaceView } from "@/components/MarketplaceView";
-import type { PolicySectionId } from "@/components/LegalPagesView";
 import { Footer } from "@/components/Footer";
 import type { PublicListing } from "@/lib/types";
 
@@ -47,7 +46,6 @@ const PortalsContainer = dynamic(
           <div className="bg-white rounded-xl border border-stone-200 p-8 animate-pulse">
             <div className="h-6 bg-stone-200 rounded w-1/3 mb-6" />
             <div className="space-y-3">
-              <div className="h-4 bg-stone-200 rounded w-full" />
               <div className="h-4 bg-stone-200 rounded w-5/6" />
               <div className="h-4 bg-stone-200 rounded w-4/6" />
             </div>
@@ -58,22 +56,9 @@ const PortalsContainer = dynamic(
   }
 );
 
-const LegalPagesView = dynamic(
-  () => import("@/components/LegalPagesView").then((mod) => mod.LegalPagesView),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-sm text-stone-500">
-        Loading policies...
-      </div>
-    ),
-  }
-);
-
 function ShortletConnectAppShell() {
   const { publicListings, toastMessage } = useMarketplace();
   const [activeView, setActiveView] = useState<AppView>("explore");
-  const [policySection, setPolicySection] = useState<PolicySectionId>("about");
   const [selectedListing, setSelectedListing] = useState<PublicListing | null>(null);
   const [selectedFeatureIds, setSelectedFeatureIds] = useState<string[]>([]);
 
@@ -96,10 +81,7 @@ function ShortletConnectAppShell() {
     };
   }, [publicListings]);
 
-  const handleNavigate = (view: AppView, nextPolicySection?: PolicySectionId) => {
-    if (nextPolicySection) {
-      setPolicySection(nextPolicySection);
-    }
+  const handleNavigate = (view: AppView) => {
     setActiveView(view);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -168,10 +150,6 @@ function ShortletConnectAppShell() {
             )}
 
             {activeView === "portals" && <PortalsContainer />}
-
-            {activeView === "policies" && (
-              <LegalPagesView key={policySection} initialSection={policySection} />
-            )}
           </motion.div>
         </AnimatePresence>
       </main>

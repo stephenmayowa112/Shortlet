@@ -5,11 +5,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { MessageCircle } from "lucide-react";
 import type { AppView } from "@/components/Navbar";
-import type { PolicySectionId } from "@/components/LegalPagesView";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 
 interface FooterProps {
-  onNavigate: (view: AppView, policySection?: PolicySectionId) => void;
+  onNavigate: (view: AppView) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -97,27 +96,9 @@ export function Footer({ onNavigate }: FooterProps) {
 
         <div className="space-y-2">
           <p className="font-semibold text-[#111318] uppercase tracking-wider text-[11px]">
-            Policies &amp; Support
+            Legal
           </p>
           <ul className="space-y-1.5">
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate("policies", "about")}
-                className="hover:text-[#111318] transition-colors"
-              >
-                About Us
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate("policies", "contact")}
-                className="hover:text-[#111318] transition-colors"
-              >
-                Contact &amp; Support
-              </button>
-            </li>
             <li>
               <Link
                 href="/terms"
@@ -133,15 +114,6 @@ export function Footer({ onNavigate }: FooterProps) {
               >
                 Privacy &amp; ID Retention Policy
               </Link>
-            </li>
-            <li>
-              <button
-                type="button"
-                onClick={() => onNavigate("policies", "booking_rules")}
-                className="hover:text-[#111318] transition-colors"
-              >
-                Booking &amp; Cancellation Rules
-              </button>
             </li>
           </ul>
         </div>

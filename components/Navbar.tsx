@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 
-export type AppView = "explore" | "saved" | "bookings" | "portals" | "policies";
+export type AppView = "explore" | "saved" | "bookings" | "portals";
 
 interface NavbarProps {
   activeView: AppView;
@@ -28,7 +28,6 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
     { id: "saved", label: guestSavedIds.length > 0 ? `Saved (${guestSavedIds.length})` : "Saved" },
     { id: "bookings", label: "My Bookings" },
     { id: "portals", label: "Portals" },
-    { id: "policies", label: "Policies" },
   ];
 
   const mobileTabs: Array<{
