@@ -13,9 +13,6 @@ import {
   Video,
   MessageCircle,
   X,
-  Building2,
-  Car,
-  Ship,
   ArrowRight,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
@@ -492,30 +489,43 @@ export function MarketplaceView({
         </div>
       )}
 
-      {/* 2. Category Quick-Entry Strip (WEB-01) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* 2. Photo-Led Services Strip (WEB-01) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111318] tracking-tight">
+              Our Services
+            </h2>
+            <p className="text-sm text-stone-600 mt-1">
+              Verified stays, chauffeur-driven cars, and private lagoon charters across Lagos.
+            </p>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
               cat: "apartment" as const,
               title: "Shortlet Apartments",
-              subtitle: `Lekki, Ikoyi & Victoria Island · ${categoryCounts.apartment} verified properties`,
-              icon: Building2,
+              subtitle: `Lekki, Ikoyi & Victoria Island · ${categoryCounts.apartment} verified`,
+              image: "/images/service_shortlet_apartments.jpg",
+              alt: "Sunlit luxury shortlet apartment living room in Ikoyi overlooking the Lagos lagoon",
             },
             {
               cat: "car" as const,
               title: "Executive Cars",
-              subtitle: `Chauffeur-driven luxury fleet · ${categoryCounts.car} available`,
-              icon: Car,
+              subtitle: `Chauffeur-driven fleet · ${categoryCounts.car} available`,
+              image: "/images/service_executive_cars.jpg",
+              alt: "Black chauffeur-driven executive SUV parked outside a modern Victoria Island residence",
             },
             {
               cat: "boat" as const,
               title: "Lagoon Boats & Yachts",
-              subtitle: `Private lagoon yacht charters · ${categoryCounts.boat} available`,
-              icon: Ship,
+              subtitle: `Private sunset charters · ${categoryCounts.boat} available`,
+              image: "/images/service_lagoon_yachts.jpg",
+              alt: "White private motor yacht cruising across the Lagos lagoon at sunset",
             },
           ].map((item) => {
-            const Icon = item.icon;
             const isSelected = category === item.cat;
             return (
               <button
@@ -525,34 +535,119 @@ export function MarketplaceView({
                   setCategory(isSelected ? "all" : item.cat);
                   collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className={`text-left p-6 rounded-xl border transition-all duration-200 hover:shadow-lg hover:-translate-y-1 ${
+                className={`group text-left rounded-2xl overflow-hidden border transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 flex flex-col ${
                   isSelected
                     ? "bg-[#111318] text-white border-[#111318]"
-                    : "bg-white text-[#111318] border-stone-200 hover:border-stone-400"
+                    : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
                 }`}
               >
-                <div className="flex items-center mb-3">
-                  <Icon
-                    className={`w-5 h-5 ${
-                      isSelected ? "text-amber-300" : "text-[#9A6B32]"
-                    }`}
+                <div className="relative aspect-[4/3] w-full bg-stone-200 overflow-hidden">
+                  <Image
+                    src={item.image}
+                    alt={item.alt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
-                <h2 className="font-display text-lg font-semibold mb-1.5">{item.title}</h2>
-                <p
-                  className={`text-sm leading-relaxed ${
-                    isSelected ? "text-stone-300" : "text-stone-600"
-                  }`}
-                >
-                  {item.subtitle}
-                </p>
-                <div className="mt-3 inline-flex items-center gap-1 text-sm font-medium">
-                  <span>Explore</span>
-                  <ArrowRight className="w-4 h-4" />
+                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1">
+                    <h3 className="font-display text-lg font-semibold leading-snug">
+                      {item.title}
+                    </h3>
+                    <p
+                      className={`text-sm leading-relaxed ${
+                        isSelected ? "text-stone-300" : "text-stone-600"
+                      }`}
+                    >
+                      {item.subtitle}
+                    </p>
+                  </div>
+                  <div
+                    className={`inline-flex items-center gap-1.5 text-sm font-medium ${
+                      isSelected ? "text-[#D4A259]" : "text-[#9A6B32]"
+                    }`}
+                  >
+                    <span>Explore</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  </div>
                 </div>
               </button>
             );
           })}
+        </div>
+      </section>
+
+      {/* 3. Curated Collections Visual Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111318] tracking-tight">
+              Curated Collections
+            </h2>
+            <p className="text-sm text-stone-600 mt-1">
+              Explore handpicked styles tailored to how you stay and unwind in Lagos.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            {
+              title: "Ikoyi Penthouse Suites",
+              meta: "Skyline & lagoon views · Quiet residences",
+              image: "/images/collection_ikoyi_penthouse.jpg",
+              alt: "Luxury penthouse bedroom suite overlooking Ikoyi greenery and lagoon at dusk",
+              filterKeyword: "",
+              filterLocation: "Ikoyi",
+            },
+            {
+              title: "Private Cinema & Lounge",
+              meta: "Home theatre · PS5 & evening hosting",
+              image: "/images/collection_private_cinema.jpg",
+              alt: "Modern apartment home cinema room with plush sofa and fluted wood wall",
+              filterKeyword: "cinema",
+              filterLocation: "",
+            },
+            {
+              title: "Private Pool Villas",
+              meta: "Lekki Phase 1 · Self-compound privacy",
+              image: "/images/collection_pool_villa.jpg",
+              alt: "Contemporary private pool villa duplex in Lekki Phase 1 Lagos",
+              filterKeyword: "pool",
+              filterLocation: "",
+            },
+          ].map((collection) => (
+            <button
+              key={collection.title}
+              type="button"
+              onClick={() => {
+                setCategory("apartment");
+                setKeyword(collection.filterKeyword);
+                setLocation(collection.filterLocation);
+                collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden text-left bg-[#111318] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B32]"
+            >
+              <Image
+                src={collection.image}
+                alt={collection.alt}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 space-y-1">
+                <p className="text-xs text-white/80">{collection.meta}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-display text-lg font-semibold text-white leading-snug">
+                    {collection.title}
+                  </h3>
+                  <ArrowRight className="w-4 h-4 text-[#D4A259] shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -893,40 +988,60 @@ export function MarketplaceView({
 
       {/* 6. Managed Trust & Hospitality Standards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="clay-surface rounded-2xl p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="space-y-2">
-            <Video className="w-5 h-5 text-[#9A6B32]" />
-            <h3 className="font-display text-lg font-semibold text-[#111318]">
-              See Apartment on Live Video Before You Pay
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              Before paying, request a live video tour hosted by our team together with the agent and on-site housekeeper.
-            </p>
+        <div className="clay-surface rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="relative aspect-[4/3] lg:aspect-auto lg:col-span-5 lg:h-full min-h-[280px] bg-stone-200">
+            <Image
+              src="/images/service_live_inspection.jpg"
+              alt="Hospitality coordinator hosting a live video walkthrough of a bright Lagos shortlet apartment"
+              fill
+              sizes="(max-width: 1024px) 100vw, 42vw"
+              className="object-cover object-center"
+            />
           </div>
-          <div className="space-y-2">
-            <ShieldCheck className="w-5 h-5 text-[#9A6B32]" />
-            <h3 className="font-display text-lg font-semibold text-[#111318]">
-              Verified Listings &amp; No Double Booking
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              Every stay, car, and boat is checked before going live. Confirmed dates are locked automatically so your reservation is never double-booked, and exact addresses are shared after confirmation.
-            </p>
-          </div>
-          <div className="space-y-3">
-            <MessageCircle className="w-5 h-5 text-[#9A6B32]" />
-            <h3 className="font-display text-lg font-semibold text-[#111318]">
-              Partner With Shortlet Connect
-            </h3>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              Agents, property owners, and managers get dedicated verified dashboards with watermark protection on every listing photo.
-            </p>
-            <button
-              type="button"
-              onClick={onNavigateToPortals}
-              className="text-sm font-semibold text-[#9A6B32] hover:underline"
-            >
-              Open Partner &amp; Admin Portals →
-            </button>
+
+          <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between divide-y divide-stone-200">
+            <div className="pb-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#9A6B32]">
+                <Video className="w-5 h-5 shrink-0" />
+                <h3 className="font-display text-lg font-semibold text-[#111318]">
+                  See Apartment on Live Video Before You Pay
+                </h3>
+              </div>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                Before paying, request a live video tour hosted by our team together with the agent and on-site housekeeper.
+              </p>
+            </div>
+
+            <div className="py-6 space-y-1.5">
+              <div className="flex items-center gap-2 text-[#9A6B32]">
+                <ShieldCheck className="w-5 h-5 shrink-0" />
+                <h3 className="font-display text-lg font-semibold text-[#111318]">
+                  Verified Listings &amp; No Double Booking
+                </h3>
+              </div>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                Every stay, car, and boat is checked before going live. Confirmed dates are locked automatically so your reservation is never double-booked, and exact addresses are shared after confirmation.
+              </p>
+            </div>
+
+            <div className="pt-6 space-y-2">
+              <div className="flex items-center gap-2 text-[#9A6B32]">
+                <MessageCircle className="w-5 h-5 shrink-0" />
+                <h3 className="font-display text-lg font-semibold text-[#111318]">
+                  Partner With Shortlet Connect
+                </h3>
+              </div>
+              <p className="text-sm text-stone-600 leading-relaxed">
+                Agents, property owners, and managers get dedicated verified dashboards with watermark protection on every listing photo.
+              </p>
+              <button
+                type="button"
+                onClick={onNavigateToPortals}
+                className="text-sm font-semibold text-[#9A6B32] hover:underline"
+              >
+                Open Partner &amp; Admin Portals →
+              </button>
+            </div>
           </div>
         </div>
       </section>

@@ -18,7 +18,7 @@ const trustSignals = [
   {
     icon: Calendar,
     title: "No Double Booking",
-    description: "Atomic slot locking technology prevents conflicts",
+    description: "Real-time date locking prevents conflicting reservations",
   },
 ];
 
