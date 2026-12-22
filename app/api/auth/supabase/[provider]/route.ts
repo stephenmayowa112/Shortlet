@@ -5,10 +5,10 @@ type Provider = 'apple' | 'facebook' | 'twitter';
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { provider: Provider } }
+  { params }: { params: Promise<{ provider: Provider }> }
 ) {
   try {
-    const { provider } = params;
+    const { provider } = await params;
 
     // Validate provider
     const validProviders: Provider[] = ['apple', 'facebook', 'twitter'];
