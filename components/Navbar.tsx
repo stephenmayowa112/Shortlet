@@ -221,7 +221,6 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
-        onGoogleSignIn={signInWithGoogle}
       />
     </>
   );
