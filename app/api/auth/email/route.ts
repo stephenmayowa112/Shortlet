@@ -4,11 +4,6 @@ import { createServerSession } from "@/lib/security/session";
 
 export const runtime = "nodejs";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
 export async function POST(request: NextRequest) {
   try {
     const { email, password, action } = await request.json();
@@ -20,9 +15,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseAnonKey) {
+      console.error("Supabase credentials not configured");
+      return NextResponse.json(
+        { error: "Authentication service not configured" },
+        { status: 500 }
+      );
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
     if (action === "signup") {
       // Sign up new user
-      const { data, error } = await supabase.auth.signUp({
+      const result = await (supabase.auth as any).signUp({
         email,
         password,
         options: {
@@ -30,11 +38,11 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 400 });
+      if (result.error) {
+        return NextResponse.json({ error: result.error.message }, { status: 400 });
       }
 
-      if (!data.user) {
+      if (!result.data || !result.data.user) {
         return NextResponse.json(
           { error: "Failed to create account" },
           { status: 500 }
@@ -43,8 +51,8 @@ export async function POST(request: NextRequest) {
 
       // Create session
       const { token } = createServerSession({
-        uid: data.user.id,
-        verifiedContact: data.user.email!,
+        uid: result.data.user.id,
+        verifiedContact: result.data.user.email!,
         role: "guest",
         mfaVerified: false,
       });
@@ -65,16 +73,16 @@ export async function POST(request: NextRequest) {
       return response;
     } else {
       // Sign in existing user
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const result = await (supabase.auth as any).signInWithPassword({
         email,
         password,
       });
 
-      if (error) {
-        return NextResponse.json({ error: error.message }, { status: 401 });
+      if (result.error) {
+        return NextResponse.json({ error: result.error.message }, { status: 401 });
       }
 
-      if (!data.user) {
+      if (!result.data || !result.data.user) {
         return NextResponse.json(
           { error: "Authentication failed" },
           { status: 401 }
@@ -83,8 +91,8 @@ export async function POST(request: NextRequest) {
 
       // Create session
       const { token } = createServerSession({
-        uid: data.user.id,
-        verifiedContact: data.user.email!,
+        uid: result.data.user.id,
+        verifiedContact: result.data.user.email!,
         role: "guest",
         mfaVerified: false,
       });

@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
     // Exchange code for session
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await (supabase.auth as any).exchangeCodeForSession(code);
 
     if (error) {
       console.error('Auth callback error:', error);

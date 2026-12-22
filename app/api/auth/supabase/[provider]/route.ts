@@ -33,7 +33,7 @@ export async function POST(
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
     // Initiate OAuth flow
-    const { data, error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await (supabase.auth as any).signInWithOAuth({
       provider: provider as Provider,
       options: {
         redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.shortlectconnect.ng'}/auth/callback`,

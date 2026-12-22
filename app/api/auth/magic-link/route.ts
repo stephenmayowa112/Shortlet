@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
     // Send magic link
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await (supabase.auth as any).signInWithOtp({
       email,
       options: {
         emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.shortlectconnect.ng'}/auth/callback`,
