@@ -5,14 +5,14 @@ type Provider = 'apple' | 'facebook' | 'twitter';
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: Promise<{ provider: Provider }> }
+  context: { params: Promise<{ provider: string }> }
 ) {
   try {
-    const { provider } = await params;
+    const { provider } = await context.params;
 
     // Validate provider
     const validProviders: Provider[] = ['apple', 'facebook', 'twitter'];
-    if (!validProviders.includes(provider)) {
+    if (!validProviders.includes(provider as Provider)) {
       return NextResponse.json(
         { error: 'Invalid provider' },
         { status: 400 }
@@ -34,7 +34,7 @@ export async function POST(
 
     // Initiate OAuth flow
     const { data, error } = await supabase.auth.signInWithOAuth({
-      provider,
+      provider: provider as Provider,
       options: {
         redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.shortlectconnect.ng'}/auth/callback`,
       },
