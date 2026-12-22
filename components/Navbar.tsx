@@ -21,7 +21,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ activeView, onNavigate }: NavbarProps) {
-  const { authenticatedUser, guestSavedIds, signInWithGoogle, signOutUser } = useMarketplace();
+  const { authenticatedUser, guestSavedIds, signOutUser } = useMarketplace();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 

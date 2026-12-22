@@ -30,7 +30,6 @@ import type {
 
 interface MarketplaceViewProps {
   onSelectListing: (listing: PublicListing, activeFeatureIds: string[]) => void;
-  onNavigateToPortals: () => void;
 }
 
 const FEATURE_GROUP_LABELS: Record<FeatureGroup, string> = {
@@ -44,7 +43,6 @@ const FEATURE_GROUP_LABELS: Record<FeatureGroup, string> = {
 
 export function MarketplaceView({
   onSelectListing,
-  onNavigateToPortals,
 }: MarketplaceViewProps) {
   const { publicListings, featureCatalogue, guestSavedIds, toggleGuestSave } =
     useMarketplace();
@@ -194,7 +192,7 @@ export function MarketplaceView({
                   textShadow: "0 2px 20px rgba(0,0,0,0.35)",
                 }}
               >
-                Verified Lagos Shortlets
+                Verified Shortlets
               </h1>
 
               {/* Integrated Search Widget - Desktop */}
@@ -495,32 +493,32 @@ export function MarketplaceView({
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111318] tracking-tight">
               Our Services
             </h2>
-            <p className="text-sm text-stone-600 mt-1">
-              Verified stays, chauffeur-driven cars, and private lagoon charters across Lagos.
+            <p className="hidden sm:block text-sm text-stone-600 mt-1">
+              Verified stays, chauffeur-driven cars, and lagoon charters.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           {[
             {
               cat: "apartment" as const,
               title: "Shortlet Apartments",
-              subtitle: `Lekki, Ikoyi & Victoria Island · ${categoryCounts.apartment} verified`,
+              subtitle: `${categoryCounts.apartment} verified stays`,
               image: "/images/service_shortlet_apartments.jpg",
               alt: "Sunlit luxury shortlet apartment living room in Ikoyi overlooking the Lagos lagoon",
             },
             {
               cat: "car" as const,
               title: "Executive Cars",
-              subtitle: `Chauffeur-driven fleet · ${categoryCounts.car} available`,
+              subtitle: `${categoryCounts.car} chauffeur-driven`,
               image: "/images/service_executive_cars.jpg",
               alt: "Black chauffeur-driven executive SUV parked outside a modern Victoria Island residence",
             },
             {
               cat: "boat" as const,
               title: "Lagoon Boats & Yachts",
-              subtitle: `Private sunset charters · ${categoryCounts.boat} available`,
+              subtitle: `${categoryCounts.boat} private charters`,
               image: "/images/service_lagoon_yachts.jpg",
               alt: "White private motor yacht cruising across the Lagos lagoon at sunset",
             },
@@ -549,13 +547,13 @@ export function MarketplaceView({
                     className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="p-5 flex-1 flex flex-col justify-between gap-3">
-                  <div className="space-y-1">
-                    <h3 className="font-display text-lg font-semibold leading-snug">
+                <div className="p-4 sm:p-5 flex-1 flex items-center justify-between sm:flex-col sm:items-stretch sm:justify-between gap-3">
+                  <div className="space-y-0.5 sm:space-y-1">
+                    <h3 className="font-display text-base sm:text-lg font-semibold leading-snug">
                       {item.title}
                     </h3>
                     <p
-                      className={`text-sm leading-relaxed ${
+                      className={`text-xs sm:text-sm leading-relaxed ${
                         isSelected ? "text-stone-300" : "text-stone-600"
                       }`}
                     >
@@ -563,11 +561,11 @@ export function MarketplaceView({
                     </p>
                   </div>
                   <div
-                    className={`inline-flex items-center gap-1.5 text-sm font-medium ${
+                    className={`inline-flex items-center gap-1.5 text-sm font-medium shrink-0 ${
                       isSelected ? "text-[#D4A259]" : "text-[#9A6B32]"
                     }`}
                   >
-                    <span>Explore</span>
+                    <span className="hidden sm:inline">Explore</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </div>
                 </div>
@@ -584,17 +582,17 @@ export function MarketplaceView({
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111318] tracking-tight">
               Curated Collections
             </h2>
-            <p className="text-sm text-stone-600 mt-1">
-              Explore handpicked styles tailored to how you stay and unwind in Lagos.
+            <p className="hidden sm:block text-sm text-stone-600 mt-1">
+              Handpicked styles tailored to how you stay and unwind.
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           {[
             {
               title: "Ikoyi Penthouse Suites",
-              meta: "Skyline & lagoon views · Quiet residences",
+              meta: "Skyline & lagoon views",
               image: "/images/collection_ikoyi_penthouse.jpg",
               alt: "Luxury penthouse bedroom suite overlooking Ikoyi greenery and lagoon at dusk",
               filterKeyword: "",
@@ -602,7 +600,7 @@ export function MarketplaceView({
             },
             {
               title: "Private Cinema & Lounge",
-              meta: "Home theatre · PS5 & evening hosting",
+              meta: "Home theatre & hosting",
               image: "/images/collection_private_cinema.jpg",
               alt: "Modern apartment home cinema room with plush sofa and fluted wood wall",
               filterKeyword: "cinema",
@@ -610,7 +608,7 @@ export function MarketplaceView({
             },
             {
               title: "Private Pool Villas",
-              meta: "Lekki Phase 1 · Self-compound privacy",
+              meta: "Self-compound privacy",
               image: "/images/collection_pool_villa.jpg",
               alt: "Contemporary private pool villa duplex in Lekki Phase 1 Lagos",
               filterKeyword: "pool",
@@ -636,10 +634,10 @@ export function MarketplaceView({
                 className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 space-y-1">
-                <p className="text-xs text-white/80">{collection.meta}</p>
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 space-y-0.5 sm:space-y-1">
+                <p className="hidden sm:block text-xs text-white/80">{collection.meta}</p>
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-display text-lg font-semibold text-white leading-snug">
+                  <h3 className="font-display text-base sm:text-lg font-semibold text-white leading-snug">
                     {collection.title}
                   </h3>
                   <ArrowRight className="w-4 h-4 text-[#D4A259] shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
@@ -664,9 +662,8 @@ export function MarketplaceView({
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#111318] tracking-tight">
               Featured Collection
             </h2>
-            <p className="text-sm text-stone-600 mt-1">
-              Showing {filteredListings.length} of {publicListings.length} verified listing
-              {publicListings.length === 1 ? "" : "s"}.
+            <p className="text-xs sm:text-sm text-stone-600 mt-1">
+              {filteredListings.length} verified listing{filteredListings.length === 1 ? "" : "s"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -913,8 +910,8 @@ export function MarketplaceView({
                   </div>
 
                   {/* Clean Unboxed Metadata & Pricing */}
-                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4">
+                    <div className="space-y-1.5 sm:space-y-2">
                       <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
                         <span className="truncate">{metaParts.join(" · ")}</span>
                         {listing.category === "apartment" &&
@@ -931,27 +928,26 @@ export function MarketplaceView({
                         onClick={() => onSelectListing(listing, selectedFeatureIds)}
                         className="text-left block w-full"
                       >
-                        <h3 className="font-display text-base font-semibold text-[#111318] leading-snug group-hover:text-[#9A6B32] transition-colors">
+                        <h3 className="font-display text-base font-semibold text-[#111318] leading-snug line-clamp-2 sm:line-clamp-none group-hover:text-[#9A6B32] transition-colors">
                           {listing.title}
                         </h3>
                       </button>
 
                       {featureSummary && (
-                        <p className="text-xs text-stone-500 leading-relaxed">
+                        <p className="hidden sm:block text-xs text-stone-500 leading-relaxed">
                           {featureSummary}
                         </p>
                       )}
 
-                      <p className="text-xs text-stone-500">
+                      <p className="hidden sm:block text-xs text-stone-500">
                         Listed by: {listing.originatorDisplayName}
                         {listing.verifiedPropertyBadge ? " · Verified Property" : ""}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-stone-100 space-y-2.5">
+                    <div className="pt-3 border-t border-stone-100 space-y-2">
                       <p className="text-sm font-semibold text-[#111318] leading-snug">
-                        <span>{shortHeadlinePrefix}</span>
-                        {" — "}
+                        <span className="hidden sm:inline">{shortHeadlinePrefix} — </span>
                         <span className="font-mono tabular-nums">
                           {formatNairaFromKobo(listing.rateKobo)}
                         </span>{" "}
@@ -962,13 +958,13 @@ export function MarketplaceView({
 
                       <div className="flex items-center justify-between gap-3">
                         <p className="text-[11px] text-stone-500">
-                          + ₦30,000 service charge / unit
+                          + ₦30,000 service charge<span className="hidden sm:inline"> / unit</span>
                         </p>
 
                         <button
                           type="button"
                           onClick={() => onSelectListing(listing, selectedFeatureIds)}
-                          className="clay-control px-4 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
+                          className="clay-control px-4 min-h-[42px] sm:min-h-[38px] text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 transition-colors whitespace-nowrap shrink-0"
                         >
                           View &amp; Book
                         </button>
@@ -995,48 +991,41 @@ export function MarketplaceView({
             />
           </div>
 
-          <div className="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-between divide-y divide-stone-200">
-            <div className="pb-6 space-y-1.5">
+          <div className="lg:col-span-7 p-5 sm:p-10 flex flex-col justify-between divide-y divide-stone-200">
+            <div className="pb-4 sm:pb-6 space-y-1">
               <div className="flex items-center gap-2 text-[#9A6B32]">
-                <Video className="w-5 h-5 shrink-0" />
-                <h3 className="font-display text-lg font-semibold text-[#111318]">
-                  See Apartment on Live Video Before You Pay
+                <Video className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <h3 className="font-display text-base sm:text-lg font-semibold text-[#111318]">
+                  Live Video Tour Before You Pay
                 </h3>
               </div>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Before paying, request a live video tour hosted by our team together with the agent and on-site housekeeper.
+              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                See the property live with our team before making payment.
               </p>
             </div>
 
-            <div className="py-6 space-y-1.5">
+            <div className="py-4 sm:py-6 space-y-1">
               <div className="flex items-center gap-2 text-[#9A6B32]">
-                <ShieldCheck className="w-5 h-5 shrink-0" />
-                <h3 className="font-display text-lg font-semibold text-[#111318]">
-                  Verified Listings &amp; No Double Booking
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <h3 className="font-display text-base sm:text-lg font-semibold text-[#111318]">
+                  Verified &amp; Double-Booking Protected
                 </h3>
               </div>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Every stay, car, and boat is checked before going live. Confirmed dates are locked automatically so your reservation is never double-booked, and exact addresses are shared after confirmation.
+              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                Confirmed dates lock instantly; exact addresses are shared after booking.
               </p>
             </div>
 
-            <div className="pt-6 space-y-2">
+            <div className="pt-4 sm:pt-6 space-y-1">
               <div className="flex items-center gap-2 text-[#9A6B32]">
-                <MessageCircle className="w-5 h-5 shrink-0" />
-                <h3 className="font-display text-lg font-semibold text-[#111318]">
-                  Partner With Shortlet Connect
+                <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                <h3 className="font-display text-base sm:text-lg font-semibold text-[#111318]">
+                  Partner With Us
                 </h3>
               </div>
-              <p className="text-sm text-stone-600 leading-relaxed">
-                Agents, property owners, and managers get dedicated verified dashboards with watermark protection on every listing photo.
+              <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                Verified placement and photo protection for agents and owners.
               </p>
-              <button
-                type="button"
-                onClick={onNavigateToPortals}
-                className="text-sm font-semibold text-[#9A6B32] hover:underline"
-              >
-                Open Partner &amp; Admin Portals →
-              </button>
             </div>
           </div>
         </div>

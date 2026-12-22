@@ -100,13 +100,13 @@ export function PortalsContainer() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-stone-200 pb-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-[#9A6B32]">
-            Role-Scoped Operations
+            Partner &amp; Team Access
           </p>
           <h1 className="font-display text-3xl font-bold text-[#111318] tracking-tight mt-1">
-            Partner &amp; Admin Portals
+            Partner Portal
           </h1>
           <p className="text-sm text-stone-600 mt-1 max-w-2xl">
-            Every workspace enforces strict server-aligned RBAC/RLS role boundaries and database-level slot locks: partners see only their own listings, operational admins coordinate enquiries and bookings without owner private numbers, and the Super Admin governs approvals, finance, and audit logs.
+            Sign in with your authorized account to manage listings, bookings, and operations.
           </p>
         </div>
 
@@ -184,7 +184,7 @@ export function PortalsContainer() {
                     currentWorkspace === "partner" ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
-                  Agents, owners &amp; managers · KYC onboarding &amp; server-watermarked media uploads
+                  Listings, verification, and protected media uploads.
                 </p>
               </button>
             )}
@@ -208,7 +208,7 @@ export function PortalsContainer() {
                     currentWorkspace === "operational_admin" ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
-                  Official WhatsApp inbox, bookings, live video inspections, review moderation &amp; support
+                  Enquiries, bookings, live video inspections, and guest support.
                 </p>
               </button>
             )}
@@ -232,7 +232,7 @@ export function PortalsContainer() {
                     currentWorkspace === "super_admin" ? "text-stone-300" : "text-stone-500"
                   }`}
                 >
-                  KYC &amp; listing approvals, separated financial ledger, caution refunds, config &amp; audit trail
+                  Approvals, payouts, caution refunds, and platform settings.
                 </p>
               </button>
             )}

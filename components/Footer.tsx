@@ -35,7 +35,7 @@ export function Footer({ onNavigate }: FooterProps) {
             </p>
           </div>
           <p className="max-w-md leading-relaxed">
-            Verified shortlet apartments, chauffeur-driven cars, and lagoon boat charters across Lagos. See your apartment on live video before you pay, with upfront Naira pricing and no double booking.
+            Verified shortlets, chauffeur cars, and lagoon yachts<span className="hidden sm:inline"> — live video inspection before payment and upfront Naira pricing</span>.
           </p>
           <div>
             <a
@@ -88,7 +88,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 onClick={() => onNavigate("portals")}
                 className="hover:text-[#111318] transition-colors"
               >
-                Partner &amp; Admin Portals
+                Partner Portal
               </button>
             </li>
           </ul>
@@ -119,7 +119,7 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
       </div>
       <div className="border-t border-stone-100 py-4 pb-20 md:pb-4 px-4 text-center text-[11px] text-stone-500">
-        © {new Date().getFullYear()} Shortlet Connect Nigeria. All published listing media is watermarked and curated.
+        © {new Date().getFullYear()} Shortlet Connect Nigeria<span className="hidden sm:inline">. All published listing media is watermarked and curated.</span>
       </div>
     </footer>
   );

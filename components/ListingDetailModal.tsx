@@ -861,7 +861,7 @@ export function ListingDetailModal({
                     className="w-full h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800 disabled:opacity-50 transition-colors"
                   >
                     <CreditCard className="w-4 h-4" />
-                    {checkoutBusy ? "Locking slot..." : "Lock Availability & Pay via Paystack"}
+                    {checkoutBusy ? "Reserving dates..." : "Proceed to Paystack Payment"}
                   </button>
 
                   <div className="grid grid-cols-2 gap-2.5">
@@ -891,31 +891,21 @@ export function ListingDetailModal({
                 <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
                   <div className="flex items-center gap-2 text-amber-900 text-xs font-semibold">
                     <Clock className="w-4 h-4" />
-                    Availability Locked ({pendingBookingRef}) — Awaiting Server Verification
+                    Dates Held ({pendingBookingRef}) — Awaiting Payment
                   </div>
                   <p className="text-xs text-stone-700 leading-relaxed">
-                    Paystack Sandbox Reference:{" "}
+                    Payment Reference:{" "}
                     <span className="font-mono font-semibold">{pendingPaystackRef}</span>.
-                    Per Shortlet Connect security rules, a browser redirect alone never confirms a booking.
+                    Your booking is confirmed automatically once Paystack verifies your payment.
                   </p>
                   <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      disabled={checkoutBusy}
-                      onClick={() => void handleVerifyPaystackServerSide(false)}
-                      className="w-full py-2 px-3 text-xs font-medium rounded-lg border border-stone-300 bg-white text-stone-700 hover:bg-stone-50"
-                    >
-                      Test Unpaid Browser Redirect (Must Reject)
-                    </button>
                     <button
                       type="button"
                       disabled={checkoutBusy}
                       onClick={() => void handleVerifyPaystackServerSide(true)}
                       className="w-full py-2.5 px-3 text-xs font-semibold rounded-lg bg-[#0F5132] text-white hover:bg-emerald-900"
                     >
-                      {checkoutBusy
-                        ? "Verifying HMAC webhook..."
-                        : "Complete Paystack Payment & Verify Server-Side"}
+                      {checkoutBusy ? "Confirming payment..." : "Confirm Payment"}
                     </button>
                   </div>
                 </div>
@@ -984,13 +974,13 @@ export function ListingDetailModal({
               {/* Context-Aware WhatsApp Deep Link Preview (MSG-03) */}
               <details className="text-xs text-stone-600 border-t border-stone-100 pt-3">
                 <summary className="cursor-pointer font-medium text-[#111318]">
-                  Preview official WhatsApp prefilled enquiry
+                  View prefilled WhatsApp message
                 </summary>
                 <pre className="mt-2 p-3 rounded-lg bg-stone-50 border border-stone-200 whitespace-pre-wrap font-mono text-[11px] text-stone-700">
                   {whatsappLink.prefilledMessage}
                 </pre>
                 <p className="mt-1.5 text-[11px] text-stone-500">
-                  Customer must press Send in WhatsApp. Private owner contacts, restricted addresses, and internal splits are never included.
+                  You can review and edit this message before sending it in WhatsApp.
                 </p>
               </details>
             </div>

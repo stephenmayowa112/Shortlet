@@ -246,23 +246,31 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     };
   }, []);
 
-  // Restore the server-issued Google session; the session cookie is HttpOnly.
+  // Restore the server-issued session; the session cookie is HttpOnly.
   useEffect(() => {
     void testFirestoreConnection();
     let active = true;
     void (async () => {
       try {
         const response = await fetch("/api/auth/session", { cache: "no-store" });
-        if (response.status === 401) return;
-        if (!response.ok) throw new Error("Unable to restore the sign-in session.");
+        if (response.status === 401 || response.status === 403) {
+          if (active) {
+            setAuthenticatedUser(null);
+            setActiveRole("guest");
+          }
+          return;
+        }
+        if (!response.ok) {
+          console.warn(`Session check returned HTTP ${response.status}.`);
+          return;
+        }
         const data = (await response.json()) as { user?: AuthenticatedUser | null };
         if (active && data.user) {
           setAuthenticatedUser(data.user);
           setActiveRole(data.user.role);
         }
       } catch (error) {
-        console.error("Unable to restore sign-in session", error);
-        if (active) notify("Unable to check your sign-in session.");
+        console.warn("Unable to check sign-in session:", error);
       } finally {
         if (active) setAuthReady(true);
       }

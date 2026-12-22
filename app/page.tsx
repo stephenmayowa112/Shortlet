@@ -129,10 +129,7 @@ function ShortletConnectAppShell() {
             transition={{ duration: 0.18 }}
           >
             {activeView === "explore" && (
-              <MarketplaceView
-                onSelectListing={handleOpenListing}
-                onNavigateToPortals={() => handleNavigate("portals")}
-              />
+              <MarketplaceView onSelectListing={handleOpenListing} />
             )}
 
             {activeView === "saved" && (

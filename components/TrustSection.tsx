@@ -25,7 +25,7 @@ const trustSignals = [
 export function TrustSection() {
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-6 lg:gap-8">
         {trustSignals.map((signal, index) => {
           const Icon = signal.icon;
           return (
@@ -35,15 +35,15 @@ export function TrustSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.4, delay: index * 0.1 }}
-              className="text-center p-6 rounded-xl bg-white border border-stone-200"
+              className="text-center p-3 sm:p-6 rounded-xl bg-white border border-stone-200"
             >
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-[#F8F7F4] mb-4">
-                <Icon className="w-7 h-7 text-[#9A6B32]" />
+              <div className="inline-flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 rounded-full bg-[#F8F7F4] mb-2 sm:mb-4">
+                <Icon className="w-5 h-5 sm:w-7 sm:h-7 text-[#9A6B32]" />
               </div>
-              <h3 className="font-display text-lg font-semibold text-[#111318] mb-2">
+              <h3 className="font-display text-xs sm:text-lg font-semibold text-[#111318] leading-snug sm:mb-2">
                 {signal.title}
               </h3>
-              <p className="text-sm text-stone-600 leading-relaxed">
+              <p className="hidden sm:block text-sm text-stone-600 leading-relaxed">
                 {signal.description}
               </p>
             </motion.div>

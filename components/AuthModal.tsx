@@ -441,7 +441,7 @@ export function AuthModal({ isOpen, onClose, initialMode = "choose" }: AuthModal
           {mode === "magic-link" && !magicLinkSent && (
             <form onSubmit={handleSendMagicLink} className="space-y-4">
               <p className="text-sm text-stone-600">
-                We'll send you a secure link to sign in without a password.
+                We&apos;ll send you a secure link to sign in without a password.
               </p>
 
               <div>
