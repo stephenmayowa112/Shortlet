@@ -42,17 +42,24 @@ export async function POST(request: NextRequest) {
       }
 
       // Create session
+      const { token } = createServerSession({
+        uid: data.user.id,
+        verifiedContact: data.user.email!,
+        role: "guest",
+        mfaVerified: false,
+      });
+
       const response = NextResponse.json({
         success: true,
         message: "Account created. Please check your email to verify.",
       });
 
-      await createServerSession(response, {
-        uid: data.user.id,
-        email: data.user.email!,
-        role: "guest", // Default role
-        displayName: data.user.user_metadata?.name || email.split("@")[0],
-        mfaVerified: false,
+      response.cookies.set("sc_session", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 2, // 2 hours
+        path: "/",
       });
 
       return response;
@@ -75,14 +82,21 @@ export async function POST(request: NextRequest) {
       }
 
       // Create session
+      const { token } = createServerSession({
+        uid: data.user.id,
+        verifiedContact: data.user.email!,
+        role: "guest",
+        mfaVerified: false,
+      });
+
       const response = NextResponse.json({ success: true });
 
-      await createServerSession(response, {
-        uid: data.user.id,
-        email: data.user.email!,
-        role: "guest", // Will be upgraded based on user record
-        displayName: data.user.user_metadata?.name || email.split("@")[0],
-        mfaVerified: false,
+      response.cookies.set("sc_session", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        maxAge: 60 * 60 * 2, // 2 hours
+        path: "/",
       });
 
       return response;
