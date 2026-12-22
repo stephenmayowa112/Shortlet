@@ -61,7 +61,7 @@ export async function deliverOtpCode(params: {
     const resendKey = process.env.RESEND_API_KEY?.trim();
     if (resendKey && !resendKey.includes("replace_with")) {
       const fromEmail =
-        process.env.RESEND_FROM_EMAIL?.trim() || "Shortlet Connect <no-reply@shortlectconnect.ng>";
+        process.env.RESEND_FROM_EMAIL?.trim() || "Shortlet Connect <connectshortlet@gmail.com>";
       try {
         const res = await fetch(RESEND_EMAIL_ENDPOINT, {
           method: "POST",

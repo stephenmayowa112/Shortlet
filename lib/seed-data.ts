@@ -162,7 +162,7 @@ export const INITIAL_STAFF_ACCOUNTS: StaffAccount[] = [
   {
     uid: "ops_admin_01",
     displayName: "Tunde Adebayo",
-    email: "tunde.ops@shortlectconnect.ng",
+    email: "tunde.ops@shortletconnect.internal",
     role: "operational_admin",
     status: "active",
     mfaEnforced: false,
@@ -171,7 +171,7 @@ export const INITIAL_STAFF_ACCOUNTS: StaffAccount[] = [
   {
     uid: "ops_admin_02",
     displayName: "Chidinma Okafor",
-    email: "chidinma.ops@shortlectconnect.ng",
+    email: "chidinma.ops@shortletconnect.internal",
     role: "operational_admin",
     status: "active",
     mfaEnforced: false,

@@ -547,7 +547,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 type="email"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
-                placeholder="staff@shortlectconnect.ng"
+                placeholder="staff@shortletconnect.internal"
                 className="flex-1 min-w-[200px] px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
               />
               <button
