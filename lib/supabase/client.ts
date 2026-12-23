@@ -75,6 +75,7 @@ export async function fetchPublicListings(): Promise<PublicListing[]> {
     watermarkedPhotos: row.watermarked_photos,
     watermarkedVideoUrl: row.watermarked_video_url,
     originatorPartnerUid: row.originator_partner_uid,
+    originatorPartnerId: row.originator_partner_uid, // Same as originatorPartnerUid
     averageRating: row.average_rating,
     reviewCount: row.review_count,
     createdAt: row.created_at,
