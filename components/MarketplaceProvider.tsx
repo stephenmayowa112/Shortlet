@@ -324,16 +324,31 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       }
     };
   }, []);
-        const res = await fetch("/api/listings/public");
-        if (!res.ok) return;
-        const data = (await res.json()) as { listings?: PublicListing[] };
-        if (active && Array.isArray(data.listings) && data.listings.length > 0) {
-          setServerPublicListings(data.listings);
+
+  // Load feature catalogue and system config from Supabase on mount
+  useEffect(() => {
+    let active = true;
+
+    void (async () => {
+      try {
+        const [catalogue, config] = await Promise.all([
+          fetchFeatureCatalogue(),
+          fetchSystemConfig(),
+        ]);
+
+        if (active) {
+          if (catalogue.length > 0) {
+            setFeatureCatalogue(catalogue);
+          }
+          if (config) {
+            setSystemConfig(config);
+          }
         }
-      } catch {
-        // Non-fatal fallback
+      } catch (error) {
+        console.error("Failed to fetch catalogue/config from Supabase:", error);
       }
     })();
+
     return () => {
       active = false;
     };
