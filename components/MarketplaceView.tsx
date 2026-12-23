@@ -18,6 +18,7 @@ import {
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { filterPublicListings } from "@/lib/domain/search";
 import { formatNairaFromKobo } from "@/lib/domain/pricing";
+import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { TrustSection } from "@/components/TrustSection";
 import type {
   ApartmentSpecs,
@@ -163,20 +164,8 @@ export function MarketplaceView({
 
   return (
     <div className="space-y-10 sm:space-y-16 pb-12 sm:pb-20">
-      {/* 1. Minimal Editorial Hero with Integrated Search */}
-      <section className="relative bg-[#111318]">
-        <div className="relative min-h-[60vh] sm:min-h-[68vh] max-h-[680px] w-full flex items-center justify-center py-16 sm:py-24">
-          <Image
-            src="/images/hero_lagos_penthouse.jpg"
-            alt="Luxury Lagos penthouse"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/35 to-black/25" />
-
-          <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      {/* 1. Full-Viewport Luxury Hero Slideshow with Integrated Search */}
+      <HeroSlideshow>
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -184,16 +173,24 @@ export function MarketplaceView({
               className="space-y-6 sm:space-y-7"
             >
               {/* Minimal Headline */}
-              <h1
-                className="font-display font-semibold text-white tracking-tight text-balance mx-auto max-w-3xl"
-                style={{
-                  fontSize: "clamp(2.25rem, 5.5vw, 4.25rem)",
-                  lineHeight: "1.08",
-                  textShadow: "0 2px 20px rgba(0,0,0,0.35)",
-                }}
-              >
-                Verified Shortlets
-              </h1>
+              <div className="space-y-3 sm:space-y-4">
+                <h1
+                  className="font-display font-semibold text-white tracking-tight text-balance mx-auto max-w-3xl"
+                  style={{
+                    fontSize: "clamp(2.25rem, 5.5vw, 4.25rem)",
+                    lineHeight: "1.08",
+                    textShadow: "0 2px 20px rgba(0,0,0,0.35)",
+                  }}
+                >
+                  Verified Shortlets
+                </h1>
+                <p
+                  className="text-sm sm:text-base font-medium tracking-wide text-white/90 mx-auto max-w-2xl"
+                  style={{ textShadow: "0 1px 12px rgba(0,0,0,0.45)" }}
+                >
+                  • Verified listings • Trusted connections • Safer bookings.
+                </p>
+              </div>
 
               {/* Integrated Search Widget - Desktop */}
               <form
@@ -283,9 +280,7 @@ export function MarketplaceView({
               </div>
 
             </motion.div>
-          </div>
-        </div>
-      </section>
+      </HeroSlideshow>
 
       {/* Mobile Search & Filters Sheet */}
       {mobileSearchExpanded && (
