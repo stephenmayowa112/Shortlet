@@ -1,0 +1,3 @@
+-- This will be populated from docs/schema.sql
+-- Run this in Supabase SQL Editor to create all tables
+-- Copy the entire contents of docs/schema.sql here when ready to migrate

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
-import { testFirestoreConnection } from "@/lib/firebase/client";
+import { testSupabaseConnection, fetchPublicListings, fetchFeatureCatalogue, fetchSystemConfig, subscribeToPublicListings } from "@/lib/supabase/client";
 import {
   INITIAL_AUDIT_LOGS,
   INITIAL_BOOKINGS,
@@ -248,7 +248,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
   // Restore the server-issued session; the session cookie is HttpOnly.
   useEffect(() => {
-    void testFirestoreConnection();
+    void testSupabaseConnection();
     let active = true;
     void (async () => {
       try {
@@ -293,11 +293,37 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     []
   );
 
-  // Hydrate approved public listings from server API (used in production when client demo seed is off)
+  // Hydrate approved public listings from Supabase
   useEffect(() => {
     let active = true;
+    let channel: ReturnType<typeof subscribeToPublicListings> | null = null;
+
     void (async () => {
       try {
+        // Initial fetch
+        const listings = await fetchPublicListings();
+        if (active && listings.length > 0) {
+          setServerPublicListings(listings);
+        }
+
+        // Subscribe to real-time updates
+        channel = subscribeToPublicListings((updatedListings) => {
+          if (active) {
+            setServerPublicListings(updatedListings);
+          }
+        });
+      } catch (error) {
+        console.error("Failed to fetch public listings from Supabase:", error);
+      }
+    })();
+
+    return () => {
+      active = false;
+      if (channel) {
+        channel.unsubscribe();
+      }
+    };
+  }, []);
         const res = await fetch("/api/listings/public");
         if (!res.ok) return;
         const data = (await res.json()) as { listings?: PublicListing[] };
