@@ -61,8 +61,8 @@ INSERT INTO private_listings (
     'Experience unparalleled luxury in this stunning 3-bedroom penthouse with panoramic Lagos views. Features marble floors, smart home automation, and 24/7 concierge service.',
     'Lagos', 'Lekki Phase 1', 85000000, 10000000, 'per_night',
     '{"bedrooms": 3, "bathrooms": 3, "square_meters": 180, "floor_level": "Penthouse"}',
-    '["wifi", "air_conditioning", "gym", "swimming_pool", "parking", "security"]',
-    '["/images/apt-101-1.jpg", "/images/apt-101-2.jpg", "/images/apt-101-3.jpg"]',
+    ARRAY['wifi', 'air_conditioning', 'gym', 'swimming_pool', 'parking', 'security'],
+    ARRAY['/images/apt-101-1.jpg', '/images/apt-101-2.jpg', '/images/apt-101-3.jpg'],
     TRUE, NOW()
   ),
   -- Apartment 2: Cozy 2BR in Victoria Island
@@ -72,8 +72,8 @@ INSERT INTO private_listings (
     'Modern 2-bedroom apartment in the heart of Victoria Island. Perfect for business travelers with high-speed internet and proximity to major corporate offices.',
     'Lagos', 'Victoria Island', 55000000, 8000000, 'per_night',
     '{"bedrooms": 2, "bathrooms": 2, "square_meters": 120, "floor_level": "5th Floor"}',
-    '["wifi", "air_conditioning", "parking", "security", "generator"]',
-    '["/images/apt-102-1.jpg", "/images/apt-102-2.jpg"]',
+    ARRAY['wifi', 'air_conditioning', 'parking', 'security', 'generator'],
+    ARRAY['/images/apt-102-1.jpg', '/images/apt-102-2.jpg'],
     TRUE, NOW()
   ),
   -- Apartment 3: Spacious 4BR in Banana Island
@@ -83,8 +83,8 @@ INSERT INTO private_listings (
     'Exclusive 4-bedroom villa on prestigious Banana Island. Features private pool, home cinema, and direct waterfront access. The epitome of luxury living.',
     'Lagos', 'Banana Island', 150000000, 15000000, 'per_night',
     '{"bedrooms": 4, "bathrooms": 5, "square_meters": 350, "floor_level": "Villa"}',
-    '["wifi", "air_conditioning", "gym", "swimming_pool", "parking", "security", "home_cinema", "waterfront"]',
-    '["/images/apt-103-1.jpg", "/images/apt-103-2.jpg", "/images/apt-103-3.jpg", "/images/apt-103-4.jpg"]',
+    ARRAY['wifi', 'air_conditioning', 'gym', 'swimming_pool', 'parking', 'security', 'home_cinema', 'waterfront'],
+    ARRAY['/images/apt-103-1.jpg', '/images/apt-103-2.jpg', '/images/apt-103-3.jpg', '/images/apt-103-4.jpg'],
     TRUE, NOW()
   ),
   -- Car: Luxury SUV
@@ -94,8 +94,8 @@ INSERT INTO private_listings (
     'Experience luxury travel in Lagos with our pristine Mercedes-Benz GLE 450. Professional chauffeur included. Perfect for business meetings, airport transfers, and special occasions.',
     'Lagos', 'Lekki', 25000000, 5000000, 'per_day',
     '{"year": 2023, "make": "Mercedes-Benz", "model": "GLE 450", "color": "Black", "seats": 5, "transmission": "Automatic"}',
-    '["air_conditioning", "leather_seats", "bluetooth", "gps", "chauffeur"]',
-    '["/images/car-201-1.jpg", "/images/car-201-2.jpg"]',
+    ARRAY['air_conditioning', 'leather_seats', 'bluetooth', 'gps', 'chauffeur'],
+    ARRAY['/images/car-201-1.jpg', '/images/car-201-2.jpg'],
     TRUE, NOW()
   ),
   -- Boat: Luxury Yacht
@@ -105,8 +105,8 @@ INSERT INTO private_listings (
     'Sail in style aboard the Azure Dream, a magnificent 45-foot luxury yacht. Perfect for corporate events, celebrations, or romantic sunset cruises. Includes crew and refreshments.',
     'Lagos', 'Lagos Marina', 120000000, 20000000, 'per_day',
     '{"length_feet": 45, "type": "Motor Yacht", "capacity": 12, "cabins": 2, "year": 2022}',
-    '["wifi", "air_conditioning", "sound_system", "kitchen", "bathroom", "crew", "life_jackets"]',
-    '["/images/boat-301-1.jpg", "/images/boat-301-2.jpg", "/images/boat-301-3.jpg"]',
+    ARRAY['wifi', 'air_conditioning', 'sound_system', 'kitchen', 'bathroom', 'crew', 'life_jackets'],
+    ARRAY['/images/boat-301-1.jpg', '/images/boat-301-2.jpg', '/images/boat-301-3.jpg'],
     TRUE, NOW()
   )
 ON CONFLICT (listing_id) DO NOTHING;
