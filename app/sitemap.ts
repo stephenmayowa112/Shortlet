@@ -13,7 +13,15 @@ async function getPublicListings(): Promise<PublicListing[]> {
       return [];
     }
 
-    return await res.json();
+    const data = await res.json();
+    
+    // Ensure we return an array
+    if (!Array.isArray(data)) {
+      console.warn("Public listings API did not return an array:", data);
+      return [];
+    }
+
+    return data;
   } catch (error) {
     console.error("Error fetching listings for sitemap:", error);
     return [];
@@ -68,12 +76,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   // Dynamic listing pages
-  const listingPages: MetadataRoute.Sitemap = listings.map((listing) => ({
-    url: `${baseUrl}/listing/${listing.listingId}`,
-    lastModified: now,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
+  const listingPages: MetadataRoute.Sitemap = Array.isArray(listings) 
+    ? listings.map((listing) => ({
+        url: `${baseUrl}/listing/${listing.listingId}`,
+        lastModified: now,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      }))
+    : [];
 
   return [...staticPages, ...listingPages];
 }
