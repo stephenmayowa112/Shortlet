@@ -14,6 +14,9 @@ import {
   MessageCircle,
   X,
   ArrowRight,
+  BedDouble,
+  Car,
+  Ship,
 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import { filterPublicListings } from "@/lib/domain/search";
@@ -165,7 +168,114 @@ export function MarketplaceView({
   return (
     <div className="space-y-10 sm:space-y-16 pb-12 sm:pb-20">
       {/* 1. Full-Viewport Luxury Hero Slideshow with Integrated Search */}
-      <HeroSlideshow>
+      <HeroSlideshow
+        mobileContent={
+          <>
+            {/* Centered editorial headline + gold badge highlights */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="px-6 max-w-md mx-auto text-center space-y-3"
+            >
+              <h1
+                className="font-display font-semibold text-white tracking-tight text-balance"
+                style={{
+                  fontSize: "clamp(2.25rem, 10vw, 2.85rem)",
+                  lineHeight: "1.06",
+                  textShadow: "0 2px 20px rgba(0,0,0,0.45)",
+                }}
+              >
+                Verified Shortlets
+              </h1>
+
+              <ul
+                aria-label="Platform highlights"
+                className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] font-medium tracking-wide text-white/95"
+                style={{ textShadow: "0 1px 10px rgba(0,0,0,0.55)" }}
+              >
+                {["Verified listings", "Trusted connections", "Safer bookings"].map((label) => (
+                  <li key={label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                    <Image
+                      src="/images/verified-gold-badge.png"
+                      alt=""
+                      width={16}
+                      height={16}
+                      className="w-4 h-4 shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
+                    />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            {/* Centered warm ivory pill search trigger */}
+            <div className="px-5">
+              <button
+                type="button"
+                onClick={() => setMobileSearchExpanded(true)}
+                className="w-full h-[54px] rounded-full bg-[#F5F1EA]/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.28)] pl-4 pr-1.5 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Search className="w-[18px] h-[18px] text-[#3B332B] shrink-0" />
+                  <span className="text-[14px] text-[#3B332B] font-medium truncate">
+                    {category === "apartment"
+                      ? "Stays"
+                      : category === "car"
+                      ? "Luxury Cars"
+                      : category === "boat"
+                      ? "Boats"
+                      : "Search stays, cars, or boats"}
+                    {location ? ` · ${location}` : ""}
+                  </span>
+                </div>
+                <span className="w-10 h-10 rounded-full bg-[#E8D7BC] text-[#3B2A14] flex items-center justify-center shrink-0">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </button>
+            </div>
+
+            {/* Bottom 3 quick-category frosted dark-glass buttons */}
+            <div className="px-4 grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "apartment", label: "Stays", icon: BedDouble },
+                  { id: "car", label: "Luxury Cars", icon: Car },
+                  { id: "boat", label: "Boats", icon: Ship },
+                ] as const
+              ).map((item) => {
+                const Icon = item.icon;
+                const isSelected = category === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setCategory(isSelected ? "all" : item.id);
+                      collectionRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "start",
+                      });
+                    }}
+                    className={`min-w-0 min-h-[44px] px-1.5 rounded-xl border backdrop-blur-md flex items-center justify-center gap-1 text-[11px] font-medium tracking-tight whitespace-nowrap transition-colors ${
+                      isSelected
+                        ? "bg-[#9A6B32]/85 border-[#D4A259] text-white"
+                        : "bg-black/45 border-white/25 text-white hover:bg-black/60"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isSelected ? "text-white" : "text-[#D4A259]"
+                      }`}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        }
+      >
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -266,30 +376,6 @@ export function MarketplaceView({
                   </button>
                 </div>
               </form>
-
-              {/* Mobile Search Trigger */}
-              <div className="sm:hidden max-w-md mx-auto">
-                <button
-                  type="button"
-                  onClick={() => setMobileSearchExpanded(true)}
-                  className="glass-panel w-full min-h-[52px] rounded-2xl px-5 py-3 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Search className="w-4 h-4 text-stone-500 shrink-0" />
-                    <span className="text-sm text-stone-700 font-medium truncate">
-                      {category === "apartment"
-                        ? "Apartments"
-                        : category === "car"
-                        ? "Cars"
-                        : category === "boat"
-                        ? "Boats"
-                        : "Search stays, cars, or boats"}
-                      {location ? ` · ${location}` : ""}
-                    </span>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-stone-400 shrink-0" />
-                </button>
-              </div>
 
             </motion.div>
       </HeroSlideshow>

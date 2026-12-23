@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import {
   BriefcaseBusiness,
@@ -24,6 +24,18 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
   const { authenticatedUser, guestSavedIds, signOutUser } = useMarketplace();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const overlayMobileHero = activeView === "explore" && !isScrolled && !mobileMenuOpen;
 
   const navItems: Array<{ id: AppView; label: string }> = [
     { id: "explore", label: "Explore" },
@@ -51,13 +63,25 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
 
   return (
     <>
-      <header className="glass-header sticky top-0 z-40 border-b">
+      <header
+        className={`${
+          activeView === "explore" ? "fixed md:sticky" : "sticky"
+        } top-0 inset-x-0 z-40 transition-colors duration-300 ${
+          overlayMobileHero
+            ? "bg-gradient-to-b from-black/70 via-black/30 to-transparent md:bg-white/85 md:backdrop-blur-md md:bg-none"
+            : "glass-header"
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 md:h-16 flex items-center justify-between gap-4 md:gap-8">
           {/* Zone 1: Brand Wordmark (single text element, no clutter) */}
           <button
             type="button"
             onClick={() => handleNav("explore")}
-            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#111318] whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B32] rounded"
+            className={`font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A6B32] rounded transition-colors ${
+              overlayMobileHero
+                ? "text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] md:text-[#111318] md:drop-shadow-none"
+                : "text-[#111318]"
+            }`}
           >
             <Image
               src="/images/logo-mark.png"
@@ -121,7 +145,11 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
               type="button"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg text-[#111318] hover:bg-stone-200/70 transition-colors"
+              className={`md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg transition-colors ${
+                overlayMobileHero
+                  ? "text-white hover:bg-white/15"
+                  : "text-[#111318] hover:bg-stone-200/70"
+              }`}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

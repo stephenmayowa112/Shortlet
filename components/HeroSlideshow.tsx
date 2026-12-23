@@ -43,9 +43,10 @@ const FADE_DURATION_S = 2.4;
 
 interface HeroSlideshowProps {
   children: React.ReactNode;
+  mobileContent?: React.ReactNode;
 }
 
-export function HeroSlideshow({ children }: HeroSlideshowProps) {
+export function HeroSlideshow({ children, mobileContent }: HeroSlideshowProps) {
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [previousIndex, setPreviousIndex] = useState<number | null>(null);
@@ -60,76 +61,89 @@ export function HeroSlideshow({ children }: HeroSlideshowProps) {
     return () => window.clearInterval(timer);
   }, []);
 
+  const renderSlides = (keyPrefix: string) =>
+    HERO_SLIDES.map((slide, index) => {
+      const isActive = index === activeIndex;
+      const isOutgoing = index === previousIndex;
+      const layerZ = isActive ? 2 : isOutgoing ? 1 : 0;
+
+      return (
+        <motion.div
+          key={`${keyPrefix}-${slide.id}`}
+          aria-hidden={!isActive}
+          initial={false}
+          animate={{ opacity: isActive || isOutgoing ? 1 : 0 }}
+          transition={
+            isActive
+              ? {
+                  duration: prefersReducedMotion ? 0.4 : FADE_DURATION_S,
+                  ease: [0.4, 0, 0.2, 1],
+                }
+              : { duration: 0.01 }
+          }
+          style={{ zIndex: layerZ }}
+          className="absolute inset-0 pointer-events-none will-change-[opacity]"
+        >
+          <motion.div
+            initial={false}
+            animate={
+              prefersReducedMotion
+                ? { scale: 1 }
+                : { scale: isActive || isOutgoing ? 1.07 : 1 }
+            }
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : isActive
+                ? {
+                    duration: (SLIDE_DURATION_MS + FADE_DURATION_S * 1000) / 1000,
+                    ease: "linear",
+                  }
+                : isOutgoing
+                ? { duration: FADE_DURATION_S, ease: "linear" }
+                : { duration: 0.01 }
+            }
+            className="relative w-full h-full will-change-transform"
+          >
+            <Image
+              src={slide.src}
+              alt={slide.alt}
+              fill
+              priority={index === 0}
+              loading="eager"
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </motion.div>
+        </motion.div>
+      );
+    });
+
   return (
     <section
       aria-label="Featured luxury experiences"
       className="relative bg-[#111318] overflow-hidden"
     >
-      <div className="relative w-full h-[calc(100svh-3.5rem)] min-h-[520px] md:h-[calc(100svh-4rem)] md:min-h-[600px] md:max-h-[820px] flex items-center justify-center">
-        {/* Seamless crossfading background imagery with continuous slow zoom */}
+      {/* Mobile Full-Viewport Slideshow Hero (< sm) */}
+      <div className="sm:hidden relative w-full h-[100svh] max-h-[900px] flex flex-col justify-between overflow-hidden bg-[#1A1612]">
+        <div className="absolute inset-0 bg-[#1A1612]">
+          {renderSlides("mobile")}
+          <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/65 via-black/30 to-black/70 pointer-events-none" />
+        </div>
+
+        <div className="relative z-10 flex-1 flex flex-col justify-between pt-20 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]">
+          {mobileContent}
+        </div>
+      </div>
+
+      {/* Desktop / Tablet Full-Bleed Slideshow Hero (>= sm) */}
+      <div className="hidden sm:flex relative w-full h-[calc(100svh-4rem)] min-h-[540px] max-h-[820px] items-center justify-center overflow-hidden">
         <div className="absolute inset-0 bg-[#111318]">
-          {HERO_SLIDES.map((slide, index) => {
-            const isActive = index === activeIndex;
-            const isOutgoing = index === previousIndex;
-            const layerZ = isActive ? 2 : isOutgoing ? 1 : 0;
-
-            return (
-              <motion.div
-                key={slide.id}
-                aria-hidden={!isActive}
-                initial={false}
-                animate={{ opacity: isActive || isOutgoing ? 1 : 0 }}
-                transition={
-                  isActive
-                    ? {
-                        duration: prefersReducedMotion ? 0.4 : FADE_DURATION_S,
-                        ease: [0.4, 0, 0.2, 1],
-                      }
-                    : isOutgoing
-                    ? { duration: 0.01 }
-                    : { duration: 0.01 }
-                }
-                style={{ zIndex: layerZ }}
-                className="absolute inset-0 pointer-events-none will-change-[opacity]"
-              >
-                <motion.div
-                  initial={false}
-                  animate={
-                    prefersReducedMotion
-                      ? { scale: 1 }
-                      : { scale: isActive || isOutgoing ? 1.07 : 1 }
-                  }
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: 0 }
-                      : isActive
-                      ? { duration: (SLIDE_DURATION_MS + FADE_DURATION_S * 1000) / 1000, ease: "linear" }
-                      : isOutgoing
-                      ? { duration: FADE_DURATION_S, ease: "linear" }
-                      : { duration: 0.01 }
-                  }
-                  className="relative w-full h-full will-change-transform"
-                >
-                  <Image
-                    src={slide.src}
-                    alt={slide.alt}
-                    fill
-                    priority={index === 0}
-                    loading="eager"
-                    sizes="100vw"
-                    className="object-cover object-center"
-                  />
-                </motion.div>
-              </motion.div>
-            );
-          })}
-
-          {/* Measured contrast scrim ensuring legible headline, subtext, and search bar */}
+          {renderSlides("desktop")}
           <div className="absolute inset-0 z-[3] bg-gradient-to-t from-black/75 via-black/35 to-black/30 pointer-events-none" />
         </div>
 
-        {/* Centered Hero Content */}
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center pb-14 md:pb-0">
+        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 lg:px-8 text-center">
           {children}
         </div>
       </div>
