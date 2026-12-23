@@ -184,12 +184,24 @@ export function MarketplaceView({
                 >
                   Verified Shortlets
                 </h1>
-                <p
-                  className="text-sm sm:text-base font-medium tracking-wide text-white/90 mx-auto max-w-2xl"
+                <ul
+                  aria-label="Platform highlights"
+                  className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-sm sm:text-base font-medium tracking-wide text-white/95 mx-auto max-w-2xl"
                   style={{ textShadow: "0 1px 12px rgba(0,0,0,0.45)" }}
                 >
-                  • Verified listings • Trusted connections • Safer bookings.
-                </p>
+                  {["Verified listings", "Trusted connections", "Safer bookings"].map((label) => (
+                    <li key={label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                      <Image
+                        src="/images/verified-gold-badge.png"
+                        alt=""
+                        width={18}
+                        height={18}
+                        className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
+                      />
+                      <span>{label}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               {/* Integrated Search Widget - Desktop */}
