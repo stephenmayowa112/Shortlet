@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, Mail, Phone, Lock, ArrowLeft, Loader2 } from "lucide-react";
+import { X, Mail, ArrowLeft, Loader2 } from "lucide-react";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 import Image from "next/image";
 
-type AuthMode = "choose" | "email" | "phone" | "magic-link";
+type AuthMode = "choose" | "email";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -23,15 +23,6 @@ export function AuthModal({ isOpen, onClose, initialMode = "choose" }: AuthModal
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
-
-  // Phone OTP state
-  const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
-
-  // Magic Link state
-  const [magicLinkEmail, setMagicLinkEmail] = useState("");
-  const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   if (!isOpen) return null;
 
@@ -79,86 +70,6 @@ export function AuthModal({ isOpen, onClose, initialMode = "choose" }: AuthModal
     }
   };
 
-  const handleSendPhoneOTP = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/auth/phone/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to send OTP");
-      }
-
-      setOtpSent(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyPhoneOTP = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/auth/phone/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, otp }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Invalid OTP");
-      }
-
-      // Success
-      onClose();
-      window.location.reload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSendMagicLink = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await fetch("/api/auth/magic-link", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: magicLinkEmail }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to send magic link");
-      }
-
-      setMagicLinkSent(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send magic link");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleSupabaseProvider = async (provider: "apple" | "facebook" | "twitter") => {
     setLoading(true);
     setError(null);
@@ -189,8 +100,6 @@ export function AuthModal({ isOpen, onClose, initialMode = "choose" }: AuthModal
             <h2 className="font-display text-lg font-bold text-[#111318]">
               {mode === "choose" && "Sign In"}
               {mode === "email" && (isSignUp ? "Create Account" : "Email Sign In")}
-              {mode === "phone" && "Phone Sign In"}
-              {mode === "magic-link" && "Magic Link"}
             </h2>
           </div>
           <button
@@ -224,19 +133,6 @@ export function AuthModal({ isOpen, onClose, initialMode = "choose" }: AuthModal
                 Continue with Google
               </button>
 
-              {/* Apple Sign-In */}
-              <button
-                type="button"
-                onClick={() => handleSupabaseProvider("apple")}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-black text-white rounded-lg hover:bg-stone-800 transition-colors font-medium text-sm disabled:opacity-50"
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
-                </svg>
-                Continue with Apple
-              </button>
-
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-stone-200" />
@@ -255,63 +151,6 @@ export function AuthModal({ isOpen, onClose, initialMode = "choose" }: AuthModal
               >
                 <Mail className="w-5 h-5" />
                 Continue with Email
-              </button>
-
-              {/* Phone OTP */}
-              <button
-                type="button"
-                onClick={() => setMode("phone")}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors font-medium text-sm disabled:opacity-50"
-              >
-                <Phone className="w-5 h-5" />
-                Continue with Phone
-              </button>
-
-              {/* Magic Link */}
-              <button
-                type="button"
-                onClick={() => setMode("magic-link")}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 border border-stone-300 rounded-lg hover:bg-stone-50 transition-colors font-medium text-sm disabled:opacity-50"
-              >
-                <Lock className="w-5 h-5" />
-                Magic Link (Passwordless)
-              </button>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-stone-200" />
-                </div>
-                <div className="relative flex justify-center text-xs">
-                  <span className="px-2 bg-white text-stone-500">Social</span>
-                </div>
-              </div>
-
-              {/* Facebook */}
-              <button
-                type="button"
-                onClick={() => handleSupabaseProvider("facebook")}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-[#1877F2] text-white rounded-lg hover:bg-[#166FE5] transition-colors font-medium text-sm disabled:opacity-50"
-              >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                </svg>
-                Continue with Facebook
-              </button>
-
-              {/* Twitter/X */}
-              <button
-                type="button"
-                onClick={() => handleSupabaseProvider("twitter")}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-black text-white rounded-lg hover:bg-stone-800 transition-colors font-medium text-sm disabled:opacity-50"
-              >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-                </svg>
-                Continue with X (Twitter)
               </button>
             </div>
           )}
