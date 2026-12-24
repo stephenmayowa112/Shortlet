@@ -171,71 +171,75 @@ export function MarketplaceView({
       <HeroSlideshow
         mobileContent={
           <>
-            {/* Centered editorial headline + gold badge highlights */}
+            {/* Top group: left-aligned serif headline, single-line highlights, and pill search */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-              className="px-6 max-w-md mx-auto text-center space-y-3"
+              className="px-5 space-y-5"
             >
-              <h1
-                className="font-display font-semibold text-white tracking-tight text-balance"
-                style={{
-                  fontSize: "clamp(2.25rem, 10vw, 2.85rem)",
-                  lineHeight: "1.06",
-                  textShadow: "0 2px 20px rgba(0,0,0,0.45)",
-                }}
-              >
-                Verified Shortlets
-              </h1>
+              <div className="space-y-3">
+                <h1
+                  className="font-serif font-medium text-[#F7F3EC] tracking-[-0.025em]"
+                  style={{
+                    fontSize: "clamp(2.55rem, 11.8vw, 3.25rem)",
+                    lineHeight: "1.03",
+                    textShadow: "0 2px 24px rgba(0,0,0,0.45)",
+                  }}
+                >
+                  Stay. Explore.
+                  <br />
+                  Experience.
+                </h1>
 
-              <ul
-                aria-label="Platform highlights"
-                className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[13px] font-medium tracking-wide text-white/95"
-                style={{ textShadow: "0 1px 10px rgba(0,0,0,0.55)" }}
-              >
-                {["Verified listings", "Trusted connections", "Safer bookings"].map((label) => (
-                  <li key={label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                    <Image
-                      src="/images/verified-gold-badge.png"
-                      alt=""
-                      width={16}
-                      height={16}
-                      className="w-4 h-4 shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
-                    />
-                    <span>{label}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
+                <div
+                  aria-label="Platform highlights"
+                  className="flex items-center gap-1.5 text-[#F7F3EC]/95 font-medium whitespace-nowrap overflow-hidden"
+                  style={{
+                    fontSize: "clamp(9.5px, 2.75vw, 12px)",
+                    letterSpacing: "0.005em",
+                    textShadow: "0 1px 10px rgba(0,0,0,0.55)",
+                  }}
+                >
+                  <Image
+                    src="/images/verified-gold-badge.png"
+                    alt=""
+                    width={18}
+                    height={18}
+                    className="w-4 h-4 shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
+                  />
+                  <span className="whitespace-nowrap">
+                    Verified listings · Trusted connections · Safer bookings
+                  </span>
+                </div>
+              </div>
 
-            {/* Centered warm ivory pill search trigger */}
-            <div className="px-5">
+              {/* Warm ivory pill search trigger */}
               <button
                 type="button"
                 onClick={() => setMobileSearchExpanded(true)}
-                className="w-full h-[54px] rounded-full bg-[#F5F1EA]/95 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.28)] pl-4 pr-1.5 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
+                className="w-full h-14 rounded-full bg-[#F5F1EA]/95 backdrop-blur-md shadow-[0_12px_32px_rgba(0,0,0,0.28)] pl-5 pr-2 flex items-center justify-between gap-3 active:scale-[0.99] transition-transform"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Search className="w-[18px] h-[18px] text-[#3B332B] shrink-0" />
-                  <span className="text-[14px] text-[#3B332B] font-medium truncate">
+                  <span className="text-[14px] text-[#3B332B]/90 font-normal truncate">
                     {category === "apartment"
                       ? "Stays"
                       : category === "car"
                       ? "Luxury Cars"
                       : category === "boat"
                       ? "Boats"
-                      : "Search stays, cars, or boats"}
+                      : "search shortlets cars or boats"}
                     {location ? ` · ${location}` : ""}
                   </span>
                 </div>
-                <span className="w-10 h-10 rounded-full bg-[#E8D7BC] text-[#3B2A14] flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-full bg-[#EFE4D1] text-[#3B2A14] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" />
                 </span>
               </button>
-            </div>
+            </motion.div>
 
-            {/* Bottom 3 quick-category frosted dark-glass buttons */}
+            {/* Bottom 3 quick-category warm frosted glass pills */}
             <div className="px-4 grid grid-cols-3 gap-2">
               {(
                 [
@@ -257,15 +261,15 @@ export function MarketplaceView({
                         block: "start",
                       });
                     }}
-                    className={`min-w-0 min-h-[44px] px-1.5 rounded-xl border backdrop-blur-md flex items-center justify-center gap-1 text-[11px] font-medium tracking-tight whitespace-nowrap transition-colors ${
+                    className={`min-w-0 min-h-[46px] px-2 rounded-2xl border backdrop-blur-md flex items-center justify-center gap-1.5 text-[11.5px] font-medium tracking-tight whitespace-nowrap transition-colors ${
                       isSelected
-                        ? "bg-[#9A6B32]/85 border-[#D4A259] text-white"
-                        : "bg-black/45 border-white/25 text-white hover:bg-black/60"
+                        ? "bg-[#9A6B32]/85 border-[#E2B45E] text-white"
+                        : "bg-[#2A221B]/55 border-[#E8D7BC]/45 text-[#F7F3EC] hover:bg-[#2A221B]/75"
                     }`}
                   >
                     <Icon
                       className={`w-4 h-4 shrink-0 ${
-                        isSelected ? "text-white" : "text-[#D4A259]"
+                        isSelected ? "text-white" : "text-[#E2B45E]"
                       }`}
                     />
                     <span className="truncate">{item.label}</span>

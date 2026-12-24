@@ -128,10 +128,10 @@ export function HeroSlideshow({ children, mobileContent }: HeroSlideshowProps) {
       <div className="sm:hidden relative w-full h-[100svh] max-h-[900px] flex flex-col justify-between overflow-hidden bg-[#1A1612]">
         <div className="absolute inset-0 bg-[#1A1612]">
           {renderSlides("mobile")}
-          <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/65 via-black/30 to-black/70 pointer-events-none" />
+          <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/60 via-black/20 to-black/60 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 flex-1 flex flex-col justify-between pt-20 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]">
+        <div className="relative z-10 flex-1 flex flex-col justify-between pt-[clamp(7rem,18svh,10.5rem)] pb-[calc(5.75rem+env(safe-area-inset-bottom,0px))]">
           {mobileContent}
         </div>
       </div>

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { getCanonicalAppUrl } from "@/lib/config/env";
 import { generateLocalBusinessSchema } from "@/lib/seo/structured-data";
 import "./globals.css";
@@ -20,6 +20,12 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-mono",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-serif",
 });
 
 const CANONICAL_URL = getCanonicalAppUrl();
@@ -117,7 +123,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${dmSans.variable} ${jetbrainsMono.variable} ${playfair.variable}`}
     >
       <head>
         <meta name="geo.region" content="NG-LA" />

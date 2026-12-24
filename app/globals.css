@@ -5,6 +5,7 @@
   --font-display: var(--font-display), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: var(--font-sans), "DM Sans", system-ui, sans-serif;
   --font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --font-serif: var(--font-serif), "Playfair Display", Georgia, serif;
 }
 
 @layer base {

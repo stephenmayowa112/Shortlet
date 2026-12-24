@@ -13,15 +13,19 @@ async function getPublicListings(): Promise<PublicListing[]> {
       return [];
     }
 
-    const data = await res.json();
-    
-    // Ensure we return an array
-    if (!Array.isArray(data)) {
-      console.warn("Public listings API did not return an array:", data);
+    const data = (await res.json()) as PublicListing[] | { listings?: PublicListing[] };
+    const list = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.listings)
+      ? data.listings
+      : null;
+
+    if (!list) {
+      console.warn("Public listings API did not return a listings array:", data);
       return [];
     }
 
-    return data;
+    return list;
   } catch (error) {
     console.error("Error fetching listings for sitemap:", error);
     return [];

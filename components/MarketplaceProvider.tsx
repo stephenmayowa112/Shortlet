@@ -1,7 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react";
-import { testSupabaseConnection, fetchPublicListings, fetchFeatureCatalogue, fetchSystemConfig, subscribeToPublicListings } from "@/lib/supabase/client";
+import {
+  isSupabaseConfigured,
+  testSupabaseConnection,
+  fetchPublicListings,
+  fetchFeatureCatalogue,
+  fetchSystemConfig,
+  subscribeToPublicListings,
+} from "@/lib/supabase/client";
 import {
   INITIAL_AUDIT_LOGS,
   INITIAL_BOOKINGS,
@@ -248,7 +255,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
 
   // Restore the server-issued session; the session cookie is HttpOnly.
   useEffect(() => {
-    void testSupabaseConnection();
+    if (isSupabaseConfigured()) {
+      void testSupabaseConnection();
+    }
     let active = true;
     void (async () => {
       try {
@@ -293,12 +302,26 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     []
   );
 
-  // Hydrate approved public listings from Supabase
+  // Hydrate approved public listings from Supabase when configured, else via server API
   useEffect(() => {
     let active = true;
-    let channel: ReturnType<typeof subscribeToPublicListings> | null = null;
+    let channel: ReturnType<typeof subscribeToPublicListings> = null;
 
     void (async () => {
+      if (!isSupabaseConfigured()) {
+        try {
+          const response = await fetch("/api/listings/public", { cache: "no-store" });
+          if (!response.ok) return;
+          const payload = (await response.json()) as { listings?: PublicListing[] };
+          if (active && Array.isArray(payload.listings) && payload.listings.length > 0) {
+            setServerPublicListings(payload.listings);
+          }
+        } catch (error) {
+          console.warn("Unable to fetch public listings:", error);
+        }
+        return;
+      }
+
       try {
         // Initial fetch
         const listings = await fetchPublicListings();
@@ -313,7 +336,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           }
         });
       } catch (error) {
-        console.error("Failed to fetch public listings from Supabase:", error);
+        console.warn("Failed to fetch public listings from Supabase:", error);
       }
     })();
 
@@ -325,8 +348,10 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     };
   }, []);
 
-  // Load feature catalogue and system config from Supabase on mount
+  // Load feature catalogue and system config from Supabase on mount when configured
   useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+
     let active = true;
 
     void (async () => {
@@ -345,7 +370,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           }
         }
       } catch (error) {
-        console.error("Failed to fetch catalogue/config from Supabase:", error);
+        console.warn("Failed to fetch catalogue/config from Supabase:", error);
       }
     })();
 

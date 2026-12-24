@@ -13,11 +13,18 @@ import type {
 
 let supabaseInstance: SupabaseClient | null = null;
 
+export function isSupabaseConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()
+  );
+}
+
 export function getSupabaseClient(): SupabaseClient {
   if (supabaseInstance) return supabaseInstance;
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error("Supabase credentials not configured");
@@ -42,6 +49,8 @@ export function getSupabaseClient(): SupabaseClient {
  * Fetch all public listings (approved only)
  */
 export async function fetchPublicListings(): Promise<PublicListing[]> {
+  if (!isSupabaseConfigured()) return [];
+
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("public_listings")
@@ -50,7 +59,7 @@ export async function fetchPublicListings(): Promise<PublicListing[]> {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("Error fetching public listings:", error);
+    console.warn("Error fetching public listings:", error);
     return [];
   }
 
@@ -88,7 +97,9 @@ export async function fetchPublicListings(): Promise<PublicListing[]> {
  */
 export function subscribeToPublicListings(
   callback: (listings: PublicListing[]) => void
-): RealtimeChannel {
+): RealtimeChannel | null {
+  if (!isSupabaseConfigured()) return null;
+
   const supabase = getSupabaseClient();
   
   const channel = supabase
@@ -114,6 +125,8 @@ export function subscribeToPublicListings(
  * Fetch feature catalogue
  */
 export async function fetchFeatureCatalogue(): Promise<FeatureCatalogueItem[]> {
+  if (!isSupabaseConfigured()) return [];
+
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("feature_catalogue")
@@ -122,7 +135,7 @@ export async function fetchFeatureCatalogue(): Promise<FeatureCatalogueItem[]> {
     .order("sort_order", { ascending: true });
 
   if (error) {
-    console.error("Error fetching feature catalogue:", error);
+    console.warn("Error fetching feature catalogue:", error);
     return [];
   }
 
@@ -141,6 +154,8 @@ export async function fetchFeatureCatalogue(): Promise<FeatureCatalogueItem[]> {
  * Fetch system config
  */
 export async function fetchSystemConfig(): Promise<SystemConfig | null> {
+  if (!isSupabaseConfigured()) return null;
+
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from("system_config")
@@ -149,7 +164,7 @@ export async function fetchSystemConfig(): Promise<SystemConfig | null> {
     .single();
 
   if (error) {
-    console.error("Error fetching system config:", error);
+    console.warn("Error fetching system config:", error);
     return null;
   }
 
@@ -174,6 +189,9 @@ export async function fetchSystemConfig(): Promise<SystemConfig | null> {
  * Test Supabase connection
  */
 export async function testSupabaseConnection(): Promise<{ connected: boolean; error?: string }> {
+  if (!isSupabaseConfigured()) {
+    return { connected: false, error: "Supabase credentials not configured" };
+  }
   try {
     const supabase = getSupabaseClient();
     const { error } = await supabase.from("system_config").select("config_key").limit(1);

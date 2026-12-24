@@ -205,9 +205,9 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
       {/* Mobile Fixed Thumb-Zone Bottom Tab Bar */}
       <nav
         aria-label="Mobile quick navigation"
-        className="glass-header md:hidden fixed bottom-0 inset-x-0 z-40 border-t pb-safe"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 rounded-t-[26px] bg-[#FAF6F0]/95 backdrop-blur-md shadow-[0_-8px_28px_rgba(0,0,0,0.16)] pb-safe"
       >
-        <div className="grid grid-cols-4 h-14 items-center">
+        <div className="grid grid-cols-4 h-16 items-center px-1">
           {mobileTabs.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
@@ -217,13 +217,13 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                 type="button"
                 onClick={() => handleNav(item.id)}
                 className={`relative flex flex-col items-center justify-center min-h-[44px] w-full gap-0.5 transition-colors ${
-                  isActive ? "text-[#111318]" : "text-stone-500"
+                  isActive ? "text-[#B8862B]" : "text-[#4A4640]"
                 }`}
               >
                 <span className="relative">
                   <Icon
-                    className={`w-5 h-5 ${
-                      isActive ? "text-[#9A6B32] stroke-[2.2]" : "text-stone-500"
+                    className={`w-[22px] h-[22px] ${
+                      isActive ? "text-[#B8862B] stroke-[2]" : "text-[#4A4640] stroke-[1.7]"
                     }`}
                   />
                   {item.badgeCount && item.badgeCount > 0 ? (
@@ -233,8 +233,8 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   ) : null}
                 </span>
                 <span
-                  className={`text-[10px] tracking-tight ${
-                    isActive ? "font-semibold text-[#111318]" : "font-medium"
+                  className={`text-[10.5px] tracking-tight ${
+                    isActive ? "font-semibold text-[#B8862B]" : "font-medium text-[#4A4640]"
                   }`}
                 >
                   {item.label}
