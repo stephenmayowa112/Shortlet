@@ -280,108 +280,115 @@ export function MarketplaceView({
           </>
         }
       >
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-6 sm:space-y-7"
+        {/* Top group: left-aligned serif headline, single-line highlights, and warm ivory pill search */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-3xl space-y-6 lg:space-y-7"
+        >
+          <div className="space-y-4">
+            <h1
+              className="font-serif font-medium text-[#F7F3EC] tracking-[-0.025em]"
+              style={{
+                fontSize: "clamp(3.25rem, 6vw, 5.25rem)",
+                lineHeight: "1.03",
+                textShadow: "0 2px 26px rgba(0,0,0,0.42)",
+              }}
             >
-              {/* Minimal Headline */}
-              <div className="space-y-3 sm:space-y-4">
-                <h1
-                  className="font-display font-semibold text-white tracking-tight text-balance mx-auto max-w-3xl"
-                  style={{
-                    fontSize: "clamp(2.25rem, 5.5vw, 4.25rem)",
-                    lineHeight: "1.08",
-                    textShadow: "0 2px 20px rgba(0,0,0,0.35)",
-                  }}
-                >
-                  Verified Shortlets
-                </h1>
-                <ul
-                  aria-label="Platform highlights"
-                  className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-sm sm:text-base font-medium tracking-wide text-white/95 mx-auto max-w-2xl"
-                  style={{ textShadow: "0 1px 12px rgba(0,0,0,0.45)" }}
-                >
-                  {["Verified listings", "Trusted connections", "Safer bookings"].map((label) => (
-                    <li key={label} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                      <Image
-                        src="/images/verified-gold-badge.png"
-                        alt=""
-                        width={18}
-                        height={18}
-                        className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]"
-                      />
-                      <span>{label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              Stay. Explore.
+              <br />
+              Experience.
+            </h1>
 
-              {/* Integrated Search Widget - Desktop */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSearch();
-                }}
-                className="hidden sm:block max-w-4xl mx-auto"
+            <div
+              aria-label="Platform highlights"
+              className="flex items-center gap-2 text-sm md:text-base font-medium text-[#F7F3EC]/95 whitespace-nowrap"
+              style={{
+                letterSpacing: "0.01em",
+                textShadow: "0 1px 12px rgba(0,0,0,0.5)",
+              }}
+            >
+              <Image
+                src="/images/verified-gold-badge.png"
+                alt=""
+                width={20}
+                height={20}
+                className="w-5 h-5 shrink-0 object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+              />
+              <span className="whitespace-nowrap">
+                Verified listings · Trusted connections · Safer bookings
+              </span>
+            </div>
+          </div>
+
+          {/* Warm ivory pill search bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearch();
+            }}
+            className="max-w-2xl"
+          >
+            <div className="h-16 rounded-full bg-[#F5F1EA]/95 backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.28)] pl-6 pr-2.5 flex items-center gap-3.5">
+              <Search className="w-5 h-5 text-[#3B332B] shrink-0" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="search shortlets cars or boats"
+                aria-label="search shortlets cars or boats"
+                className="w-full min-w-0 text-base text-[#3B332B] placeholder:text-[#3B332B]/75 focus:outline-none bg-transparent"
+              />
+              <button
+                type="submit"
+                aria-label="Search listings"
+                className="w-11 h-11 rounded-full bg-[#EFE4D1] hover:bg-[#E5D5BA] text-[#3B2A14] flex items-center justify-center shrink-0 transition-colors"
               >
-                <div className="glass-panel rounded-2xl p-2 flex items-center gap-2">
-                  {/* Category Selector */}
-                  <div
-                    role="tablist"
-                    aria-label="Listing categories"
-                    className="flex items-center gap-1 border-r border-stone-200 pr-2 shrink-0"
-                  >
-                    {(
-                      [
-                        { id: "all", label: "All" },
-                        { id: "apartment", label: "Apartments" },
-                        { id: "car", label: "Cars" },
-                        { id: "boat", label: "Boats" },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={category === tab.id}
-                        onClick={() => setCategory(tab.id)}
-                        className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                          category === tab.id
-                            ? "bg-[#111318] text-white"
-                            : "text-stone-600 hover:bg-stone-100 hover:text-[#111318]"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            </div>
+          </form>
+        </motion.div>
 
-                  {/* Location Input */}
-                  <div className="flex-1 min-w-0 px-3 py-2 flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-stone-400 shrink-0" />
-                    <input
-                      type="text"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      placeholder="Lekki, Ikoyi, VI..."
-                      aria-label="Search area or city"
-                      className="w-full text-sm text-[#111318] placeholder:text-stone-400 focus:outline-none bg-transparent"
-                    />
-                  </div>
-
-                  {/* Search Button */}
-                  <button
-                    type="submit"
-                    className="clay-control px-7 py-2.5 rounded-xl bg-[#9A6B32] hover:bg-[#845926] text-white font-semibold text-sm transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Search
-                  </button>
-                </div>
-              </form>
-
-            </motion.div>
+        {/* Bottom 3 quick-category warm frosted glass pills */}
+        <div className="flex items-center gap-3.5">
+          {(
+            [
+              { id: "apartment", label: "Stays", icon: BedDouble },
+              { id: "car", label: "Luxury Cars", icon: Car },
+              { id: "boat", label: "Boats", icon: Ship },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const isSelected = category === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setCategory(isSelected ? "all" : item.id);
+                  collectionRef.current?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }}
+                className={`min-h-[52px] px-7 rounded-2xl border backdrop-blur-md inline-flex items-center justify-center gap-2.5 text-sm font-medium tracking-tight whitespace-nowrap transition-colors ${
+                  isSelected
+                    ? "bg-[#9A6B32]/85 border-[#E2B45E] text-white"
+                    : "bg-[#2A221B]/55 border-[#E8D7BC]/45 text-[#F7F3EC] hover:bg-[#2A221B]/75"
+                }`}
+              >
+                <Icon
+                  className={`w-[18px] h-[18px] shrink-0 ${
+                    isSelected ? "text-white" : "text-[#E2B45E]"
+                  }`}
+                />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </HeroSlideshow>
 
       {/* Mobile Search & Filters Sheet */}

@@ -137,13 +137,13 @@ export function HeroSlideshow({ children, mobileContent }: HeroSlideshowProps) {
       </div>
 
       {/* Desktop / Tablet Full-Bleed Slideshow Hero (>= sm) */}
-      <div className="hidden sm:flex relative w-full h-[calc(100svh-4rem)] min-h-[540px] max-h-[820px] items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-[#111318]">
+      <div className="hidden sm:flex relative w-full h-[100svh] min-h-[600px] max-h-[900px] flex-col justify-between overflow-hidden bg-[#1A1612]">
+        <div className="absolute inset-0 bg-[#1A1612]">
           {renderSlides("desktop")}
-          <div className="absolute inset-0 z-[3] bg-gradient-to-t from-black/75 via-black/35 to-black/30 pointer-events-none" />
+          <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/60 via-black/20 to-black/60 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 lg:px-8 text-center">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 flex-1 flex flex-col justify-between pt-[clamp(7rem,18svh,11rem)] pb-12 lg:pb-14">
           {children}
         </div>
       </div>
