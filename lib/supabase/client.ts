@@ -97,7 +97,7 @@ export async function fetchPublicListings(): Promise<PublicListing[]> {
  */
 export function subscribeToPublicListings(
   callback: (listings: PublicListing[]) => void
-): RealtimeChannel | null {
+): any | null {
   if (!isSupabaseConfigured()) return null;
 
   const supabase = getSupabaseClient();

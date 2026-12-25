@@ -218,9 +218,11 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             </h4>
             <div className="space-y-3">
               {partnerProfiles.map((p) => (
-                <div
+                <GlassCard
                   key={p.ownerUid}
-                  className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
+                  variant="widget"
+                  float
+                  className="p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -313,7 +315,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                       Suspend
                     </button>
                   </div>
-                </div>
+                </GlassCard>
               ))}
             </div>
           </div>
@@ -326,9 +328,11 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             </h4>
             <div className="space-y-3">
               {privateListings.map((item) => (
-                <div
+                <GlassCard
                   key={item.listingId}
-                  className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
+                  variant="widget"
+                  float
+                  className="p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -445,7 +449,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                       </button>
                     )}
                   </div>
-                </div>
+                </GlassCard>
               ))}
             </div>
           </div>
@@ -456,7 +460,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
       {tab === "staff" && (
         <div className="space-y-8">
           {/* Operational Admin Staff Cap & Controls */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+          <GlassCard variant="3d" className="p-5 space-y-4 glass-glow">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
                 <Users className="w-4 h-4 text-[#9A6B32]" />
@@ -558,10 +562,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 Add Operational Admin
               </button>
             </form>
-          </div>
+          </GlassCard>
 
           {/* Ticket Reassignment Table */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+          <GlassCard variant="widget" className="p-5 space-y-3">
             <h4 className="font-display text-base font-bold text-[#111318]">
               WhatsApp Enquiry Ticket Assignment ({tickets.length})
             </h4>
@@ -602,7 +606,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 </div>
               ))}
             </div>
-          </div>
+          </GlassCard>
         </div>
       )}
 
@@ -611,7 +615,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
         <div className="space-y-6">
           {/* Summary KPI Row */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
+            <GlassCard variant="stat" className="p-4">
               <p className="text-xs text-stone-500">Pending in Paystack Escrow</p>
               <p className="font-mono text-xl font-bold text-[#9A6B32] mt-1 tabular-nums">
                 {formatNairaFromKobo(ledgerSummary.escrowPendingPrincipal)}
@@ -619,8 +623,8 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
               <p className="text-[11px] text-rose-700 font-mono mt-0.5 tabular-nums">
                 Dispute Frozen: {formatNairaFromKobo(ledgerSummary.escrowHeldDispute)}
               </p>
-            </div>
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
+            </GlassCard>
+            <GlassCard variant="stat" className="p-4">
               <p className="text-xs text-stone-500">Ready for Transfer Release</p>
               <p className="font-mono text-xl font-bold text-emerald-700 mt-1 tabular-nums">
                 {formatNairaFromKobo(ledgerSummary.escrowReadyRelease)}
@@ -628,25 +632,25 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
               <p className="text-[11px] text-stone-500 font-mono mt-0.5 tabular-nums">
                 Paid Out: {formatNairaFromKobo(ledgerSummary.paid)}
               </p>
-            </div>
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
+            </GlassCard>
+            <GlassCard variant="stat" className="p-4">
               <p className="text-xs text-stone-500">Caution Liability (Non-Revenue)</p>
               <p className="font-mono text-xl font-bold text-[#111318] mt-1 tabular-nums">
                 {formatNairaFromKobo(ledgerSummary.cautionLiability)}
               </p>
-            </div>
-            <div className="bg-white border border-stone-200 rounded-xl p-4">
+            </GlassCard>
+            <GlassCard variant="stat" className="p-4">
               <p className="text-xs text-stone-500">Internal ₦10k/₦10k/₦10k Split</p>
               <p className="font-mono text-xs text-[#111318] mt-1.5 tabular-nums space-y-0.5">
                 <span className="block">Admin: {formatNairaFromKobo(ledgerSummary.adminAllocation)}</span>
                 <span className="block">Founder: {formatNairaFromKobo(ledgerSummary.founderAllocation)}</span>
                 <span className="block">Ads/Ops: {formatNairaFromKobo(ledgerSummary.adsOpsAllocation)}</span>
               </p>
-            </div>
+            </GlassCard>
           </div>
 
           {/* Paystack Merchant Escrow & Controlled Transfer Governance */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <GlassCard variant="3d" className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 glass-glow">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#111318] flex items-center gap-2">
                 <Wallet className="w-4 h-4 text-[#9A6B32]" />
@@ -668,10 +672,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
               <RefreshCw className={`w-3.5 h-3.5 ${reconciling ? "animate-spin" : ""}`} />
               Run Daily Reconciliation
             </button>
-          </div>
+          </GlassCard>
 
           {/* Partner Escrow & Controlled Payout Release Queue */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+          <GlassCard variant="widget" className="p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
                 <Clock className="w-4 h-4 text-[#9A6B32]" />
@@ -765,10 +769,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                   );
                 })}
             </div>
-          </div>
+          </GlassCard>
 
           {/* Caution Deposit Refund Approvals (FIN-03) */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-3">
+          <GlassCard variant="widget" className="p-5 space-y-3">
             <h4 className="font-display text-base font-bold text-[#111318]">
               Caution Deposit Refund Approvals
             </h4>
@@ -817,14 +821,15 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 )}
               </div>
             ))}
-          </div>
+          </GlassCard>
 
           {/* Full Separated Ledger — Mobile Cards & Desktop Table */}
           <div className="md:hidden space-y-3">
             {ledgerEntries.map((entry) => (
-              <div
+              <GlassCard
                 key={entry.entryId}
-                className="bg-white border border-stone-200 rounded-xl p-4 space-y-2 text-xs"
+                variant="widget"
+                className="p-4 space-y-2 text-xs"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono font-semibold text-[#111318]">
@@ -859,11 +864,11 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                     <span className="font-mono text-[11px] text-stone-500">{entry.entryId}</span>
                   )}
                 </div>
-              </div>
+              </GlassCard>
             ))}
           </div>
 
-          <div className="hidden md:block bg-white border border-stone-200 rounded-xl overflow-x-auto">
+          <GlassCard variant="widget" className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-stone-50 border-b border-stone-200 text-stone-600">
                 <tr>
@@ -912,7 +917,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 ))}
               </tbody>
             </table>
-          </div>
+          </GlassCard>
         </div>
       )}
 
@@ -920,7 +925,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
       {tab === "catalogue" && (
         <div className="space-y-8">
           {/* System Config Editor */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+          <GlassCard variant="3d" className="p-5 space-y-4 glass-shimmer">
             <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
               <Settings className="w-4 h-4 text-[#9A6B32]" />
               Global Platform Configuration (Super Admin Only)
@@ -1011,10 +1016,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 Save Global Configuration
               </button>
             </div>
-          </div>
+          </GlassCard>
 
           {/* Configurable Apartment Feature & Synonym Catalogue (WEB-04) */}
-          <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+          <GlassCard variant="widget" className="p-5 space-y-4">
             <h4 className="font-display text-base font-bold text-[#111318]">
               Apartment Feature & Synonym Catalogue ({featureCatalogue.length})
             </h4>
@@ -1092,13 +1097,13 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 </div>
               ))}
             </div>
-          </div>
+          </GlassCard>
         </div>
       )}
 
       {/* TAB 5: Immutable Append-Only Audit Log (Invariant 5) */}
       {tab === "audit" && (
-        <div className="bg-white border border-stone-200 rounded-xl overflow-hidden">
+        <GlassCard variant="widget" className="overflow-hidden">
           <div className="p-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
             <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
               <ClipboardList className="w-4 h-4 text-[#9A6B32]" />
@@ -1173,7 +1178,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
               </tbody>
             </table>
           </div>
-        </div>
+        </GlassCard>
       )}
 
       {/* TAB 6: Violations & Suspensions */}

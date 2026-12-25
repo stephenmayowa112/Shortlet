@@ -790,7 +790,7 @@ export function ListingDetailModal({
                     </div>
                     <div className="flex justify-between text-stone-700">
                       <span>
-                        Service charge — ₦{formatNairaFromKobo(quoteResult.quote.serviceChargeKobo)}
+                        Service charge
                       </span>
                       <span className="font-mono tabular-nums">
                         {formatNairaFromKobo(quoteResult.quote.serviceChargeKobo)}

@@ -197,13 +197,12 @@ export function CustomerBookingsView({
             </p>
           </div>
           {customerSession && guestSavedIds.length > 0 && (
-            <button
+            <GlassButton
               type="button"
               onClick={mergeGuestSavesIntoVerifiedProfile}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800"
             >
               Merge {guestSavedIds.length} Device Save(s) to Profile
-            </button>
+            </GlassButton>
           )}
         </div>
 
@@ -393,13 +392,13 @@ export function CustomerBookingsView({
                 </p>
               )}
 
-              <button
+              <GlassButton
                 type="submit"
                 disabled={otpBusy}
-                className="w-full h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800 disabled:opacity-50"
+                className="w-full"
               >
                 {otpBusy ? "Sending single-use code..." : "Send Verification Code"}
-              </button>
+              </GlassButton>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-4">
@@ -476,13 +475,12 @@ export function CustomerBookingsView({
                   You have <strong>{guestSavedIds.length}</strong> listing(s) saved locally on this device. Merge them into your verified profile?
                 </p>
               </div>
-              <button
+              <GlassButton
                 type="button"
                 onClick={mergeGuestSavesIntoVerifiedProfile}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800"
               >
                 Consent & Merge Saved Listings
-              </button>
+              </GlassButton>
             </GlassCard>
           )}
 

@@ -275,15 +275,16 @@ export function AdminPortal() {
                 {/* Ticket List */}
                 <div className="lg:col-span-5 space-y-2">
                   {myTickets.map((t) => (
-                    <button
+                    <GlassCard
                       key={t.ticketRef}
-                      type="button"
-                      onClick={() => setSelectedTicketRef(t.ticketRef)}
-                      className={`w-full text-left p-4 rounded-xl border transition-colors ${
+                      variant="widget"
+                      hover
+                      className={`w-full text-left p-4 cursor-pointer transition-all ${
                         selectedTicket?.ticketRef === t.ticketRef
-                          ? "bg-white border-[#111318]"
-                          : "bg-white/70 border-stone-200 hover:border-stone-300"
+                          ? "ring-2 ring-[#111318]"
+                          : ""
                       }`}
+                      onClick={() => setSelectedTicketRef(t.ticketRef)}
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-mono font-semibold text-[#111318]">{t.ticketRef}</span>
@@ -294,12 +295,12 @@ export function AdminPortal() {
                       <p className="text-[11px] font-mono text-stone-500 mt-2">
                         {t.listingId ? `Linked: ${t.listingId}` : "Needs Manual Listing Lookup"}
                       </p>
-                    </button>
+                    </GlassCard>
                   ))}
                 </div>
 
                 {/* Conversation Workspace */}
-                <div className="lg:col-span-7 bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+                <GlassCard variant="default" className="lg:col-span-7 p-5 space-y-4">
                   {selectedTicket ? (
                     <>
                       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-3">
@@ -396,14 +397,15 @@ export function AdminPortal() {
                   ) : (
                     <p className="text-sm text-stone-500">Select an enquiry ticket to inspect.</p>
                   )}
-                </div>
+                </GlassCard>
               </div>
 
               {/* Sandbox Inbound WhatsApp Webhook Tester (MSG-04 Deduplication) */}
-              <form
-                onSubmit={handleSimulateInbound}
-                className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
-              >
+              <GlassCard variant="widget" className="p-5 space-y-3">
+                <form
+                  onSubmit={handleSimulateInbound}
+                  className="space-y-3"
+                >
                 <p className="text-xs font-semibold text-[#111318] flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-[#9A6B32]" />
                   Simulate Inbound Official WhatsApp Webhook (Idempotent Provider Message ID Check)
@@ -446,6 +448,7 @@ export function AdminPortal() {
                   </button>
                 </div>
               </form>
+              </GlassCard>
             </div>
           )}
 
@@ -492,9 +495,11 @@ export function AdminPortal() {
                 const scheduledCheckInIso = computeScheduledCheckInIso(b.startIso, b.category);
 
                 return (
-                  <div
+                  <GlassCard
                     key={b.bookingRef}
-                    className="bg-white border border-stone-200 rounded-xl p-5 space-y-4"
+                    variant="widget"
+                    float
+                    className="p-5 space-y-4"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -611,7 +616,7 @@ export function AdminPortal() {
                         )}
                       </div>
                     )}
-                  </div>
+                  </GlassCard>
                 );
               })}
             </div>
@@ -624,9 +629,11 @@ export function AdminPortal() {
                 Schedule and record live video inspections hosted via approved commercial video links (Google Meet / Zoom). Built-in video calling is excluded from Version 1.
               </p>
               {inspections.map((ins) => (
-                <div
+                <GlassCard
                   key={ins.inspectionRef}
-                  className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
+                  variant="widget"
+                  float
+                  className="p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
@@ -711,7 +718,7 @@ export function AdminPortal() {
                       <Calendar className="w-3.5 h-3.5" /> Mark No-Show
                     </button>
                   </div>
-                </div>
+                </GlassCard>
               ))}
             </div>
           )}
@@ -719,7 +726,7 @@ export function AdminPortal() {
           {/* TAB 4: Operational Admin Structured Property Search (NO legal owner private numbers) */}
           {tab === "search" && (
             <div className="space-y-4">
-              <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+              <GlassCard variant="widget" className="p-5 space-y-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#111318]">
                   <Search className="w-4 h-4 text-[#9A6B32]" />
                   Admin Structured Apartment Search (Same Feature & Synonym Filter Model)
@@ -768,15 +775,17 @@ export function AdminPortal() {
                       );
                     })}
                 </div>
-              </div>
+              </GlassCard>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {apartmentSearchResults.map((apt) => {
                   const opsView = opsListings.find((o) => o.listingId === apt.listingId);
                   return (
-                    <div
+                    <GlassCard
                       key={apt.listingId}
-                      className="bg-white border border-stone-200 rounded-xl p-4 space-y-2"
+                      variant="listing"
+                      hover
+                      className="p-4 space-y-2"
                     >
                       <div className="flex items-start justify-between">
                         <div>
@@ -796,7 +805,7 @@ export function AdminPortal() {
                       <p className="text-[11px] text-stone-500">
                         Exact building ref: {opsView?.exactBuildingNumber ?? "Not disclosed"}
                       </p>
-                    </div>
+                    </GlassCard>
                   );
                 })}
               </div>
@@ -819,9 +828,10 @@ export function AdminPortal() {
               </div>
 
               {reviews.map((rev) => (
-                <div
+                <GlassCard
                   key={rev.reviewId}
-                  className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
+                  variant="widget"
+                  className="p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-mono text-stone-500">
@@ -870,7 +880,7 @@ export function AdminPortal() {
                       </button>
                     </div>
                   </div>
-                </div>
+                </GlassCard>
               ))}
             </div>
           )}
@@ -878,8 +888,9 @@ export function AdminPortal() {
           {/* TAB 6: Support Issues & Escalations (SUP-01) */}
           {tab === "support" && (
             <div className="space-y-6">
-              <form
-                onSubmit={(e) => {
+              <GlassCard variant="widget" className="p-5 space-y-3">
+                <form
+                  onSubmit={(e) => {
                   e.preventDefault();
                   const b = bookings.find((x) => x.bookingRef === issueBookingRef);
                   if (!b || !issueSummary.trim()) return;
@@ -937,12 +948,14 @@ export function AdminPortal() {
                   className="w-full px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
                 />
               </form>
+              </GlassCard>
 
               <div className="space-y-3">
                 {supportIssues.map((iss) => (
-                  <div
+                  <GlassCard
                     key={iss.issueId}
-                    className="bg-white border border-stone-200 rounded-xl p-4 space-y-2.5"
+                    variant="widget"
+                    className="p-4 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-mono text-stone-500">
@@ -990,7 +1003,7 @@ export function AdminPortal() {
                         </button>
                       </div>
                     )}
-                  </div>
+                  </GlassCard>
                 ))}
               </div>
             </div>
@@ -1000,23 +1013,23 @@ export function AdminPortal() {
           {tab === "finance" && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white border border-stone-200 rounded-xl p-5">
+                <GlassCard variant="stat" className="p-5 glass-float">
                   <p className="text-xs text-amber-800 font-semibold">
                     Pending in Escrow (2 PM Check-In / 6h Window)
                   </p>
                   <p className="font-mono text-2xl font-bold text-[#111318] mt-1 tabular-nums">
                     {formatNairaFromKobo(financeTotals.pendingPrincipal)}
                   </p>
-                </div>
-                <div className="bg-white border border-stone-200 rounded-xl p-5">
+                </GlassCard>
+                <GlassCard variant="stat" className="p-5 glass-float">
                   <p className="text-xs text-rose-800 font-semibold">
                     Frozen (Open Dispute)
                   </p>
                   <p className="font-mono text-2xl font-bold text-rose-900 mt-1 tabular-nums">
                     {formatNairaFromKobo(financeTotals.heldDisputePrincipal)}
                   </p>
-                </div>
-                <div className="bg-white border border-stone-200 rounded-xl p-5">
+                </GlassCard>
+                <GlassCard variant="stat" className="p-5 glass-float">
                   <p className="text-xs text-emerald-800 font-semibold">
                     Ready / Released Principal
                   </p>
@@ -1025,8 +1038,8 @@ export function AdminPortal() {
                       financeTotals.readyPrincipal + financeTotals.releasedPrincipal
                     )}
                   </p>
-                </div>
-                <div className="bg-white border border-stone-200 rounded-xl p-5">
+                </GlassCard>
+                <GlassCard variant="stat" className="p-5 glass-float">
                   <p className="text-xs text-stone-500">
                     Service Charges / Held Caution
                   </p>
@@ -1036,7 +1049,7 @@ export function AdminPortal() {
                       Caution: {formatNairaFromKobo(financeTotals.caution)}
                     </span>
                   </p>
-                </div>
+                </GlassCard>
               </div>
               <p className="text-xs text-stone-500">
                 Guest funds remain marked Pending until 2:00 PM WAT automatic check-in and the 6-hour dispute-free window complete. Controlled Paystack Transfer releases and caution refunds require Super Admin authorization.
