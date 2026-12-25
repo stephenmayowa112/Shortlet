@@ -24,6 +24,7 @@ import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import { toCustomerBookingView } from "@/lib/domain/privacy";
 import type { PublicListing, SupportIssue } from "@/lib/types";
 import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
+import ReviewForm from "@/components/reviews/ReviewForm";
 
 interface CustomerBookingsViewProps {
   mode: "saved" | "bookings";
@@ -481,8 +482,7 @@ export function CustomerBookingsView({
               <div className="space-y-4">
                 {myVerifiedBookings.map((bk) => {
                   const alreadyReviewed = reviews.some((r) => r.bookingRef === bk.bookingRef);
-                  const eligibleForReview =
-                    bk.category === "apartment" && bk.status === "completed" && !alreadyReviewed;
+                  const eligibleForReview = bk.status === "completed" && !alreadyReviewed;
 
                   return (
                     <GlassCard
@@ -681,64 +681,23 @@ export function CustomerBookingsView({
                         );
                       })()}
 
-                      {/* Verified Apartment Review Form (REV-01) */}
+                      {/* Review Form - All Categories */}
                       {eligibleForReview && (
                         <div className="pt-3 border-t border-stone-100">
                           {reviewingBookingRef === bk.bookingRef ? (
-                            <form
-                              onSubmit={(e) =>
-                                handleSubmitReview(e, bk.bookingRef, bk.listingId)
-                              }
-                              className="space-y-3 bg-stone-50 p-4 rounded-xl border border-stone-200"
-                            >
-                              <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold text-[#111318]">
-                                  Rate your completed apartment stay (1–5 stars)
-                                </label>
-                                <div className="flex items-center gap-1">
-                                  {[1, 2, 3, 4, 5].map((star) => (
-                                    <button
-                                      key={star}
-                                      type="button"
-                                      onClick={() => setReviewRating(star)}
-                                      className="p-1"
-                                    >
-                                      <Star
-                                        className={`w-5 h-5 ${
-                                          star <= reviewRating
-                                            ? "fill-amber-500 text-amber-500"
-                                            : "text-stone-300"
-                                        }`}
-                                      />
-                                    </button>
-                                  ))}
-                                </div>
-                              </div>
-                              <textarea
-                                required
-                                minLength={8}
-                                rows={3}
-                                value={reviewComment}
-                                onChange={(e) => setReviewComment(e.target.value)}
-                                placeholder="Share an honest review of the apartment, accuracy of inspection, and check-in..."
-                                className="w-full p-3 text-sm rounded-lg border border-stone-300 bg-white"
+                            <div className="space-y-3">
+                              <ReviewForm
+                                bookingId={bk.bookingRef}
+                                listingId={bk.listingId}
+                                listingCategory={bk.category as 'apartments' | 'cars' | 'boats'}
+                                listingTitle={bk.listingTitle}
+                                onSuccess={() => {
+                                  setReviewingBookingRef(null);
+                                  notify("Review submitted successfully! It will be visible after admin approval.");
+                                }}
+                                onCancel={() => setReviewingBookingRef(null)}
                               />
-                              <div className="flex gap-2 justify-end">
-                                <button
-                                  type="button"
-                                  onClick={() => setReviewingBookingRef(null)}
-                                  className="px-3 py-1.5 text-xs font-medium text-stone-600"
-                                >
-                                  Cancel
-                                </button>
-                                <button
-                                  type="submit"
-                                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white"
-                                >
-                                  Submit Verified Review
-                                </button>
-                              </div>
-                            </form>
+                            </div>
                           ) : (
                             <button
                               type="button"
@@ -746,16 +705,16 @@ export function CustomerBookingsView({
                               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9A6B32] hover:underline"
                             >
                               <Star className="w-4 h-4" />
-                              Leave a Verified Apartment Review
+                              Leave a Review
                             </button>
                           )}
                         </div>
                       )}
 
-                      {alreadyReviewed && bk.category === "apartment" && (
+                      {alreadyReviewed && (
                         <p className="text-xs text-emerald-800 inline-flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          Verified review submitted for this booking.
+                          Review submitted for this booking.
                         </p>
                       )}
                     </GlassCard>

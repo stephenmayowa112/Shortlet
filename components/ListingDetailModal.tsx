@@ -29,6 +29,7 @@ import type {
   PublicListing,
 } from "@/lib/types";
 import { BookingCalendar } from "@/components/BookingCalendar";
+import ReviewList from "@/components/reviews/ReviewList";
 
 interface ListingDetailModalProps {
   listing: PublicListing;
@@ -199,13 +200,6 @@ export function ListingDetailModal({
     selectedFeatureIds,
     systemConfig.officialWhatsAppNumber,
   ]);
-
-  const approvedApartmentReviews = useMemo(() => {
-    if (listing.category !== "apartment") return [];
-    return reviews.filter(
-      (r) => r.listingId === listing.listingId && r.moderationStatus === "approved"
-    );
-  }, [listing.category, listing.listingId, reviews]);
 
   const handleLogSimulatedWhatsAppEnquiry = () => {
     recordInboundEnquiry({
@@ -583,50 +577,13 @@ export function ListingDetailModal({
               </div>
             )}
 
-            {/* Verified Apartment Reviews ONLY (REV-01: Cars & Boats have no reviews in V1) */}
-            {listing.category === "apartment" && (
-              <div className="space-y-4 pt-4 border-t border-stone-200">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-display text-lg font-semibold text-[#111318]">
-                    Verified Guest Reviews
-                  </h3>
-                  {typeof listing.averageRating === "number" && (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-mono tabular-nums font-semibold text-[#111318]">
-                      <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-                      {listing.averageRating.toFixed(1)} ({approvedApartmentReviews.length})
-                    </span>
-                  )}
-                </div>
-
-                {approvedApartmentReviews.length === 0 ? (
-                  <p className="text-sm text-stone-500">
-                    No guest reviews yet. Only customers with a completed apartment stay may leave a review.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {approvedApartmentReviews.map((rev) => (
-                      <div
-                        key={rev.reviewId}
-                        className="bg-white border border-stone-200 rounded-xl p-4 space-y-1.5"
-                      >
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#111318]">
-                            {rev.authorDisplayName} · Verified Stay
-                          </span>
-                          <span className="font-mono tabular-nums text-amber-600">
-                            {"★".repeat(rev.rating)}
-                            {"☆".repeat(5 - rev.rating)}
-                          </span>
-                        </div>
-                        <p className="text-sm text-stone-700 leading-relaxed">
-                          {rev.comment}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+            {/* Reviews Section - All Categories (Apartments, Cars, Boats) */}
+            <div className="space-y-4 pt-4 border-t border-stone-200">
+              <h3 className="font-display text-lg font-semibold text-[#111318]">
+                Customer Reviews
+              </h3>
+              <ReviewList listingId={listing.listingId} category={listing.category} />
+            </div>
           </div>
 
           {/* Right Column: Contiguous Quote, WhatsApp Context Link, Inspection & Paystack Checkout */}
