@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Mail, Phone } from "lucide-react";
 import type { AppView } from "@/components/Navbar";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 
@@ -59,9 +59,9 @@ const SOCIAL_LINKS: Array<{
 ];
 
 export function Footer({ onNavigate }: FooterProps) {
-  const { systemConfig } = useMarketplace();
-  const digits = systemConfig.officialWhatsAppNumber.replace(/\D/g, "") || "2348090001234";
-  const officialWaUrl = `https://wa.me/${digits}?text=${encodeURIComponent(
+  // Use official contact number for WhatsApp
+  const whatsappNumber = "2347078514349"; // +234 707 851 4349
+  const officialWaUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
     "Hello Shortlet Connect, I would like to enquire about a verified apartment, car, or boat."
   )}`;
 
@@ -84,6 +84,29 @@ export function Footer({ onNavigate }: FooterProps) {
           <p className="max-w-md leading-relaxed text-stone-300/85">
             Verified shortlets, chauffeur cars, and lagoon yachts<span className="hidden sm:inline"> — live video inspection before payment and upfront Naira pricing</span>.
           </p>
+          
+          {/* Contact Information */}
+          <div className="space-y-2 pt-2">
+            <div className="flex items-center gap-2 text-stone-300/90">
+              <Mail className="w-4 h-4 text-[#E2B45E] shrink-0" />
+              <a 
+                href="mailto:connectshortlet@gmail.com"
+                className="hover:text-[#E2B45E] transition-colors"
+              >
+                connectshortlet@gmail.com
+              </a>
+            </div>
+            <div className="flex items-center gap-2 text-stone-300/90">
+              <Phone className="w-4 h-4 text-[#E2B45E] shrink-0" />
+              <a 
+                href="tel:+2347078514349"
+                className="hover:text-[#E2B45E] transition-colors"
+              >
+                +234 707 851 4349
+              </a>
+            </div>
+          </div>
+          
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <a
               href={officialWaUrl}
