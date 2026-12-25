@@ -28,6 +28,7 @@ import type {
   CarSpecs,
   PublicListing,
 } from "@/lib/types";
+import { BookingCalendar } from "@/components/BookingCalendar";
 
 interface ListingDetailModalProps {
   listing: PublicListing;
@@ -652,6 +653,9 @@ export function ListingDetailModal({
                 )}
               </div>
 
+              {/* Booking Calendar - Shows availability for all categories */}
+              <BookingCalendar listingId={listing.listingId} />
+
               {/* Date / Duration Controls */}
               {listing.category === "apartment" && (
                 <div className="grid grid-cols-2 gap-3">
@@ -786,7 +790,7 @@ export function ListingDetailModal({
                     </div>
                     <div className="flex justify-between text-stone-700">
                       <span>
-                        Service charge ({quoteResult.quote.chargeableUnits} × ₦30,000)
+                        Service charge — ₦{formatNairaFromKobo(quoteResult.quote.serviceChargeKobo)}
                       </span>
                       <span className="font-mono tabular-nums">
                         {formatNairaFromKobo(quoteResult.quote.serviceChargeKobo)}

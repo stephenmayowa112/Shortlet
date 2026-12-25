@@ -26,6 +26,7 @@ import {
 } from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type { FeatureGroup, LedgerEntry } from "@/lib/types";
+import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
 
 type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes";
 

@@ -23,6 +23,7 @@ import {
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import { toCustomerBookingView } from "@/lib/domain/privacy";
 import type { PublicListing, SupportIssue } from "@/lib/types";
+import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
 
 interface CustomerBookingsViewProps {
   mode: "saved" | "bookings";
@@ -207,7 +208,7 @@ export function CustomerBookingsView({
         </div>
 
         {savedListingObjects.length === 0 ? (
-          <div className="bg-white border border-stone-200 rounded-xl p-12 text-center space-y-3">
+          <GlassCard variant="widget" className="p-12 text-center space-y-3">
             <Heart className="w-7 h-7 text-stone-400 mx-auto" />
             <h2 className="font-display text-lg font-semibold text-[#111318]">
               No saved listings yet
@@ -215,13 +216,15 @@ export function CustomerBookingsView({
             <p className="text-sm text-stone-600 max-w-md mx-auto">
               Tap the heart icon on any apartment, car, or boat to keep it here for quick comparison.
             </p>
-          </div>
+          </GlassCard>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {savedListingObjects.map((listing) => (
-              <div
+              <GlassCard
                 key={listing.listingId}
-                className="bg-white border border-stone-200 rounded-xl overflow-hidden flex flex-col"
+                variant="listing"
+                float
+                className="overflow-hidden flex flex-col"
               >
                 <div className="relative aspect-[4/3] bg-stone-200">
                   <button
@@ -281,7 +284,7 @@ export function CustomerBookingsView({
                     </button>
                   </div>
                 </div>
-              </div>
+              </GlassCard>
             ))}
           </div>
         )}
@@ -314,7 +317,7 @@ export function CustomerBookingsView({
       </div>
 
       {!customerSession ? (
-        <div className="max-w-lg mx-auto bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 space-y-6">
+        <GlassCard variant="3d" className="max-w-lg mx-auto p-6 sm:p-8 space-y-6 glass-glow">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9A6B32]">
               <KeyRound className="w-4 h-4" />
@@ -461,12 +464,12 @@ export function CustomerBookingsView({
               </div>
             </form>
           )}
-        </div>
+        </GlassCard>
       ) : (
         <div className="space-y-8">
           {/* Consent Merge Banner for Device Guest Saves (CUST-03) */}
           {guestSavedIds.length > 0 && (
-            <div className="bg-white border border-stone-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+            <GlassCard variant="widget" className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Shield className="w-5 h-5 text-[#9A6B32] shrink-0" />
                 <p className="text-sm text-stone-700">
@@ -480,7 +483,7 @@ export function CustomerBookingsView({
               >
                 Consent & Merge Saved Listings
               </button>
-            </div>
+            </GlassCard>
           )}
 
           {/* Bookings & Receipts List */}
@@ -490,9 +493,9 @@ export function CustomerBookingsView({
             </h2>
 
             {myVerifiedBookings.length === 0 ? (
-              <div className="bg-white border border-stone-200 rounded-xl p-8 text-sm text-stone-600">
+              <GlassCard variant="widget" className="p-8 text-sm text-stone-600">
                 No bookings are linked to <span className="font-mono">{customerSession.contact}</span> yet.
-              </div>
+              </GlassCard>
             ) : (
               <div className="space-y-4">
                 {myVerifiedBookings.map((bk) => {
@@ -501,9 +504,11 @@ export function CustomerBookingsView({
                     bk.category === "apartment" && bk.status === "completed" && !alreadyReviewed;
 
                   return (
-                    <div
+                    <GlassCard
                       key={bk.bookingRef}
-                      className="bg-white border border-stone-200 rounded-xl p-5 sm:p-6 space-y-4"
+                      variant="widget"
+                      float
+                      className="p-5 sm:p-6 space-y-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-4">
                         <div>
@@ -773,7 +778,7 @@ export function CustomerBookingsView({
                           Verified review submitted for this booking.
                         </p>
                       )}
-                    </div>
+                    </GlassCard>
                   );
                 })}
               </div>

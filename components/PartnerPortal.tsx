@@ -28,6 +28,7 @@ import type {
   PrivateListingRecord,
   RentalBasis,
 } from "@/lib/types";
+import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
 
 type PartnerTab = "listings" | "submit" | "register";
 
@@ -580,7 +581,7 @@ export function PartnerPortal() {
 
           {/* Integrated Virtual Escrow Wallet Summary */}
           {walletSummary && (
-            <div className="bg-white border border-stone-200 rounded-xl p-5 space-y-4">
+            <GlassCard variant="widget" glow className="p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
@@ -597,40 +598,40 @@ export function PartnerPortal() {
               </div>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                <div className="p-3.5 rounded-lg bg-[#F8F7F4] border border-stone-200">
+                <GlassCard variant="stat" className="p-3.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" /> Pending (Escrow)
                   </p>
                   <p className="font-mono text-lg font-bold text-[#111318] mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.pendingKobo)}
                   </p>
-                </div>
-                <div className="p-3.5 rounded-lg bg-rose-50/60 border border-rose-200">
+                </GlassCard>
+                <GlassCard variant="stat" className="p-3.5 bg-rose-50/60 border-rose-200">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-800">
                     Frozen (Open Dispute)
                   </p>
                   <p className="font-mono text-lg font-bold text-rose-900 mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.heldDisputeKobo)}
                   </p>
-                </div>
-                <div className="p-3.5 rounded-lg bg-emerald-50/60 border border-emerald-200">
+                </GlassCard>
+                <GlassCard variant="stat" className="p-3.5 bg-emerald-50/60 border-emerald-200">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
                     Ready for Release
                   </p>
                   <p className="font-mono text-lg font-bold text-emerald-900 mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.availableForPayoutKobo)}
                   </p>
-                </div>
-                <div className="p-3.5 rounded-lg bg-white border border-stone-200">
+                </GlassCard>
+                <GlassCard variant="stat" className="p-3.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
                     Paid Out (Transferred)
                   </p>
                   <p className="font-mono text-lg font-bold text-[#111318] mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.paidOutKobo)}
                   </p>
-                </div>
+                </GlassCard>
               </div>
-            </div>
+            </GlassCard>
           )}
 
           <div>
@@ -638,15 +639,17 @@ export function PartnerPortal() {
               Submitted Listings — {activePartner?.displayAttribution}
             </h3>
             {myListings.length === 0 ? (
-              <div className="bg-white border border-stone-200 rounded-xl p-8 text-center text-sm text-stone-600">
+              <GlassCard variant="widget" className="p-8 text-center text-sm text-stone-600">
                 No listings submitted under this partner account yet.
-              </div>
+              </GlassCard>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {myListings.map((item) => (
-                  <div
+                  <GlassCard
                     key={item.listingId}
-                    className="bg-white border border-stone-200 rounded-xl p-5 space-y-3"
+                    variant="widget"
+                    float
+                    className="p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -690,7 +693,7 @@ export function PartnerPortal() {
                       {item.propertyManagerPhone ? "provided privately" : "omitted (optional)"} · Exact building number{" "}
                       {item.exactBuildingNumber ? "held privately" : "omitted (optional)"}
                     </p>
-                  </div>
+                  </GlassCard>
                 ))}
               </div>
             )}
