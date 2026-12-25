@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono, Playfair_Display } from "ne
 import { getCanonicalAppUrl } from "@/lib/config/env";
 import { generateLocalBusinessSchema } from "@/lib/seo/structured-data";
 import "./globals.css";
+import "../styles/glassmorphism.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
