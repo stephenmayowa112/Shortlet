@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, DM_Sans, JetBrains_Mono, Playfair_Display } from "next/font/google";
 import { getCanonicalAppUrl } from "@/lib/config/env";
 import { generateLocalBusinessSchema } from "@/lib/seo/structured-data";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import "./globals.css";
 import "../styles/glassmorphism.css";
 
@@ -141,6 +142,7 @@ export default function RootLayout({
         className="font-sans bg-[#F8F7F4] text-[#111318] antialiased selection:bg-[#9A6B32]/20 selection:text-[#111318]"
       >
         {children}
+        <FloatingWhatsApp />
       </body>
     </html>
   );

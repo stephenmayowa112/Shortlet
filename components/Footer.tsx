@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MessageCircle, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import type { AppView } from "@/components/Navbar";
 import { useMarketplace } from "@/components/MarketplaceProvider";
 
@@ -59,12 +59,6 @@ const SOCIAL_LINKS: Array<{
 ];
 
 export function Footer({ onNavigate }: FooterProps) {
-  // Use official contact number for WhatsApp
-  const whatsappNumber = "2347078514349"; // +234 707 851 4349
-  const officialWaUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    "Hello Shortlet Connect, I would like to enquire about a verified apartment, car, or boat."
-  )}`;
-
   return (
     <footer className="mt-20 bg-[#161412] text-stone-400 border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
@@ -108,16 +102,6 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
           
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <a
-              href={officialWaUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-4 min-h-[40px] text-xs font-semibold rounded-lg bg-[#F5F1EA] text-[#161412] hover:bg-[#EFE4D1] transition-colors"
-            >
-              <MessageCircle className="w-3.5 h-3.5 text-[#9A6B32]" />
-              Chat Official WhatsApp Desk
-            </a>
-
             <div className="flex items-center gap-2" aria-label="Social media">
               {SOCIAL_LINKS.map((item) =>
                 item.href ? (
