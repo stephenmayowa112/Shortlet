@@ -75,7 +75,7 @@ export async function GET() {
         "2_quote_calculation": {
           success: true,
           quote: {
-            rentalKobo: quote.rentalKobo,
+            rentalPrincipalKobo: quote.rentalPrincipalKobo,
             serviceChargeKobo: quote.serviceChargeKobo,
             cautionFeeKobo: quote.cautionFeeKobo,
             customerTotalKobo: quote.customerTotalKobo,
