@@ -230,7 +230,7 @@ export function MarketplaceView({
                       ? "Luxury Cars"
                       : category === "boat"
                       ? "Boats"
-                      : "Search stays, cars and boats"}
+                      : "Search stays, cars & boats"}
                     {location ? ` · ${location}` : ""}
                   </span>
                 </div>
@@ -337,8 +337,8 @@ export function MarketplaceView({
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="Search stays, cars and boats"
-                aria-label="Search stays, cars and boats"
+                placeholder="Search stays, cars & boats"
+                aria-label="Search stays, cars & boats"
                 className="w-full min-w-0 text-base text-[#3B332B] placeholder:text-[#3B332B]/75 focus:outline-none bg-transparent"
               />
               <button
