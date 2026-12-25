@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient, type SupabaseClient, type RealtimeChannel } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type {
   PublicListing,
   PrivateListingRecord,

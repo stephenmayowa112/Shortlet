@@ -23,6 +23,7 @@ import { filterPublicListings } from "@/lib/domain/search";
 import { formatNairaFromKobo } from "@/lib/domain/pricing";
 import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { TrustSection } from "@/components/TrustSection";
+import { GlassCard, GlassButton, GlassInput, GlassBadge, GlassSearchBar } from "@/components/ui/GlassCard";
 import type {
   ApartmentSpecs,
   BoatSpecs,
@@ -391,7 +392,7 @@ export function MarketplaceView({
         </div>
       </HeroSlideshow>
 
-      {/* Mobile Search & Filters Sheet */}
+      {/* Mobile Search & Filters Sheet - Glass Morphism */}
       {mobileSearchExpanded && (
         <div
           className="sm:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end justify-center"
@@ -399,20 +400,20 @@ export function MarketplaceView({
           aria-modal="true"
           aria-label="Search and filters"
         >
-          <div className="w-full max-h-[88vh] overflow-y-auto bg-white rounded-t-2xl p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-stone-200">
-              <span className="text-sm font-semibold text-[#111318]">
+          <GlassCard variant="dark" className="w-full max-h-[88vh] overflow-y-auto rounded-t-2xl space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <span className="text-sm font-semibold text-white">
                 Search &amp; Filters
               </span>
-              <button
-                type="button"
+              <GlassButton
+                variant="default"
                 onClick={() => setMobileSearchExpanded(false)}
                 aria-label="Close search and filters"
-                className="inline-flex items-center gap-1 text-xs font-medium text-stone-600 hover:text-[#111318] px-2 py-1.5 rounded-md"
+                className="inline-flex items-center gap-1 text-xs"
               >
                 <X className="w-4 h-4" />
                 Close
-              </button>
+              </GlassButton>
             </div>
 
             <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-lg overflow-x-auto no-scrollbar">
@@ -571,26 +572,26 @@ export function MarketplaceView({
             )}
 
             <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
+              <GlassButton
+                variant="default"
                 onClick={clearAllFilters}
-                className="px-4 h-11 rounded-lg border border-stone-200 text-sm font-medium text-stone-700 hover:bg-stone-50"
+                className="px-4 h-11"
               >
                 Reset
-              </button>
-              <button
-                type="button"
+              </GlassButton>
+              <GlassButton
+                variant="primary"
                 onClick={handleSearch}
-                className="flex-1 h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800 transition-colors"
+                className="flex-1 h-11"
               >
                 Show {filteredListings.length} Listing{filteredListings.length === 1 ? "" : "s"}
-              </button>
+              </GlassButton>
             </div>
-          </div>
+          </GlassCard>
         </div>
       )}
 
-      {/* 2. Photo-Led Services Strip (WEB-01) */}
+      {/* 2. Photo-Led Services Strip (WEB-01) - Glass Morphism */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -629,20 +630,16 @@ export function MarketplaceView({
           ].map((item) => {
             const isSelected = category === item.cat;
             return (
-              <button
+              <GlassCard
                 key={item.cat}
-                type="button"
+                variant={isSelected ? "gold" : "3d"}
+                className="group text-left overflow-hidden transition-all duration-200 hover:-translate-y-0.5 flex flex-col cursor-pointer glass-float"
                 onClick={() => {
                   setCategory(isSelected ? "all" : item.cat);
                   collectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className={`group text-left rounded-2xl overflow-hidden border transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5 flex flex-col ${
-                  isSelected
-                    ? "bg-[#111318] text-white border-[#111318]"
-                    : "bg-white text-[#111318] border-stone-200 hover:border-stone-300"
-                }`}
               >
-                <div className="relative aspect-[4/3] w-full bg-stone-200 overflow-hidden">
+                <div className="relative aspect-[4/3] w-full bg-gradient-to-br from-stone-200 to-stone-300 overflow-hidden">
                   <Image
                     src={item.image}
                     alt={item.alt}
@@ -656,24 +653,18 @@ export function MarketplaceView({
                     <h3 className="font-display text-base sm:text-lg font-semibold leading-snug">
                       {item.title}
                     </h3>
-                    <p
-                      className={`text-xs sm:text-sm leading-relaxed ${
-                        isSelected ? "text-stone-300" : "text-stone-600"
-                      }`}
-                    >
+                    <p className="text-xs sm:text-sm leading-relaxed opacity-80">
                       {item.subtitle}
                     </p>
                   </div>
-                  <div
-                    className={`inline-flex items-center gap-1.5 text-sm font-medium shrink-0 ${
-                      isSelected ? "text-[#D4A259]" : "text-[#9A6B32]"
-                    }`}
-                  >
+                  <div className={`inline-flex items-center gap-1.5 text-sm font-medium shrink-0 ${
+                      isSelected ? "text-amber-400" : "text-blue-400"
+                    }`}>
                     <span className="hidden sm:inline">Explore</span>
                     <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </div>
                 </div>
-              </button>
+              </GlassCard>
             );
           })}
         </div>
@@ -784,8 +775,8 @@ export function MarketplaceView({
           </div>
         </div>
 
-        {/* Compact Desktop Refine Bar */}
-        <div className="hidden sm:block bg-white border border-stone-200/90 rounded-xl p-3 space-y-3">
+        {/* Compact Desktop Refine Bar - Glass Morphism */}
+        <GlassCard variant="default" className="hidden sm:block space-y-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="flex-1 min-w-[200px] relative">
               <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -914,24 +905,24 @@ export function MarketplaceView({
               </div>
             </div>
           )}
-        </div>
+        </GlassCard>
 
         {filteredListings.length === 0 ? (
-          <div className="bg-white border border-stone-200 rounded-xl p-10 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#111318]">
+          <GlassCard variant="default" className="p-10 text-center space-y-3">
+            <p className="font-display text-lg font-semibold text-white">
               No listings match those exact filters
             </p>
-            <p className="text-sm text-stone-600 max-w-md mx-auto">
+            <p className="text-sm text-white/70 max-w-md mx-auto">
               Try removing a filter or searching another area.
             </p>
-            <button
-              type="button"
+            <GlassButton
+              variant="primary"
               onClick={clearAllFilters}
-              className="mt-2 inline-flex items-center px-4 py-2 text-sm font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800"
+              className="mt-2"
             >
               Show All Listings
-            </button>
-          </div>
+            </GlassButton>
+          </GlassCard>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {filteredListings.map((listing) => {
@@ -976,10 +967,13 @@ export function MarketplaceView({
                 .join(" · ");
 
               return (
-                <article
+                <GlassCard
                   key={listing.listingId}
-                  className="clay-surface clay-card group rounded-2xl overflow-hidden flex flex-col"
+                  variant="listing"
+                  className="group overflow-hidden flex flex-col glass-float"
                 >
+                  {/* Wrapped as article for semantic HTML */}
+                  <div className="contents">
                   {/* 4:3 Watermarked Photography */}
                   <div className="relative aspect-[4/3] bg-stone-200 overflow-hidden">
                     <button
@@ -1075,16 +1069,17 @@ export function MarketplaceView({
                       </div>
                     </div>
                   </div>
-                </article>
+                  </div>
+                </GlassCard>
               );
             })}
           </div>
         )}
       </section>
 
-      {/* 6. Managed Trust & Hospitality Standards */}
+      {/* 6. Managed Trust & Hospitality Standards - Glass Morphism */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="clay-surface rounded-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+        <GlassCard variant="3d" className="overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch glass-glow">
           <div className="relative aspect-[4/3] lg:aspect-auto lg:col-span-5 lg:h-full min-h-[280px] bg-stone-200">
             <Image
               src="/images/service_live_inspection.jpg"
@@ -1132,7 +1127,7 @@ export function MarketplaceView({
               </p>
             </div>
           </div>
-        </div>
+        </GlassCard>
       </section>
     </div>
   );
