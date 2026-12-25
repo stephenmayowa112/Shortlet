@@ -531,6 +531,56 @@ export interface FAQ {
   updatedAt: string;
 }
 
+// Review System
+export type ReviewModerationStatus = "pending" | "published" | "removed";
+
+export interface Review {
+  reviewId: string;
+  bookingRef: string;
+  listingId: string;
+  listingCategory: ListingCategory;
+  customerName: string;
+  customerContact: string;
+  rating: number; // 1-5
+  comment: string;
+  moderationStatus: ReviewModerationStatus;
+  moderationReason?: string;
+  moderatedBy?: string;
+  moderatedAt?: string;
+  helpfulCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PartnerResponse {
+  responseId: string;
+  reviewId: string;
+  partnerUid: string;
+  responseText: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReviewHelpfulVote {
+  voteId: string;
+  reviewId: string;
+  voterContact: string;
+  createdAt: string;
+}
+
+export interface ReviewImage {
+  imageId: string;
+  reviewId: string;
+  imageUrl: string;
+  uploadedAt: string;
+}
+
+export interface ReviewWithDetails extends Review {
+  partnerResponse?: PartnerResponse;
+  images: ReviewImage[];
+  hasVoted?: boolean; // Current user has voted helpful
+}
+
 export type DisputeResolution =
   | "guest_favor_full_refund"
   | "guest_favor_partial_refund"
