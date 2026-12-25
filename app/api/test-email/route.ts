@@ -40,7 +40,7 @@ export async function GET(request: Request) {
           startIso: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
           endIso: new Date(Date.now() + 9 * 24 * 60 * 60 * 1000).toISOString(),
           units: 2,
-          status: "payment_confirmed",
+          status: "confirmed",
           rentalPrincipalKobo: 170000000,
           serviceChargeKobo: 6000000,
           cautionFeeKobo: 10000000,
