@@ -1,5 +1,7 @@
 export type ListingCategory = "apartment" | "car" | "boat";
 
+export type FAQCategory = "clients" | "agents_hosts" | "general";
+
 export type UserRole =
   | "guest"
   | "customer"
@@ -514,6 +516,20 @@ export type DisputeStatus =
   | "resolved"
   | "escalated"
   | "closed";
+
+// FAQ System
+export interface FAQ {
+  faqId: string;
+  category: FAQCategory;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  active: boolean;
+  createdBy?: string;
+  updatedBy?: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export type DisputeResolution =
   | "guest_favor_full_refund"

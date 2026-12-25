@@ -19,6 +19,7 @@ import { useMarketplace } from "@/components/MarketplaceProvider";
 import ViolationsPanel from "@/components/admin/ViolationsPanel";
 import CompensationPanel from "@/components/admin/CompensationPanel";
 import DisputesPanel from "@/components/admin/DisputesPanel";
+import { FAQManagement } from "@/components/admin/FAQManagement";
 import {
   canReleasePartnerPayout,
   computeScheduledCheckInIso,
@@ -28,7 +29,7 @@ import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type { FeatureGroup, LedgerEntry } from "@/lib/types";
 import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
 
-type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes";
+type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes" | "faqs";
 
 export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string } = {}) {
   const {
@@ -185,6 +186,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             { id: "violations", label: "Violations" },
             { id: "compensation", label: "Compensation" },
             { id: "disputes", label: "Disputes" },
+            { id: "faqs", label: "FAQs" },
             { id: "catalogue", label: "Catalogue" },
             { id: "audit", label: `Audit (${auditLogs.length})` },
           ] as Array<{ id: SuperTab; label: string }>
@@ -1196,6 +1198,12 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
       {tab === "disputes" && (
         <div>
           <DisputesPanel sessionToken={sessionToken} />
+        </div>
+      )}
+
+      {tab === "faqs" && (
+        <div>
+          <FAQManagement />
         </div>
       )}
     </div>
