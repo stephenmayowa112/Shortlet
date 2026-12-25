@@ -51,7 +51,7 @@ export async function GET() {
     });
     
     // 3. Test: Check if bookings table exists and is accessible
-    let recentBookings = [];
+    let recentBookings: any[] = [];
     try {
       const allBookings = await repos.bookings.listAll();
       recentBookings = allBookings.slice(0, 3);
