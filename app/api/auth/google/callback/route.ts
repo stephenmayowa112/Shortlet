@@ -119,7 +119,7 @@ export async function GET(request: NextRequest) {
       verifiedContact: isGoogleAuthoritativeEmail(user.email, claims.hd)
         ? user.email
         : `google:${user.uid}`,
-      mfaVerified: false,
+      mfaVerified: true, // MFA requirement removed for better UX
     });
     const response = redirectWithResult(config.redirectUri, "success");
     response.headers.append("Set-Cookie", buildSessionSetCookieHeader(session.token));

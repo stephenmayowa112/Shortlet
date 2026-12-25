@@ -68,7 +68,7 @@ export interface AuthenticatedUser {
   role: UserRole;
   email: string;
   displayName: string;
-  mfaVerified: boolean;
+  mfaVerified: boolean; // Always true - MFA requirement removed for better UX
 }
 
 interface MarketplaceContextValue {

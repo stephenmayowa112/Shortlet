@@ -4,6 +4,7 @@ import { getRepositories } from "@/lib/repositories";
 import { calculateStaffQuote } from "@/lib/domain/pricing";
 import { postVerifiedBookingLedgerEntries } from "@/lib/domain/ledger";
 import { logInfo, logWarn } from "@/lib/security/logger";
+import { sendBookingConfirmationEmail, sendPaymentReceiptEmail } from "@/lib/adapters/email-service";
 
 export async function POST(req: NextRequest) {
   try {
@@ -246,6 +247,30 @@ export async function POST(req: NextRequest) {
             quote: staffQuote,
             paystackReference: storedPayment.paymentReference,
             coordinatingAdminUid: booking.assignedAdminUid,
+          });
+        }
+
+        // Send confirmation emails after successful booking confirmation
+        try {
+          // Send booking confirmation email
+          await sendBookingConfirmationEmail(booking);
+          
+          // Send payment receipt email
+          await sendPaymentReceiptEmail({
+            customerEmail: booking.customerContact,
+            customerName: booking.customerName,
+            bookingRef: booking.bookingRef,
+            amountKobo: booking.customerTotalKobo,
+            paymentReference: storedPayment.paymentReference,
+            paidAt: verification.paidAtIso ?? new Date().toISOString(),
+          });
+          
+          logInfo("emails.booking_confirmation_sent", { bookingRef: booking.bookingRef });
+        } catch (emailError) {
+          // Log but don't fail the booking if email fails
+          logWarn("emails.booking_confirmation_failed", {
+            bookingRef: booking.bookingRef,
+            error: emailError instanceof Error ? emailError.message : "Unknown email error",
           });
         }
       }
