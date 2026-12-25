@@ -8,6 +8,24 @@
 -- ============================================================================
 
 -- ============================================================================
+-- PRIORITY 0: Create inspections table if it doesn't exist
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS inspections (
+  inspection_id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  listing_id TEXT NOT NULL,
+  customer_name TEXT NOT NULL,
+  customer_contact TEXT NOT NULL,
+  inspection_type TEXT NOT NULL CHECK (inspection_type IN ('physical', 'video')),
+  inspection_status TEXT NOT NULL CHECK (inspection_status IN ('requested', 'scheduled', 'completed', 'cancelled')),
+  scheduled_at TIMESTAMPTZ,
+  completed_at TIMESTAMPTZ,
+  notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
 -- PRIORITY 1: Video Inspection Fee Tracking
 -- ============================================================================
 

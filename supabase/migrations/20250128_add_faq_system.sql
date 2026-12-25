@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS faqs (
   answer TEXT NOT NULL CHECK (char_length(answer) >= 5 AND char_length(answer) <= 2000),
   sort_order INTEGER NOT NULL DEFAULT 0,
   active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_by TEXT REFERENCES users(uid),
-  updated_by TEXT REFERENCES users(uid),
+  created_by TEXT,
+  updated_by TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -65,7 +65,7 @@ CREATE POLICY "Super admins can manage all FAQs"
   USING (
     EXISTS (
       SELECT 1 FROM users 
-      WHERE users.uid = auth.uid() 
+      WHERE users.uid::text = auth.uid()::text
       AND users.role = 'super_admin'
       AND users.status = 'active'
     )
