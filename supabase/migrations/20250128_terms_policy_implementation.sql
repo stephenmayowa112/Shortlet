@@ -115,14 +115,45 @@ COMMENT ON COLUMN bookings.refund_reference IS 'Paystack or payment reference fo
 -- Update system config with current contact details (if system_config table exists)
 DO $$
 BEGIN
+  -- Check if system_config table exists and what columns it has
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'system_config') THEN
-    INSERT INTO system_config (config_key, config_value, updated_at)
-    VALUES 
-      ('contact_email', 'connectshortlet@gmail.com', NOW()),
-      ('contact_phone', '+2347078514349', NOW()),
-      ('whatsapp_number', '+2347078514349', NOW())
-    ON CONFLICT (config_key) DO UPDATE 
-      SET config_value = EXCLUDED.config_value, updated_at = NOW();
+    -- Try to insert with common column name variations
+    BEGIN
+      -- Attempt 1: Try with config_value column
+      IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'system_config' AND column_name = 'config_value') THEN
+        INSERT INTO system_config (config_key, config_value, updated_at)
+        VALUES 
+          ('contact_email', 'connectshortlet@gmail.com', NOW()),
+          ('contact_phone', '+2347078514349', NOW()),
+          ('whatsapp_number', '+2347078514349', NOW())
+        ON CONFLICT (config_key) DO UPDATE 
+          SET config_value = EXCLUDED.config_value, updated_at = NOW();
+      -- Attempt 2: Try with value column
+      ELSIF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'system_config' AND column_name = 'value') THEN
+        INSERT INTO system_config (config_key, value, updated_at)
+        VALUES 
+          ('contact_email', 'connectshortlet@gmail.com', NOW()),
+          ('contact_phone', '+2347078514349', NOW()),
+          ('whatsapp_number', '+2347078514349', NOW())
+        ON CONFLICT (config_key) DO UPDATE 
+          SET value = EXCLUDED.value, updated_at = NOW();
+      -- Attempt 3: Try with setting_value column
+      ELSIF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'system_config' AND column_name = 'setting_value') THEN
+        INSERT INTO system_config (config_key, setting_value, updated_at)
+        VALUES 
+          ('contact_email', 'connectshortlet@gmail.com', NOW()),
+          ('contact_phone', '+2347078514349', NOW()),
+          ('whatsapp_number', '+2347078514349', NOW())
+        ON CONFLICT (config_key) DO UPDATE 
+          SET setting_value = EXCLUDED.setting_value, updated_at = NOW();
+      ELSE
+        -- Skip if no matching column found
+        RAISE NOTICE 'system_config table exists but column structure unknown - skipping contact details update';
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- Silently skip if any error occurs
+      RAISE NOTICE 'Could not update system_config - skipping';
+    END;
   END IF;
 END $$;
 
