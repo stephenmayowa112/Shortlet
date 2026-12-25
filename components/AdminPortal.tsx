@@ -402,7 +402,7 @@ export function AdminPortal() {
                 >
                 <p className="text-xs font-semibold text-[#111318] flex items-center gap-2">
                   <MessageSquare className="w-4 h-4 text-[#9A6B32]" />
-                  Simulate Inbound Official WhatsApp Webhook (Idempotent Provider Message ID Check)
+                  Test Webhook
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <input
@@ -423,7 +423,7 @@ export function AdminPortal() {
                     type="text"
                     value={simProviderMsgId}
                     onChange={(e) => setSimProviderMsgId(e.target.value)}
-                    placeholder="Provider Message ID (reuse to test dedup)"
+                    placeholder="Provider ID"
                     className="px-3 py-2 text-xs font-mono bg-[#F8F7F4] border border-stone-300 rounded-lg"
                   />
                 </div>
@@ -438,7 +438,7 @@ export function AdminPortal() {
                     type="submit"
                     className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 whitespace-nowrap"
                   >
-                    Ingest Webhook Event
+                    Test
                   </button>
                 </div>
               </form>

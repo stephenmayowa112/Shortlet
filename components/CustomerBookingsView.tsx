@@ -205,7 +205,7 @@ export function CustomerBookingsView({
           <GlassCard variant="widget" className="p-12 text-center space-y-3">
             <Heart className="w-7 h-7 text-stone-400 mx-auto" />
             <h2 className="font-display text-lg font-semibold text-[#111318]">
-              No saved listings
+              No saves
             </h2>
           </GlassCard>
         ) : (
@@ -289,7 +289,7 @@ export function CustomerBookingsView({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-5">
         <div>
           <h1 className="font-display text-3xl font-semibold text-[#111318]">
-            My Bookings
+            Bookings
           </h1>
         </div>
         {customerSession && (
@@ -309,11 +309,8 @@ export function CustomerBookingsView({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9A6B32]">
               <KeyRound className="w-4 h-4" />
-              Verify Access
+              Access
             </div>
-            <h2 className="font-display text-xl font-semibold text-[#111318]">
-              Enter email or phone
-            </h2>
           </div>
 
           {!challengeId ? (
@@ -478,7 +475,7 @@ export function CustomerBookingsView({
 
             {myVerifiedBookings.length === 0 ? (
               <GlassCard variant="widget" className="p-8 text-sm text-stone-600">
-                No bookings are linked to <span className="font-mono">{customerSession.contact}</span> yet.
+                No bookings
               </GlassCard>
             ) : (
               <div className="space-y-4">
@@ -517,34 +514,33 @@ export function CustomerBookingsView({
                           <p className="text-xs text-emerald-800 inline-flex items-center gap-1">
                             <Receipt className="w-3.5 h-3.5" />
                             {bk.paymentVerified
-                              ? `Receipt ${bk.paymentReference}`
-                              : "Awaiting verified payment"}
+                              ? `${bk.paymentReference}`
+                              : "Pending"}
                           </p>
                         </div>
                       </div>
 
-                      {/* Transparent Customer Receipt (NEVER exposes internal ₦10k allocations) */}
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
                         <div>
-                          <p className="text-stone-500">Rental Principal</p>
+                          <p className="text-stone-500">Rental</p>
                           <p className="font-mono tabular-nums font-semibold text-[#111318] mt-0.5">
                             {formatNairaFromKobo(bk.rentalPrincipalKobo)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-stone-500">Service Charge</p>
+                          <p className="text-stone-500">Service</p>
                           <p className="font-mono tabular-nums font-semibold text-[#111318] mt-0.5">
                             {formatNairaFromKobo(bk.serviceChargeKobo)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-stone-500">Caution Deposit</p>
+                          <p className="text-stone-500">Deposit</p>
                           <p className="font-mono tabular-nums font-semibold text-[#111318] mt-0.5">
                             {formatNairaFromKobo(bk.cautionFeeKobo)}
                           </p>
                         </div>
                         <div>
-                          <p className="text-stone-500">Caution Refund Status</p>
+                          <p className="text-stone-500">Refund Status</p>
                           <p className="font-semibold text-[#111318] mt-0.5 capitalize">
                             {bk.cautionDepositStatus.replace(/_/g, " ")}
                             {bk.cautionRefundRef ? ` (${bk.cautionRefundRef})` : ""}
