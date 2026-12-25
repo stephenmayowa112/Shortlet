@@ -188,20 +188,15 @@ export function CustomerBookingsView({
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-5">
           <div>
             <h1 className="font-display text-3xl font-semibold text-[#111318]">
-              Saved Listings
+              Saved
             </h1>
-            <p className="text-sm text-stone-600 mt-1">
-              {customerSession
-                ? `Showing listings saved to your verified profile (${customerSession.contact}) and this device.`
-                : "Guest favourites are stored locally on this browser without login. Clearing browser storage clears local saves; no cross-device sync is promised for guests."}
-            </p>
           </div>
           {customerSession && guestSavedIds.length > 0 && (
             <GlassButton
               type="button"
               onClick={mergeGuestSavesIntoVerifiedProfile}
             >
-              Merge {guestSavedIds.length} Device Save(s) to Profile
+              Merge {guestSavedIds.length}
             </GlassButton>
           )}
         </div>
@@ -210,11 +205,8 @@ export function CustomerBookingsView({
           <GlassCard variant="widget" className="p-12 text-center space-y-3">
             <Heart className="w-7 h-7 text-stone-400 mx-auto" />
             <h2 className="font-display text-lg font-semibold text-[#111318]">
-              No saved listings yet
+              No saved listings
             </h2>
-            <p className="text-sm text-stone-600 max-w-md mx-auto">
-              Tap the heart icon on any apartment, car, or boat to keep it here for quick comparison.
-            </p>
           </GlassCard>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -272,14 +264,14 @@ export function CustomerBookingsView({
                           ? "/ day"
                           : "/ hour"}
                       </span>{" "}
-                      <span className="font-sans text-xs text-emerald-700">· Verified ✅</span>
+                      <span className="font-sans text-xs text-emerald-700">· Verified</span>
                     </span>
                     <button
                       type="button"
                       onClick={() => onOpenListing(listing)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A6B32] hover:underline"
                     >
-                      View &amp; Book <ArrowRight className="w-3.5 h-3.5" />
+                      View <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -297,11 +289,8 @@ export function CustomerBookingsView({
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-5">
         <div>
           <h1 className="font-display text-3xl font-semibold text-[#111318]">
-            My Bookings & Receipts
+            My Bookings
           </h1>
-          <p className="text-sm text-stone-600 mt-1">
-            Verify your phone or email with a quick one-time code to view your bookings, live video links, payment receipts, and caution refund status.
-          </p>
         </div>
         {customerSession && (
           <button
@@ -310,7 +299,7 @@ export function CustomerBookingsView({
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-stone-300 bg-white text-[#111318] hover:bg-stone-50"
           >
             <LogOut className="w-3.5 h-3.5" />
-            End Verified Session ({customerSession.contact})
+            Logout
           </button>
         )}
       </div>
@@ -320,14 +309,11 @@ export function CustomerBookingsView({
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9A6B32]">
               <KeyRound className="w-4 h-4" />
-              One-Time Code Verification
+              Verify Access
             </div>
             <h2 className="font-display text-xl font-semibold text-[#111318]">
-              Verify your email or phone to view bookings
+              Enter email or phone
             </h2>
-            <p className="text-sm text-stone-600 leading-relaxed">
-              For your privacy, booking history is protected with a single-use verification code sent to your contact.
-            </p>
           </div>
 
           {!challengeId ? (
@@ -362,7 +348,7 @@ export function CustomerBookingsView({
                   htmlFor="sc-otp-contact"
                   className="block text-xs font-medium text-stone-600 mb-1"
                 >
-                  {channel === "email" ? "Booking email address" : "Booking phone number"}
+                  {channel === "email" ? "Email" : "Phone"}
                 </label>
                 <input
                   id="sc-otp-contact"
@@ -397,7 +383,7 @@ export function CustomerBookingsView({
                 disabled={otpBusy}
                 className="w-full"
               >
-                {otpBusy ? "Sending single-use code..." : "Send Verification Code"}
+                {otpBusy ? "Sending..." : "Send Code"}
               </GlassButton>
             </form>
           ) : (
@@ -418,7 +404,7 @@ export function CustomerBookingsView({
                   htmlFor="sc-otp-code"
                   className="block text-xs font-medium text-stone-600 mb-1"
                 >
-                  Enter 6-digit verification code
+                  Enter code
                 </label>
                 <input
                   id="sc-otp-code"
@@ -458,7 +444,7 @@ export function CustomerBookingsView({
                   disabled={otpBusy}
                   className="flex-1 h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800"
                 >
-                  {otpBusy ? "Verifying..." : "Verify & Open My Bookings"}
+                  {otpBusy ? "Verifying..." : "Verify"}
                 </button>
               </div>
             </form>
@@ -472,14 +458,14 @@ export function CustomerBookingsView({
               <div className="flex items-center gap-3">
                 <Shield className="w-5 h-5 text-[#9A6B32] shrink-0" />
                 <p className="text-sm text-stone-700">
-                  You have <strong>{guestSavedIds.length}</strong> listing(s) saved locally on this device. Merge them into your verified profile?
+                  <strong>{guestSavedIds.length}</strong> local saves
                 </p>
               </div>
               <GlassButton
                 type="button"
                 onClick={mergeGuestSavesIntoVerifiedProfile}
               >
-                Consent & Merge Saved Listings
+                Merge
               </GlassButton>
             </GlassCard>
           )}
@@ -487,7 +473,7 @@ export function CustomerBookingsView({
           {/* Bookings & Receipts List */}
           <div className="space-y-4">
             <h2 className="font-display text-xl font-semibold text-[#111318]">
-              Your Bookings ({myVerifiedBookings.length})
+              Bookings ({myVerifiedBookings.length})
             </h2>
 
             {myVerifiedBookings.length === 0 ? (

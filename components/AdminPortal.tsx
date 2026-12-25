@@ -189,7 +189,7 @@ export function AdminPortal() {
       <div className="bg-white border border-stone-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-            Operational Admin Workspace
+            Admin
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[#111318]">
             <span className="font-display text-lg font-bold">
@@ -202,14 +202,11 @@ export function AdminPortal() {
               {activeAdmin?.status}
             </span>
           </div>
-          <p className="mt-1 text-xs text-stone-500">
-            Privacy boundary active: Legal owner private contacts and global financial rules remain restricted to the Super Admin.
-          </p>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
           <label htmlFor="ops-admin-select" className="text-xs font-medium text-stone-600 shrink-0">
-            Active Admin:
+            Admin:
           </label>
           <select
             id="ops-admin-select"
@@ -231,11 +228,8 @@ export function AdminPortal() {
           <ShieldAlert className="w-6 h-6 text-rose-700 shrink-0" />
           <div>
             <h3 className="font-display font-bold text-rose-900">
-              Admin Account Suspended
+              Account Suspended
             </h3>
-            <p className="text-sm text-rose-800 mt-1">
-              Operational access for {activeAdmin?.displayName} has been suspended by the Super Admin. All assigned enquiry, booking, and moderation actions are immediately blocked.
-            </p>
           </div>
         </div>
       ) : (
@@ -244,13 +238,13 @@ export function AdminPortal() {
           <div className="flex items-center gap-2 border-b border-stone-200 pb-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
             {(
               [
-                { id: "enquiries", label: `My Enquiries (${myTickets.length})` },
-                { id: "bookings", label: `My Bookings (${myBookings.length})` },
+                { id: "enquiries", label: `Enquiries (${myTickets.length})` },
+                { id: "bookings", label: `Bookings (${myBookings.length})` },
                 { id: "inspections", label: `Inspections (${inspections.length})` },
-                { id: "search", label: "Property Search" },
+                { id: "search", label: "Search" },
                 { id: "reviews", label: `Reviews (${reviews.length})` },
-                { id: "support", label: `Support Issues (${supportIssues.length})` },
-                { id: "finance", label: "Permitted Finance" },
+                { id: "support", label: `Support (${supportIssues.length})` },
+                { id: "finance", label: "Finance" },
               ] as Array<{ id: AdminTab; label: string }>
             ).map((item) => (
               <button

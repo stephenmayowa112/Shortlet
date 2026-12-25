@@ -164,14 +164,11 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
       <div className="bg-white border border-stone-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[#9A6B32]">
-            Super Admin Governance Console
+            Super Admin
           </p>
           <h3 className="font-display text-xl font-bold text-[#111318] mt-0.5">
-            Full Oversight, KYC Approvals, Separated Financial Ledger & Audit Trail
+            Governance Console
           </h3>
-          <p className="text-xs text-stone-500 mt-1">
-            Super Admin exclusively views private Nigerian KYC ID references, legal owner private contacts, and internal ₦10k/₦10k/₦10k service-charge allocations.
-          </p>
         </div>
         <div className="text-xs font-mono text-stone-600 tabular-nums shrink-0">
           Ops Admins: {activeOpsAdmins.length}/{systemConfig.operationalAdminCap} · Audit Entries: {auditLogs.length}
@@ -182,14 +179,14 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
       <div className="flex items-center gap-2 border-b border-stone-200 pb-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
         {(
           [
-            { id: "approvals", label: "Approvals & Claims" },
-            { id: "staff", label: "Tickets & Staff" },
-            { id: "finance", label: "Financial Ledger & Refunds" },
-            { id: "violations", label: "Violations & Suspensions" },
+            { id: "approvals", label: "Approvals" },
+            { id: "staff", label: "Staff" },
+            { id: "finance", label: "Finance" },
+            { id: "violations", label: "Violations" },
             { id: "compensation", label: "Compensation" },
             { id: "disputes", label: "Disputes" },
-            { id: "catalogue", label: "Feature Catalogue & Config" },
-            { id: "audit", label: `Audit Log (${auditLogs.length})` },
+            { id: "catalogue", label: "Catalogue" },
+            { id: "audit", label: `Audit (${auditLogs.length})` },
           ] as Array<{ id: SuperTab; label: string }>
         ).map((item) => (
           <button
@@ -214,7 +211,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
           <div className="space-y-3">
             <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-[#9A6B32]" />
-              Partner KYC Verification Queue ({partnerProfiles.length})
+              KYC Queue ({partnerProfiles.length})
             </h4>
             <div className="space-y-3">
               {partnerProfiles.map((p) => (
@@ -324,7 +321,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
           <div className="space-y-3">
             <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-[#9A6B32]" />
-              Listing Moderation, Duplicate Flags & Verified Property Badge ({privateListings.length})
+              Listings ({privateListings.length})
             </h4>
             <div className="space-y-3">
               {privateListings.map((item) => (

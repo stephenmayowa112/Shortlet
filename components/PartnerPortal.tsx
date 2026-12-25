@@ -486,7 +486,7 @@ export function PartnerPortal() {
       <div className="bg-white border border-stone-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-stone-500">
-            Active Individual Partner Account
+            Partner Account
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[#111318]">
             <span className="font-display text-lg font-bold">
@@ -507,9 +507,6 @@ export function PartnerPortal() {
               {activePartner?.verificationStatus.replace(/_/g, " ")}
             </span>
           </div>
-          <p className="mt-1 text-xs text-stone-500">
-            Strict partner isolation active: you can only view your own submitted listings, escrow wallet, and booking updates.
-          </p>
           {activePartner?.bankDetails && (
             <p className="mt-1.5 text-xs font-mono text-stone-700 inline-flex items-center gap-1.5">
               <Building2 className="w-3.5 h-3.5 text-[#9A6B32]" />
@@ -520,7 +517,7 @@ export function PartnerPortal() {
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full lg:w-auto">
           <label htmlFor="partner-switcher" className="text-xs font-medium text-stone-600 shrink-0">
-            Switch Partner Account:
+            Switch:
           </label>
           <select
             id="partner-switcher"
@@ -541,9 +538,9 @@ export function PartnerPortal() {
       <div className="flex items-center gap-2 border-b border-stone-200 pb-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
         {(
           [
-            { id: "listings", label: `My Listings (${myListings.length})` },
-            { id: "submit", label: "Submit New Listing" },
-            { id: "register", label: "Register New Partner (KYC)" },
+            { id: "listings", label: `Listings (${myListings.length})` },
+            { id: "submit", label: "Submit" },
+            { id: "register", label: "Register" },
           ] as Array<{ id: PartnerTab; label: string }>
         ).map((item) => (
           <button
@@ -569,11 +566,7 @@ export function PartnerPortal() {
               <ShieldAlert className="w-5 h-5 text-amber-800 shrink-0 mt-0.5" />
               <div className="text-sm text-amber-950">
                 <p className="font-semibold">
-                  Submission Access Restricted ({activePartner?.verificationStatus.replace(/_/g, " ")})
-                </p>
-                <p className="text-xs mt-1">
-                  New or suspended partner accounts cannot submit listings until manually approved or reactivated by the Super Admin.
-                  {activePartner?.reviewNotes ? ` Review note: ${activePartner.reviewNotes}` : ""}
+                  Access Restricted
                 </p>
               </div>
             </div>
@@ -586,11 +579,8 @@ export function PartnerPortal() {
                 <div>
                   <h3 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">
                     <Wallet className="w-4 h-4 text-[#9A6B32]" />
-                    Partner Virtual Wallet &amp; Paystack Escrow Holdings
+                    Wallet
                   </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
-                    Guest payments stay <strong>Pending</strong> in Paystack Escrow until automatic 2:00 PM WAT check-in and the 6-hour dispute-free window complete.
-                  </p>
                 </div>
                 <span className="text-xs font-mono text-stone-600">
                   Bank Verified: {walletSummary.bankConfigured ? "Yes" : "Missing"}
@@ -600,7 +590,7 @@ export function PartnerPortal() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <GlassCard variant="stat" className="p-3.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-800 flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" /> Pending (Escrow)
+                    <Clock className="w-3.5 h-3.5" /> Pending
                   </p>
                   <p className="font-mono text-lg font-bold text-[#111318] mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.pendingKobo)}
@@ -608,7 +598,7 @@ export function PartnerPortal() {
                 </GlassCard>
                 <GlassCard variant="stat" className="p-3.5 bg-rose-50/60 border-rose-200">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-rose-800">
-                    Frozen (Open Dispute)
+                    Frozen
                   </p>
                   <p className="font-mono text-lg font-bold text-rose-900 mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.heldDisputeKobo)}
@@ -616,7 +606,7 @@ export function PartnerPortal() {
                 </GlassCard>
                 <GlassCard variant="stat" className="p-3.5 bg-emerald-50/60 border-emerald-200">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-800">
-                    Ready for Release
+                    Ready
                   </p>
                   <p className="font-mono text-lg font-bold text-emerald-900 mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.availableForPayoutKobo)}
@@ -624,7 +614,7 @@ export function PartnerPortal() {
                 </GlassCard>
                 <GlassCard variant="stat" className="p-3.5">
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-600">
-                    Paid Out (Transferred)
+                    Paid Out
                   </p>
                   <p className="font-mono text-lg font-bold text-[#111318] mt-1 tabular-nums">
                     {formatNairaFromKobo(walletSummary.paidOutKobo)}
@@ -636,11 +626,11 @@ export function PartnerPortal() {
 
           <div>
             <h3 className="font-display text-lg font-bold text-[#111318] mb-3">
-              Submitted Listings — {activePartner?.displayAttribution}
+              Listings
             </h3>
             {myListings.length === 0 ? (
               <GlassCard variant="widget" className="p-8 text-center text-sm text-stone-600">
-                No listings submitted under this partner account yet.
+                No listings
               </GlassCard>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
