@@ -14,7 +14,7 @@ export async function GET() {
     const repos = getRepositories();
     
     // 1. Test: Fetch a public listing for booking
-    let listings = [];
+    let listings: any[] = [];
     let listingError = null;
     try {
       listings = await repos.listings.getApprovedPublicListings();
