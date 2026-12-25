@@ -194,9 +194,9 @@ export function MarketplaceView({
 
                 <div
                   aria-label="Platform highlights"
-                  className="flex items-center gap-1.5 text-[#F7F3EC]/95 font-medium whitespace-nowrap overflow-hidden"
+                  className="flex items-center gap-1.5 text-[#F7F3EC] font-semibold whitespace-nowrap overflow-hidden"
                   style={{
-                    fontSize: "clamp(9.5px, 2.75vw, 12px)",
+                    fontSize: "clamp(10px, 2.95vw, 13.8px)",
                     letterSpacing: "0.005em",
                     textShadow: "0 1px 10px rgba(0,0,0,0.55)",
                   }}
@@ -204,9 +204,9 @@ export function MarketplaceView({
                   <Image
                     src="/images/verified-gold-badge.png"
                     alt=""
-                    width={18}
-                    height={18}
-                    className="w-4 h-4 shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
+                    width={20}
+                    height={20}
+                    className="w-[18px] h-[18px] shrink-0 object-contain drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
                   />
                   <span className="whitespace-nowrap">
                     Verified listings · Trusted connections · Safer bookings
@@ -229,11 +229,11 @@ export function MarketplaceView({
                       ? "Luxury Cars"
                       : category === "boat"
                       ? "Boats"
-                      : "search shortlets cars or boats"}
+                      : "Search stays, cars and boats"}
                     {location ? ` · ${location}` : ""}
                   </span>
                 </div>
-                <span className="w-10 h-10 rounded-full bg-[#EFE4D1] text-[#3B2A14] flex items-center justify-center shrink-0">
+                <span className="w-10 h-10 rounded-full bg-[#D8C19A] text-[#2B1F11] flex items-center justify-center shrink-0">
                   <ArrowRight className="w-4 h-4" />
                 </span>
               </button>
@@ -303,7 +303,7 @@ export function MarketplaceView({
 
             <div
               aria-label="Platform highlights"
-              className="flex items-center gap-2 text-sm md:text-base font-medium text-[#F7F3EC]/95 whitespace-nowrap"
+              className="flex items-center gap-2.5 text-[16px] md:text-[18.5px] font-semibold text-[#F7F3EC] whitespace-nowrap"
               style={{
                 letterSpacing: "0.01em",
                 textShadow: "0 1px 12px rgba(0,0,0,0.5)",
@@ -312,9 +312,9 @@ export function MarketplaceView({
               <Image
                 src="/images/verified-gold-badge.png"
                 alt=""
-                width={20}
-                height={20}
-                className="w-5 h-5 shrink-0 object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+                width={22}
+                height={22}
+                className="w-[22px] h-[22px] shrink-0 object-contain drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
               />
               <span className="whitespace-nowrap">
                 Verified listings · Trusted connections · Safer bookings
@@ -336,14 +336,14 @@ export function MarketplaceView({
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                placeholder="search shortlets cars or boats"
-                aria-label="search shortlets cars or boats"
+                placeholder="Search stays, cars and boats"
+                aria-label="Search stays, cars and boats"
                 className="w-full min-w-0 text-base text-[#3B332B] placeholder:text-[#3B332B]/75 focus:outline-none bg-transparent"
               />
               <button
                 type="submit"
                 aria-label="Search listings"
-                className="w-11 h-11 rounded-full bg-[#EFE4D1] hover:bg-[#E5D5BA] text-[#3B2A14] flex items-center justify-center shrink-0 transition-colors"
+                className="w-11 h-11 rounded-full bg-[#D8C19A] hover:bg-[#CBB084] text-[#2B1F11] flex items-center justify-center shrink-0 transition-colors"
               >
                 <ArrowRight className="w-5 h-5" />
               </button>
