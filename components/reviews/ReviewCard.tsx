@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Review, PartnerResponse } from '@/lib/types';
+import { Review, PartnerResponse, ReviewImage } from '@/lib/types';
 import { Star, ThumbsUp, ThumbsDown, MessageSquare, Calendar } from 'lucide-react';
 interface ReviewCardProps {
   review: Review;
   partnerResponse?: PartnerResponse;
-  images?: Array<{ id: string; image_url: string; caption?: string }>;
+  images?: Array<ReviewImage>;
   helpfulVotes?: Array<{ id: string; user_id: string; is_helpful: boolean }>;
   currentUserId?: string;
   onHelpfulVote?: (reviewId: string, isHelpful: boolean) => void;
@@ -54,7 +54,7 @@ export default function ReviewCard({
     try {
       // If clicking same vote, remove it
       if (userVote === isHelpful) {
-        const response = await fetch(`/api/reviews/${review.id}/helpful`, {
+        const response = await fetch(`/api/reviews/${review.reviewId}/helpful`, {
           method: 'DELETE'
         });
 
@@ -63,11 +63,11 @@ export default function ReviewCard({
           if (isHelpful) {
             setHelpfulCount(prev => Math.max(0, prev - 1));
           }
-          onHelpfulVote?.(review.id, isHelpful);
+          onHelpfulVote?.(review.reviewId, isHelpful);
         }
       } else {
         // Add or update vote
-        const response = await fetch(`/api/reviews/${review.id}/helpful`, {
+        const response = await fetch(`/api/reviews/${review.reviewId}/helpful`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ is_helpful: isHelpful })
@@ -87,7 +87,7 @@ export default function ReviewCard({
           }
           
           setUserVote(isHelpful);
-          onHelpfulVote?.(review.id, isHelpful);
+          onHelpfulVote?.(review.reviewId, isHelpful);
         }
       }
     } catch (error) {
@@ -106,7 +106,7 @@ export default function ReviewCard({
     });
   };
 
-  const reviewerName = review.reviewer?.full_name || review.reviewer?.email?.split('@')[0] || 'Anonymous';
+  const reviewerName = review.customerName || 'Anonymous';
 
   return (
     <div className="glass-card-default p-6 space-y-4">
@@ -121,18 +121,13 @@ export default function ReviewCard({
               <p className="font-semibold text-gray-900">{reviewerName}</p>
               <div className="flex items-center gap-2 text-sm text-gray-500">
                 <Calendar className="w-3 h-3" />
-                {formatDate(review.created_at)}
+                {formatDate(review.createdAt)}
               </div>
             </div>
           </div>
           {renderStars(review.rating)}
         </div>
       </div>
-
-      {/* Title */}
-      {review.title && (
-        <h4 className="font-semibold text-lg text-gray-900">{review.title}</h4>
-      )}
 
       {/* Comment */}
       {review.comment && (
@@ -143,19 +138,12 @@ export default function ReviewCard({
       {images && images.length > 0 && (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {images.map((img) => (
-            <div key={img.id} className="relative group">
+            <div key={img.imageId} className="relative group">
               <img
-                src={img.image_url}
-                alt={img.caption || 'Review image'}
+                src={img.imageUrl}
+                alt="Review image"
                 className="w-full h-32 object-cover rounded-lg"
               />
-              {img.caption && (
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-70 transition-all rounded-lg flex items-center justify-center">
-                  <p className="text-white text-sm text-center px-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    {img.caption}
-                  </p>
-                </div>
-              )}
             </div>
           ))}
         </div>
@@ -197,9 +185,9 @@ export default function ReviewCard({
           <div className="flex items-center gap-2 text-sm">
             <MessageSquare className="w-4 h-4 text-blue-600" />
             <span className="font-semibold text-blue-900">Response from Host</span>
-            <span className="text-gray-500">• {formatDate(partnerResponse.responded_at)}</span>
+            <span className="text-gray-500">• {formatDate(partnerResponse.createdAt)}</span>
           </div>
-          <p className="text-gray-700 leading-relaxed">{partnerResponse.response_text}</p>
+          <p className="text-gray-700 leading-relaxed">{partnerResponse.responseText}</p>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Review } from '@/lib/types';
+import { Review, ReviewWithDetails } from '@/lib/types';
 import ReviewCard from './ReviewCard';
 import { Star, Filter, ChevronDown } from 'lucide-react';
 
@@ -20,18 +20,6 @@ interface ReviewSummary {
     2: number;
     1: number;
   };
-}
-
-interface ReviewWithDetails extends Review {
-  reviewer?: { uid: string; email: string; full_name?: string };
-  partner_response?: {
-    id: string;
-    response_text: string;
-    responded_at: string;
-    responder?: { uid: string; email: string; full_name?: string };
-  };
-  images?: Array<{ id: string; image_url: string; caption?: string; display_order: number }>;
-  helpful_votes?: Array<{ id: string; user_id: string; is_helpful: boolean }>;
 }
 
 export default function ReviewList({ listingId, category }: ReviewListProps) {
@@ -222,11 +210,11 @@ export default function ReviewList({ listingId, category }: ReviewListProps) {
       <div className="space-y-4">
         {reviews.map((review) => (
           <ReviewCard
-            key={review.id}
+            key={review.reviewId}
             review={review}
-            partnerResponse={review.partner_response}
+            partnerResponse={review.partnerResponse}
             images={review.images}
-            helpfulVotes={review.helpful_votes}
+            helpfulVotes={undefined}
             currentUserId={currentUserId}
           />
         ))}
