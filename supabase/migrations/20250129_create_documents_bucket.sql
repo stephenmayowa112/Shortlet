@@ -41,7 +41,7 @@ USING (
   bucket_id = 'documents' AND
   EXISTS (
     SELECT 1 FROM users
-    WHERE users.uid = auth.uid()
+    WHERE users.uid = (auth.uid())::text
     AND users.role = 'super_admin'
   )
 );
@@ -55,7 +55,7 @@ USING (
   bucket_id = 'documents' AND
   EXISTS (
     SELECT 1 FROM users
-    WHERE users.uid = auth.uid()
+    WHERE users.uid = (auth.uid())::text
     AND users.role = 'super_admin'
   )
 );
