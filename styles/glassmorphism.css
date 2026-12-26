@@ -7,7 +7,7 @@
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(17, 19, 24, 0.15);
   border-radius: 16px;
   box-shadow: 
     0 8px 32px 0 rgba(31, 38, 135, 0.15),
@@ -17,7 +17,7 @@
 
 .glass-card:hover {
   background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(17, 19, 24, 0.25);
   transform: translateY(-4px);
   box-shadow: 
     0 12px 48px 0 rgba(31, 38, 135, 0.2),
@@ -81,7 +81,7 @@
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(17, 19, 24, 0.2);
   border-radius: 20px;
   box-shadow: 
     0 20px 60px -15px rgba(31, 38, 135, 0.3),
@@ -104,11 +104,11 @@
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(17, 19, 24, 0.2);
   border-radius: 12px;
   padding: 12px 24px;
   font-weight: 600;
-  color: white;
+  color: #111318;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 4px 16px 0 rgba(31, 38, 135, 0.15);
@@ -116,7 +116,7 @@
 
 .glass-button:hover {
   background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(17, 19, 24, 0.3);
   transform: translateY(-2px);
   box-shadow: 0 8px 24px 0 rgba(31, 38, 135, 0.2);
 }
@@ -153,15 +153,15 @@
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(17, 19, 24, 0.25);
   border-radius: 12px;
   padding: 12px 16px;
-  color: white;
+  color: #111318;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-input::placeholder {
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(17, 19, 24, 0.5);
 }
 
 .glass-input:focus {
@@ -176,7 +176,7 @@
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(17, 19, 24, 0.2);
   border-radius: 20px;
   padding: 6px 12px;
   font-size: 0.875rem;
@@ -232,7 +232,7 @@
   );
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(17, 19, 24, 0.15);
   border-radius: 20px;
   padding: 24px;
   box-shadow: 
@@ -275,7 +275,7 @@
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(17, 19, 24, 0.15);
   border-radius: 20px;
   overflow: hidden;
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
@@ -303,7 +303,7 @@
   );
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(17, 19, 24, 0.15);
   border-radius: 24px;
   padding: 32px;
   box-shadow: 
