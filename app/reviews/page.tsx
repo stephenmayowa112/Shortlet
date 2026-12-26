@@ -4,8 +4,9 @@ import { useSearchParams } from 'next/navigation';
 import ReviewList from '@/components/reviews/ReviewList';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
-export default function ReviewsPage() {
+function ReviewsContent() {
   const searchParams = useSearchParams();
   const listingId = searchParams.get('listing_id');
   const category = searchParams.get('category') as 'apartment' | 'car' | 'boat' | null;
@@ -52,5 +53,19 @@ export default function ReviewsPage() {
         <ReviewList listingId={listingId} category={category} />
       </div>
     </div>
+  );
+}
+
+export default function ReviewsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center">
+          <p role="status" className="text-gray-600">Loading reviews...</p>
+        </div>
+      }
+    >
+      <ReviewsContent />
+    </Suspense>
   );
 }
