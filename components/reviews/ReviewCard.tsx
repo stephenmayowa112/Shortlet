@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { Review, PartnerResponse } from '@/lib/types';
 import { Star, ThumbsUp, ThumbsDown, MessageSquare, Calendar } from 'lucide-react';
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
-
 interface ReviewCardProps {
   review: Review;
   partnerResponse?: PartnerResponse;
@@ -31,8 +29,6 @@ export default function ReviewCard({
     helpfulVotes?.filter(v => v.is_helpful).length || 0
   );
   const [isVoting, setIsVoting] = useState(false);
-
-  const supabase = createClientComponentClient();
 
   const renderStars = (rating: number) => {
     return (

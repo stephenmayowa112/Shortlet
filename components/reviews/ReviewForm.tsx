@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Star, Upload, X, Loader2 } from 'lucide-react';
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
+import { createClient } from '@supabase/supabase-js';
 
 interface ReviewFormProps {
   bookingId: string;
@@ -28,6 +28,13 @@ export default function ReviewForm({
   const [images, setImages] = useState<Array<{ file: File; preview: string; caption: string }>>([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  // Create Supabase client for storage uploads
+  const supabase = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+  );
   const [error, setError] = useState('');
 
   const supabase = createClientComponentClient();

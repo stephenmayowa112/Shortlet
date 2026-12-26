@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { Review } from '@/lib/types';
 import ReviewCard from './ReviewCard';
 import { Star, Filter, ChevronDown } from 'lucide-react';
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 
 interface ReviewListProps {
   listingId: string;
@@ -47,13 +46,10 @@ export default function ReviewList({ listingId, category }: ReviewListProps) {
   const [offset, setOffset] = useState(0);
   const limit = 10;
 
-  const supabase = createClientComponentClient();
-
   useEffect(() => {
-    // Get current user
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setCurrentUserId(user?.id || null);
-    });
+    // Current user ID would come from auth context
+    // For now, we'll leave it null (guest browsing)
+    setCurrentUserId(null);
   }, []);
 
   useEffect(() => {
