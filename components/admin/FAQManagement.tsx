@@ -152,8 +152,8 @@ export function FAQManagement() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-white">FAQ Management</h2>
-          <p className="text-sm text-white/70 mt-1">{faqs.length} total FAQs</p>
+          <h2 className="text-2xl font-bold text-[#111318]">FAQ Management</h2>
+          <p className="text-sm text-stone-600 mt-1">{faqs.length} total FAQs</p>
         </div>
         <GlassButton
           variant="primary"
@@ -170,7 +170,7 @@ export function FAQManagement() {
       {/* Create Form */}
       {creating && (
         <GlassCard variant="3d" className="p-6">
-          <h3 className="font-semibold text-lg mb-4">Create New FAQ</h3>
+          <h3 className="font-semibold text-lg mb-4 text-[#111318]">Create New FAQ</h3>
           <FAQForm
             formData={formData}
             onChange={setFormData}
@@ -188,7 +188,7 @@ export function FAQManagement() {
 
           return (
             <div key={cat}>
-              <h3 className="text-sm font-semibold text-white/70 uppercase tracking-wide mb-2">
+              <h3 className="text-sm font-semibold text-stone-600 uppercase tracking-wide mb-2">
                 {cat === "clients" ? "For Clients" : cat === "agents_hosts" ? "For Agents/Hosts" : "General"}
               </h3>
               {categoryFAQs.map((faq) => (
@@ -205,33 +205,33 @@ export function FAQManagement() {
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-semibold">{faq.question}</span>
+                            <span className="font-semibold text-[#111318]">{faq.question}</span>
                             {!faq.active && (
                               <span className="text-xs px-2 py-0.5 bg-stone-500 text-white rounded">
                                 Hidden
                               </span>
                             )}
                           </div>
-                          <p className="text-sm text-white/70 whitespace-pre-wrap">{faq.answer}</p>
-                          <p className="text-xs text-white/50 mt-2">Sort: {faq.sortOrder}</p>
+                          <p className="text-sm text-stone-600 whitespace-pre-wrap">{faq.answer}</p>
+                          <p className="text-xs text-stone-500 mt-2">Sort: {faq.sortOrder}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             onClick={() => toggleActive(faq)}
-                            className="p-2 hover:bg-white/10 rounded"
+                            className="p-2 hover:bg-stone-100 rounded text-[#111318]"
                             title={faq.active ? "Hide" : "Show"}
                           >
                             {faq.active ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                           </button>
                           <button
                             onClick={() => startEdit(faq)}
-                            className="p-2 hover:bg-white/10 rounded"
+                            className="p-2 hover:bg-stone-100 rounded text-[#111318]"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(faq.faqId)}
-                            className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                            className="p-2 hover:bg-red-100 rounded text-red-600"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -248,7 +248,7 @@ export function FAQManagement() {
 
       {faqs.length === 0 && !creating && (
         <GlassCard variant="widget" className="p-12 text-center">
-          <p className="text-white/70">No FAQs yet. Create one to get started.</p>
+          <p className="text-stone-600">No FAQs yet. Create one to get started.</p>
         </GlassCard>
       )}
     </div>
@@ -266,11 +266,11 @@ function FAQForm({ formData, onChange, onSave, onCancel }: FAQFormProps) {
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium mb-1">Category</label>
+        <label className="block text-sm font-medium mb-1 text-[#111318]">Category</label>
         <select
           value={formData.category || "clients"}
           onChange={(e) => onChange({ ...formData, category: e.target.value as FAQCategory })}
-          className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg"
+          className="w-full px-3 py-2 bg-white border-2 border-stone-300 rounded-lg text-[#111318] focus:border-[#9A6B32] focus:ring-2 focus:ring-[#9A6B32]/20 focus:outline-none"
         >
           <option value="clients">For Clients</option>
           <option value="agents_hosts">For Agents/Hosts</option>
@@ -279,45 +279,45 @@ function FAQForm({ formData, onChange, onSave, onCancel }: FAQFormProps) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Question</label>
+        <label className="block text-sm font-medium mb-1 text-[#111318]">Question</label>
         <input
           type="text"
           value={formData.question || ""}
           onChange={(e) => onChange({ ...formData, question: e.target.value })}
           placeholder="Enter question (5-500 characters)"
           maxLength={500}
-          className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg"
+          className="w-full px-3 py-2 bg-white border-2 border-stone-300 rounded-lg text-[#111318] placeholder:text-stone-400 focus:border-[#9A6B32] focus:ring-2 focus:ring-[#9A6B32]/20 focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Answer</label>
+        <label className="block text-sm font-medium mb-1 text-[#111318]">Answer</label>
         <textarea
           value={formData.answer || ""}
           onChange={(e) => onChange({ ...formData, answer: e.target.value })}
           placeholder="Enter answer (5-2000 characters)"
           maxLength={2000}
           rows={4}
-          className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg resize-none"
+          className="w-full px-3 py-2 bg-white border-2 border-stone-300 rounded-lg text-[#111318] placeholder:text-stone-400 resize-none focus:border-[#9A6B32] focus:ring-2 focus:ring-[#9A6B32]/20 focus:outline-none"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">Sort Order</label>
+          <label className="block text-sm font-medium mb-1 text-[#111318]">Sort Order</label>
           <input
             type="number"
             value={formData.sortOrder || 0}
             onChange={(e) => onChange({ ...formData, sortOrder: parseInt(e.target.value) || 0 })}
-            className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg"
+            className="w-full px-3 py-2 bg-white border-2 border-stone-300 rounded-lg text-[#111318] focus:border-[#9A6B32] focus:ring-2 focus:ring-[#9A6B32]/20 focus:outline-none"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Status</label>
+          <label className="block text-sm font-medium mb-1 text-[#111318]">Status</label>
           <select
             value={formData.active ? "active" : "hidden"}
             onChange={(e) => onChange({ ...formData, active: e.target.value === "active" })}
-            className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg"
+            className="w-full px-3 py-2 bg-white border-2 border-stone-300 rounded-lg text-[#111318] focus:border-[#9A6B32] focus:ring-2 focus:ring-[#9A6B32]/20 focus:outline-none"
           >
             <option value="active">Active (Visible)</option>
             <option value="hidden">Hidden</option>
