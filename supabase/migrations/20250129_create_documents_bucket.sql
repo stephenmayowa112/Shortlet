@@ -18,7 +18,7 @@ TO authenticated
 WITH CHECK (
   bucket_id = 'documents' AND
   (storage.foldername(name))[1] = 'partner-ids' AND
-  auth.uid()::text = (storage.filename(name))::text SIMILAR TO (auth.uid()::text || '-%')
+  (storage.filename(name))::text LIKE (auth.uid()::text || '-%')
 );
 
 -- Allow authenticated users to view their own documents
