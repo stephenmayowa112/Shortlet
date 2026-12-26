@@ -21,7 +21,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ activeView, onNavigate }: NavbarProps) {
-  const { authenticatedUser, guestSavedIds, signOutUser } = useMarketplace();
+  const { authenticatedUser, guestSavedIds, signOutUser, activeRole } = useMarketplace();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -37,11 +37,22 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
 
   const overlayHero = activeView === "explore" && !isScrolled && !mobileMenuOpen;
 
+  // Only show Portals link for partner/admin/super_admin roles
+  const canAccessPortals = authenticatedUser && [
+    "partner",
+    "agent", 
+    "property_owner",
+    "property_manager",
+    "operational_admin",
+    "admin",
+    "super_admin"
+  ].includes(activeRole);
+
   const navItems: Array<{ id: AppView; label: string }> = [
     { id: "explore", label: "Explore" },
     { id: "saved", label: guestSavedIds.length > 0 ? `Saved (${guestSavedIds.length})` : "Saved" },
     { id: "bookings", label: "My Bookings" },
-    { id: "portals", label: "Portals" },
+    ...(canAccessPortals ? [{ id: "portals" as AppView, label: "Portals" }] : []),
   ];
 
   const mobileTabs: Array<{
@@ -53,7 +64,7 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
     { id: "explore", label: "Explore", icon: Compass },
     { id: "saved", label: "Saved", icon: Heart, badgeCount: guestSavedIds.length },
     { id: "bookings", label: "Bookings", icon: CalendarCheck },
-    { id: "portals", label: "Portals", icon: BriefcaseBusiness },
+    ...(canAccessPortals ? [{ id: "portals" as AppView, label: "Portals", icon: BriefcaseBusiness }] : []),
   ];
 
   const handleNav = (id: AppView) => {

@@ -57,10 +57,41 @@ const PortalsContainer = dynamic(
 );
 
 function ShortletConnectAppShell() {
-  const { publicListings, toastMessage } = useMarketplace();
+  const { publicListings, toastMessage, activeRole, authenticatedUser } = useMarketplace();
   const [activeView, setActiveView] = useState<AppView>("explore");
   const [selectedListing, setSelectedListing] = useState<PublicListing | null>(null);
   const [selectedFeatureIds, setSelectedFeatureIds] = useState<string[]>([]);
+
+  // Check URL params for view parameter (e.g., ?view=partner)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = params.get("view");
+    
+    // Handle portal access from URL
+    if (viewParam && ["partner", "admin", "super-admin"].includes(viewParam)) {
+      const canAccessPortals = authenticatedUser && [
+        "partner",
+        "agent",
+        "property_owner",
+        "property_manager",
+        "operational_admin",
+        "admin",
+        "super_admin"
+      ].includes(activeRole);
+      
+      if (canAccessPortals) {
+        setActiveView("portals");
+      } else {
+        // Redirect customers to explore view
+        setActiveView("explore");
+        // Clean up URL
+        const url = new URL(window.location.href);
+        url.searchParams.delete("view");
+        window.history.replaceState({}, "", url.toString());
+      }
+    }
+  }, [authenticatedUser, activeRole]);
 
   // Deep-link resolution for canonical WhatsApp URLs: /?listing=SC-APT-101 (MSG-03)
   useEffect(() => {
