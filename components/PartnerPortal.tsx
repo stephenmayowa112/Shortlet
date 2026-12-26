@@ -21,6 +21,7 @@ import { useMarketplace } from "@/components/MarketplaceProvider";
 import { NIGERIAN_BANKS, findNigerianBankByCode, validatePartnerBankDetails } from "@/lib/domain/banks";
 import { summarizePartnerWallet } from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
+import PartnerReviews from "@/components/partner/PartnerReviews";
 import type {
   AcceptedIdType,
   ListingCategory,
@@ -30,7 +31,7 @@ import type {
 } from "@/lib/types";
 import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
 
-type PartnerTab = "listings" | "submit" | "register";
+type PartnerTab = "listings" | "submit" | "register" | "reviews";
 
 export function PartnerPortal() {
   const {
@@ -540,6 +541,7 @@ export function PartnerPortal() {
           [
             { id: "listings", label: `Listings (${myListings.length})` },
             { id: "submit", label: "Submit" },
+            { id: "reviews", label: "Reviews" },
             { id: "register", label: "Register" },
           ] as Array<{ id: PartnerTab; label: string }>
         ).map((item) => (
@@ -1267,6 +1269,25 @@ export function PartnerPortal() {
             </button>
           </div>
         </form>
+      )}
+
+      {/* TAB 2.5: Reviews */}
+      {tab === "reviews" && partnerProfile && (
+        <div>
+          <PartnerReviews partnerUid={partnerProfile.uid} />
+        </div>
+      )}
+
+      {tab === "reviews" && !partnerProfile && (
+        <div className="bg-white border border-stone-200 rounded-xl p-12 text-center">
+          <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <h3 className="font-display text-lg font-semibold text-[#111318] mb-2">
+            Registration Required
+          </h3>
+          <p className="text-sm text-stone-600">
+            Please complete partner registration to view reviews for your listings.
+          </p>
+        </div>
       )}
 
       {/* TAB 3: Individual Partner Registration & KYC (PART-07, PART-08, PART-09) */}
