@@ -16,9 +16,26 @@ export const runtime = "nodejs";
 
 function redirectWithResult(
   redirectUri: string,
-  result: "success" | "cancelled" | "inactive" | "failed"
+  result: "success" | "cancelled" | "inactive" | "failed",
+  userRole?: string
 ): NextResponse {
-  const destination = new URL("/", redirectUri);
+  // Route to appropriate dashboard based on user role
+  let destination: URL;
+  if (result === "success" && userRole) {
+    if (userRole === "partner" || userRole === "agent" || userRole === "property_owner" || userRole === "property_manager") {
+      destination = new URL("/?view=partner", redirectUri);
+    } else if (userRole === "admin" || userRole === "operational_admin") {
+      destination = new URL("/?view=admin", redirectUri);
+    } else if (userRole === "super_admin") {
+      destination = new URL("/?view=super-admin", redirectUri);
+    } else {
+      // Default to customer view for customers and guests
+      destination = new URL("/", redirectUri);
+    }
+  } else {
+    destination = new URL("/", redirectUri);
+  }
+  
   const message =
     result === "cancelled"
       ? "Google sign-in was cancelled."
@@ -121,7 +138,7 @@ export async function GET(request: NextRequest) {
         : `google:${user.uid}`,
       mfaVerified: true, // MFA requirement removed for better UX
     });
-    const response = redirectWithResult(config.redirectUri, "success");
+    const response = redirectWithResult(config.redirectUri, "success", user.role);
     response.headers.append("Set-Cookie", buildSessionSetCookieHeader(session.token));
     return response;
   } catch (error) {
