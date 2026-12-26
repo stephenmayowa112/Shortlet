@@ -8,7 +8,7 @@ import Link from 'next/link';
 export default function ReviewsPage() {
   const searchParams = useSearchParams();
   const listingId = searchParams.get('listing_id');
-  const category = searchParams.get('category') as 'apartments' | 'cars' | 'boats' | null;
+  const category = searchParams.get('category') as 'apartment' | 'car' | 'boat' | null;
   const listingTitle = searchParams.get('title');
 
   if (!listingId || !category) {

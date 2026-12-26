@@ -7,7 +7,7 @@ import { createClient } from '@supabase/supabase-js';
 interface ReviewFormProps {
   bookingId: string;
   listingId: string;
-  listingCategory: 'apartments' | 'cars' | 'boats';
+  listingCategory: 'apartment' | 'car' | 'boat';
   listingTitle: string;
   onSuccess?: () => void;
   onCancel?: () => void;

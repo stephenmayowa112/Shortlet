@@ -7,7 +7,7 @@ import { Star, Filter, ChevronDown } from 'lucide-react';
 
 interface ReviewListProps {
   listingId: string;
-  category: 'apartments' | 'cars' | 'boats';
+  category: 'apartment' | 'car' | 'boat';
 }
 
 interface ReviewSummary {

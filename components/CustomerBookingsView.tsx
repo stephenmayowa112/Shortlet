@@ -689,7 +689,7 @@ export function CustomerBookingsView({
                               <ReviewForm
                                 bookingId={bk.bookingRef}
                                 listingId={bk.listingId}
-                                listingCategory={bk.category as 'apartments' | 'cars' | 'boats'}
+                                listingCategory={bk.category as 'apartment' | 'car' | 'boat'}
                                 listingTitle={bk.listingTitle}
                                 onSuccess={() => {
                                   setReviewingBookingRef(null);
