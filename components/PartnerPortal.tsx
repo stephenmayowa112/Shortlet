@@ -1272,13 +1272,13 @@ export function PartnerPortal() {
       )}
 
       {/* TAB 2.5: Reviews */}
-      {tab === "reviews" && partnerProfile && (
+      {tab === "reviews" && activePartner && (
         <div>
-          <PartnerReviews partnerUid={partnerProfile.uid} />
+          <PartnerReviews partnerUid={activePartner.ownerUid} />
         </div>
       )}
 
-      {tab === "reviews" && !partnerProfile && (
+      {tab === "reviews" && !activePartner && (
         <div className="bg-white border border-stone-200 rounded-xl p-12 text-center">
           <ShieldAlert className="w-12 h-12 text-amber-500 mx-auto mb-4" />
           <h3 className="font-display text-lg font-semibold text-[#111318] mb-2">
