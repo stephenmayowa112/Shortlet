@@ -3,13 +3,11 @@
 import React, { useMemo, useState } from "react";
 import {
   Heart,
-  KeyRound,
   Receipt,
   Video,
   Star,
   CheckCircle2,
   Shield,
-  LogOut,
   ArrowRight,
   ExternalLink,
   AlertTriangle,
@@ -52,15 +50,6 @@ export function CustomerBookingsView({
     notify,
   } = useMarketplace();
 
-  // OTP flow state (CUST-02)
-  const [contactInput, setContactInput] = useState("adaeze.guest@example.com");
-  const [channel, setChannel] = useState<"email" | "sms">("email");
-  const [challengeId, setChallengeId] = useState<string | null>(null);
-  const [sandboxPreviewCode, setSandboxPreviewCode] = useState<string | null>(null);
-  const [otpCode, setOtpCode] = useState("");
-  const [otpError, setOtpError] = useState<string | null>(null);
-  const [otpBusy, setOtpBusy] = useState(false);
-
   // Apartment review form state (REV-01)
   const [reviewingBookingRef, setReviewingBookingRef] = useState<string | null>(null);
   const [reviewRating, setReviewRating] = useState<number>(5);
@@ -78,14 +67,10 @@ export function CustomerBookingsView({
     return publicListings.filter((l) => activeIds.includes(l.listingId));
   }, [customerSession, guestSavedIds, publicListings, verifiedSavedIds]);
 
-  // Strict customer isolation: ONLY show bookings matching verified OTP contact, serialized via explicit allow-list
   const myVerifiedBookings = useMemo(() => {
-    if (!customerSession) return [];
-    const normalized = customerSession.contact.trim().toLowerCase();
-    return bookings
-      .filter((b) => b.customerContact.trim().toLowerCase() === normalized)
-      .map((b) => toCustomerBookingView(b));
-  }, [bookings, customerSession]);
+    // Show all bookings without authentication requirement
+    return bookings.map((b) => toCustomerBookingView(b));
+  }, [bookings]);
 
   const myInspections = useMemo(() => {
     if (!customerSession) return [];
@@ -94,60 +79,6 @@ export function CustomerBookingsView({
       (i) => i.customerContact.trim().toLowerCase() === normalized
     );
   }, [customerSession, inspections]);
-
-  const handleRequestOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setOtpError(null);
-    setOtpBusy(true);
-    try {
-      const res = await fetch("/api/otp/request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contact: contactInput.trim(),
-          channel,
-          purpose: "customer_bookings",
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not send code.");
-      setChallengeId(data.challengeId);
-      setSandboxPreviewCode(data.sandboxPreviewCode);
-      setOtpCode("");
-    } catch (err) {
-      setOtpError(err instanceof Error ? err.message : "Failed to send OTP.");
-    } finally {
-      setOtpBusy(false);
-    }
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!challengeId) return;
-    setOtpError(null);
-    setOtpBusy(true);
-    try {
-      const res = await fetch("/api/otp/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          challengeId,
-          code: otpCode.trim(),
-          contact: contactInput.trim(),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Verification failed.");
-      setCustomerSession(data.session);
-      setChallengeId(null);
-      setSandboxPreviewCode(null);
-      notify(`Verified passwordless access for ${data.session.contact}.`);
-    } catch (err) {
-      setOtpError(err instanceof Error ? err.message : "Invalid code.");
-    } finally {
-      setOtpBusy(false);
-    }
-  };
 
   const handleSubmitReview = (e: React.FormEvent, bookingRef: string, listingId: string) => {
     e.preventDefault();
@@ -284,7 +215,7 @@ export function CustomerBookingsView({
     );
   }
 
-  // My Bookings Passwordless OTP Dashboard (CUST-02, CUST-03)
+  // My Bookings Dashboard - Show all bookings without authentication
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-5">
@@ -293,165 +224,10 @@ export function CustomerBookingsView({
             Bookings
           </h1>
         </div>
-        {customerSession && (
-          <button
-            type="button"
-            onClick={() => setCustomerSession(null)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg border border-stone-300 bg-white text-[#111318] hover:bg-stone-50"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            Logout
-          </button>
-        )}
       </div>
 
-      {!customerSession ? (
-        <GlassCard variant="3d" className="max-w-lg mx-auto p-6 sm:p-8 space-y-6 glass-glow">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#9A6B32]">
-              <KeyRound className="w-4 h-4" />
-              Access
-            </div>
-          </div>
-
-          {!challengeId ? (
-            <form onSubmit={handleRequestOtp} className="space-y-4">
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setChannel("email")}
-                  className={`flex-1 py-2 text-xs font-semibold rounded-lg border ${
-                    channel === "email"
-                      ? "bg-[#111318] text-white border-[#111318]"
-                      : "bg-stone-50 text-stone-700 border-stone-200"
-                  }`}
-                >
-                  Email OTP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setChannel("sms")}
-                  className={`flex-1 py-2 text-xs font-semibold rounded-lg border ${
-                    channel === "sms"
-                      ? "bg-[#111318] text-white border-[#111318]"
-                      : "bg-stone-50 text-stone-700 border-stone-200"
-                  }`}
-                >
-                  SMS OTP
-                </button>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="sc-otp-contact"
-                  className="block text-xs font-medium text-stone-600 mb-1"
-                >
-                  {channel === "email" ? "Email" : "Phone"}
-                </label>
-                <input
-                  id="sc-otp-contact"
-                  type={channel === "email" ? "email" : "tel"}
-                  required
-                  value={contactInput}
-                  onChange={(e) => setContactInput(e.target.value)}
-                  placeholder={
-                    channel === "email" ? "adaeze.guest@example.com" : "+234 803 000 0000"
-                  }
-                  className="w-full h-11 px-3.5 text-sm rounded-lg border border-stone-300 bg-white focus:ring-2 focus:ring-[#9A6B32] focus:outline-none"
-                />
-                {process.env.NODE_ENV !== "production" && (
-                  <p className="text-[11px] text-stone-500 mt-1">
-                    Demo guest record available for{" "}
-                    <span className="font-mono text-[#111318]">adaeze.guest@example.com</span>.
-                  </p>
-                )}
-              </div>
-
-              {otpError && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3"
-                >
-                  {otpError}
-                </p>
-              )}
-
-              <GlassButton
-                type="submit"
-                disabled={otpBusy}
-                className="w-full"
-              >
-                {otpBusy ? "Sending..." : "Send Code"}
-              </GlassButton>
-            </form>
-          ) : (
-            <form onSubmit={handleVerifyOtp} className="space-y-4">
-              {sandboxPreviewCode && (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-950">
-                  Sandbox OTP Preview for{" "}
-                  <span className="font-mono">{contactInput}</span>:{" "}
-                  <strong className="font-mono text-sm tracking-widest">
-                    {sandboxPreviewCode}
-                  </strong>{" "}
-                  (expires in 5 minutes, single-use, max 3 attempts).
-                </div>
-              )}
-
-              <div>
-                <label
-                  htmlFor="sc-otp-code"
-                  className="block text-xs font-medium text-stone-600 mb-1"
-                >
-                  Enter code
-                </label>
-                <input
-                  id="sc-otp-code"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder="123456"
-                  className="w-full h-11 px-3.5 text-base font-mono tracking-[0.25em] rounded-lg border border-stone-300 bg-white"
-                />
-              </div>
-
-              {otpError && (
-                <p
-                  role="alert"
-                  className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg p-3"
-                >
-                  {otpError}
-                </p>
-              )}
-
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChallengeId(null);
-                    setOtpError(null);
-                  }}
-                  className="px-4 h-11 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700"
-                >
-                  Back
-                </button>
-                <button
-                  type="submit"
-                  disabled={otpBusy}
-                  className="flex-1 h-11 rounded-lg bg-[#111318] text-white text-sm font-semibold hover:bg-stone-800"
-                >
-                  {otpBusy ? "Verifying..." : "Verify"}
-                </button>
-              </div>
-            </form>
-          )}
-        </GlassCard>
-      ) : (
-        <div className="space-y-8">
-          {/* Consent Merge Banner for Device Guest Saves (CUST-03) */}
-          {guestSavedIds.length > 0 && (
+      {/* Consent Merge Banner for Device Guest Saves (CUST-03) */}
+      {guestSavedIds.length > 0 && (
             <GlassCard variant="widget" className="p-4 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Shield className="w-5 h-5 text-[#9A6B32] shrink-0" />
@@ -731,7 +507,7 @@ export function CustomerBookingsView({
             </h2>
             {myInspections.length === 0 ? (
               <p className="text-sm text-stone-600">
-                No scheduled inspections linked to {customerSession.contact}.
+                No scheduled inspections.
               </p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -774,8 +550,6 @@ export function CustomerBookingsView({
               </div>
             )}
           </div>
-        </div>
-      )}
     </div>
   );
 }
