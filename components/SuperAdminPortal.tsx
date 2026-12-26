@@ -29,7 +29,7 @@ import {
 } from "@/lib/domain/escrow-wallet";
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type { FeatureGroup, LedgerEntry } from "@/lib/types";
-import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
+import { GlassCard, GlassButton, GlassInput } from "@/components/ui/GlassCard";
 
 type SuperTab = "approvals" | "staff" | "users" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes" | "faqs" | "reviews";
 
@@ -202,7 +202,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             className={`px-3.5 min-h-[44px] sm:min-h-[38px] text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
               tab === item.id
                 ? "bg-[#111318] text-white"
-                : "text-stone-600 hover:bg-stone-200/70"
+                : "bg-white text-[#111318] border-2 border-stone-300 hover:bg-stone-100"
             }`}
           >
             {item.label}
@@ -269,17 +269,18 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <input
+                    <GlassInput
                       type="text"
                       placeholder="Audit note / decision reason..."
                       value={decisionNotes[p.ownerUid] ?? ""}
                       onChange={(e) =>
                         setDecisionNotes((prev) => ({ ...prev, [p.ownerUid]: e.target.value }))
                       }
-                      className="flex-1 min-w-[200px] px-3 py-1.5 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                      className="flex-1 min-w-[200px]"
                     />
-                    <button
+                    <GlassButton
                       type="button"
+                      variant="primary"
                       onClick={() =>
                         reviewPartnerProfile(
                           p.ownerUid,
@@ -287,11 +288,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           decisionNotes[p.ownerUid] || "Manual ID document review passed."
                         )
                       }
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#111318] text-white"
                     >
                       Approve
-                    </button>
-                    <button
+                    </GlassButton>
+                    <GlassButton
                       type="button"
                       onClick={() =>
                         reviewPartnerProfile(
@@ -300,10 +300,9 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           decisionNotes[p.ownerUid] || "Requesting clearer government ID image."
                         )
                       }
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 text-stone-700"
                     >
                       Request More Info
-                    </button>
+                    </GlassButton>
                     <button
                       type="button"
                       onClick={() =>
@@ -313,7 +312,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           decisionNotes[p.ownerUid] || "Suspended pending compliance review."
                         )
                       }
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-300 text-rose-700"
+                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border-2 border-rose-400 text-rose-800 hover:bg-rose-50"
                     >
                       Suspend
                     </button>
@@ -386,17 +385,18 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <input
+                    <GlassInput
                       type="text"
                       placeholder="Audit reason..."
                       value={decisionNotes[item.listingId] ?? ""}
                       onChange={(e) =>
                         setDecisionNotes((prev) => ({ ...prev, [item.listingId]: e.target.value }))
                       }
-                      className="flex-1 min-w-[180px] px-3 py-1.5 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                      className="flex-1 min-w-[180px]"
                     />
-                    <button
+                    <GlassButton
                       type="button"
+                      variant="primary"
                       onClick={() =>
                         reviewListingSubmission(
                           item.listingId,
@@ -404,11 +404,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           decisionNotes[item.listingId] || "Approved for public marketplace."
                         )
                       }
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#111318] text-white"
                     >
                       Approve Public
-                    </button>
-                    <button
+                    </GlassButton>
+                    <GlassButton
                       type="button"
                       onClick={() =>
                         reviewListingSubmission(
@@ -418,11 +417,11 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           !item.verifiedPropertyBadge
                         )
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg border border-[#9A6B32] text-[#9A6B32]"
+                      className="inline-flex items-center gap-1"
                     >
                       <Award className="w-3.5 h-3.5" />
                       {item.verifiedPropertyBadge ? "Revoke Badge" : "Grant Verified Badge"}
-                    </button>
+                    </GlassButton>
                     <button
                       type="button"
                       onClick={() =>
@@ -432,12 +431,12 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           decisionNotes[item.listingId] || "Rejected during compliance review."
                         )
                       }
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-rose-300 text-rose-700"
+                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border-2 border-rose-400 text-rose-800 hover:bg-rose-50"
                     >
                       Reject
                     </button>
                     {item.duplicateFlagIds.length > 0 && (
-                      <button
+                      <GlassButton
                         type="button"
                         onClick={() =>
                           resolveOwnershipClaim(
@@ -446,10 +445,9 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                             decisionNotes[item.listingId] || "Verified owner claim resolved after documentation review."
                           )
                         }
-                        className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-stone-300 text-[#111318]"
                       >
                         Resolve Owner Claim
-                      </button>
+                      </GlassButton>
                     )}
                   </div>
                 </GlassCard>
@@ -544,26 +542,26 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
               }}
               className="flex flex-wrap items-center gap-3 pt-2"
             >
-              <input
+              <GlassInput
                 type="text"
                 value={newAdminName}
                 onChange={(e) => setNewAdminName(e.target.value)}
                 placeholder="New Operational Admin Name"
-                className="flex-1 min-w-[180px] px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                className="flex-1 min-w-[180px]"
               />
-              <input
+              <GlassInput
                 type="email"
                 value={newAdminEmail}
                 onChange={(e) => setNewAdminEmail(e.target.value)}
                 placeholder="staff@shortletconnect.internal"
-                className="flex-1 min-w-[200px] px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                className="flex-1 min-w-[200px]"
               />
-              <button
+              <GlassButton
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white"
+                variant="primary"
               >
                 Add Operational Admin
-              </button>
+              </GlassButton>
             </form>
           </GlassCard>
 
@@ -596,7 +594,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           );
                         }
                       }}
-                      className="px-2.5 py-1.5 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                      className="px-2.5 py-1.5 text-xs bg-white border-2 border-stone-300 rounded-lg text-[#111318] focus:ring-2 focus:ring-[#9A6B32] focus:border-[#9A6B32]"
                     >
                       <option value="">Unassigned</option>
                       {activeOpsAdmins.map((a) => (
@@ -801,17 +799,18 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 </div>
                 {b.cautionDepositStatus !== "refunded" ? (
                   <div className="flex flex-wrap items-center gap-2">
-                    <input
+                    <GlassInput
                       type="text"
                       placeholder="Bank/Paystack Refund Ref"
                       value={refundRefs[b.bookingRef] ?? `RFD-${b.bookingRef}`}
                       onChange={(e) =>
                         setRefundRefs((prev) => ({ ...prev, [b.bookingRef]: e.target.value }))
                       }
-                      className="px-2.5 py-1.5 text-xs font-mono bg-white border border-stone-300 rounded-lg"
+                      className="font-mono"
                     />
-                    <button
+                    <GlassButton
                       type="button"
+                      variant="primary"
                       onClick={() =>
                         approveCautionRefund(
                           b.bookingRef,
@@ -819,10 +818,10 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                           "Super Admin approved caution deposit refund release."
                         )
                       }
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#9A6B32] text-white"
+                      className="inline-flex items-center gap-1 bg-[#9A6B32]"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve Refund
-                    </button>
+                    </GlassButton>
                   </div>
                 ) : (
                   <span className="font-semibold text-emerald-700">Refunded & Audited</span>
@@ -940,58 +939,58 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#111318] mb-1">
                   Operational Admin Cap
                 </label>
-                <input
+                <GlassInput
                   type="number"
                   min={1}
                   max={50}
                   value={adminCapInput}
                   onChange={(e) => setAdminCapInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                  className="font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#111318] mb-1">
                   Car Partial-Day Cutoff (Hours)
                 </label>
-                <input
+                <GlassInput
                   type="number"
                   min={1}
                   max={23}
                   value={carCutoffInput}
                   onChange={(e) => setCarCutoffInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                  className="font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#111318] mb-1">
                   ID Doc Retention (Days)
                 </label>
-                <input
+                <GlassInput
                   type="number"
                   min={30}
                   value={retentionInput}
                   onChange={(e) => setRetentionInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                  className="font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#111318] mb-1">
                   Official WhatsApp Number
                 </label>
-                <input
+                <GlassInput
                   type="text"
                   value={whatsappInput}
                   onChange={(e) => setWhatsappInput(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-mono bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                  className="font-mono"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111318] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={systemConfig.videoWatermarkEnabled}
@@ -1006,8 +1005,9 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 Enable Async Video Watermarking (VIDEO_WATERMARK_ENABLED)
               </label>
 
-              <button
+              <GlassButton
                 type="button"
+                variant="primary"
                 onClick={() =>
                   updateSystemConfig(
                     {
@@ -1019,10 +1019,9 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                     "Super Admin updated global platform parameters."
                   )
                 }
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white"
               >
                 Save Global Configuration
-              </button>
+              </GlassButton>
             </div>
           </GlassCard>
 
@@ -1036,26 +1035,25 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             </p>
 
             <form onSubmit={handleAddFeature} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input
+              <GlassInput
                 type="text"
                 value={featId}
                 onChange={(e) => setFeatId(e.target.value)}
                 placeholder="Feature ID (e.g. rooftop_lounge)"
                 required
-                className="px-3 py-2 text-xs font-mono bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                className="font-mono"
               />
-              <input
+              <GlassInput
                 type="text"
                 value={featLabel}
                 onChange={(e) => setFeatLabel(e.target.value)}
                 placeholder="Display Label (e.g. Rooftop Lounge)"
                 required
-                className="px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
               />
               <select
                 value={featGroup}
                 onChange={(e) => setFeatGroup(e.target.value as FeatureGroup)}
-                className="px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                className="px-3 py-2 text-xs bg-white border-2 border-stone-300 rounded-lg text-[#111318] focus:ring-2 focus:ring-[#9A6B32] focus:border-[#9A6B32]"
               >
                 <option value="entertainment">Entertainment</option>
                 <option value="views">Views & Outdoors</option>
@@ -1064,18 +1062,18 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                 <option value="booking_payment">Booking & Payment</option>
                 <option value="house_rules">House Rules</option>
               </select>
-              <button
+              <GlassButton
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-[#111318] text-white"
+                variant="primary"
               >
                 Add / Update Feature
-              </button>
-              <input
+              </GlassButton>
+              <GlassInput
                 type="text"
                 value={featSynonyms}
                 onChange={(e) => setFeatSynonyms(e.target.value)}
                 placeholder="Comma-separated synonyms (e.g. roof terrace, sky lounge, penthouse view)"
-                className="sm:col-span-4 px-3 py-2 text-xs bg-[#F8F7F4] border border-stone-300 rounded-lg"
+                className="sm:col-span-4"
               />
             </form>
 

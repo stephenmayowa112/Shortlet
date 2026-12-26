@@ -29,7 +29,7 @@ import type {
   PrivateListingRecord,
   RentalBasis,
 } from "@/lib/types";
-import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
+import { GlassCard, GlassButton, GlassInput } from "@/components/ui/GlassCard";
 
 type PartnerTab = "listings" | "submit" | "register" | "reviews";
 

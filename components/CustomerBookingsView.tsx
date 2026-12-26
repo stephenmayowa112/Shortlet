@@ -21,7 +21,7 @@ import {
 import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import { toCustomerBookingView } from "@/lib/domain/privacy";
 import type { PublicListing, SupportIssue } from "@/lib/types";
-import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
+import { GlassCard, GlassButton, GlassInput } from "@/components/ui/GlassCard";
 import ReviewForm from "@/components/reviews/ReviewForm";
 
 interface CustomerBookingsViewProps {
@@ -407,7 +407,7 @@ export function CustomerBookingsView({
                                           e.target.value as SupportIssue["severity"]
                                         )
                                       }
-                                      className="px-2.5 py-1 bg-white border border-stone-300 rounded-lg text-xs"
+                                      className="px-2.5 py-1 bg-white border-2 border-stone-300 rounded-lg text-xs text-[#111318] focus:ring-2 focus:ring-[#9A6B32] focus:border-[#9A6B32]"
                                     >
                                       <option value="high">High Severity</option>
                                       <option value="medium">Medium Severity</option>
@@ -421,22 +421,22 @@ export function CustomerBookingsView({
                                     value={issueSummaryDraft}
                                     onChange={(e) => setIssueSummaryDraft(e.target.value)}
                                     placeholder="Describe any mismatch, access delay, or maintenance defect..."
-                                    className="w-full p-2.5 rounded-lg border border-stone-300 bg-white text-xs"
+                                    className="w-full p-2.5 rounded-lg border-2 border-stone-300 bg-white text-xs text-[#111318] focus:ring-2 focus:ring-[#9A6B32] focus:border-[#9A6B32]"
                                   />
                                   <div className="flex justify-end gap-2">
-                                    <button
+                                    <GlassButton
                                       type="button"
                                       onClick={() => setReportingBookingRef(null)}
-                                      className="px-3 py-1.5 text-xs text-stone-600"
                                     >
                                       Cancel
-                                    </button>
-                                    <button
+                                    </GlassButton>
+                                    <GlassButton
                                       type="submit"
-                                      className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-700 text-white"
+                                      variant="primary"
+                                      className="bg-rose-700"
                                     >
                                       Submit &amp; Freeze Payout
-                                    </button>
+                                    </GlassButton>
                                   </div>
                                 </form>
                               ) : (

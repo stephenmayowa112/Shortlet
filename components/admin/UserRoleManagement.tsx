@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { UserCog, RefreshCw, Shield, Mail } from "lucide-react";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { GlassCard, GlassButton, GlassInput } from "@/components/ui/GlassCard";
 
 interface User {
   uid: string;
@@ -118,39 +118,37 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
               Update user roles to grant access to partner and admin portals
             </p>
           </div>
-          <button
+          <GlassButton
             type="button"
             onClick={loadUsers}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-white border border-stone-300 text-[#111318] hover:bg-stone-50 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
-          </button>
+          </GlassButton>
         </div>
 
         {/* Quick Action: Update Role by Email */}
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-            <Shield className="w-4 h-4" />
+        <GlassCard variant="widget" className="p-4 space-y-3">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#111318]">
+            <Shield className="w-4 h-4 text-[#9A6B32]" />
             Quick Role Update
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="md:col-span-2">
-              <label htmlFor="user-email" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="user-email" className="block text-xs font-medium text-[#111318] mb-1">
                 User Email
               </label>
-              <input
+              <GlassInput
                 id="user-email"
                 type="email"
                 value={searchEmail}
                 onChange={(e) => setSearchEmail(e.target.value)}
                 placeholder="user@example.com"
-                className="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-[#9A6B32] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="new-role" className="block text-xs font-medium text-stone-700 mb-1">
+              <label htmlFor="new-role" className="block text-xs font-medium text-[#111318] mb-1">
                 New Role
               </label>
               <select
@@ -159,7 +157,7 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
                 onChange={(e) =>
                   setSelectedRole((prev) => ({ ...prev, [searchEmail]: e.target.value }))
                 }
-                className="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:ring-2 focus:ring-[#9A6B32] focus:outline-none"
+                className="w-full px-3 py-2 text-sm bg-white border-2 border-stone-300 rounded-lg focus:ring-2 focus:ring-[#9A6B32] focus:border-[#9A6B32] focus:outline-none text-[#111318]"
               >
                 <option value="">Select role...</option>
                 {availableRoles.map((role) => (
@@ -170,39 +168,40 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
               </select>
             </div>
           </div>
-          <button
+          <GlassButton
             type="button"
+            variant="primary"
             onClick={() => {
               if (searchEmail && selectedRole[searchEmail]) {
                 handleUpdateRole(searchEmail, selectedRole[searchEmail]);
               }
             }}
             disabled={!searchEmail || !selectedRole[searchEmail] || updating === searchEmail}
-            className="w-full px-4 py-2 text-sm font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full"
           >
             {updating === searchEmail ? "Updating..." : "Update Role"}
-          </button>
-        </div>
+          </GlassButton>
+        </GlassCard>
 
         {/* Success/Error Messages */}
         {success && (
-          <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-sm text-emerald-800">
-            {success}
-          </div>
+          <GlassCard variant="widget" className="p-3 bg-emerald-50 border-2 border-emerald-300">
+            <p className="text-sm text-emerald-900 font-medium">{success}</p>
+          </GlassCard>
         )}
         {error && (
-          <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-            {error}
-          </div>
+          <GlassCard variant="widget" className="p-3 bg-red-50 border-2 border-red-300">
+            <p className="text-sm text-red-900 font-medium">{error}</p>
+          </GlassCard>
         )}
 
         {/* Instructions */}
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
-          <h4 className="text-sm font-semibold text-blue-900">How to Use:</h4>
-          <ol className="text-xs text-blue-800 space-y-1 list-decimal list-inside">
-            <li>Enter the email address of the user you want to update (e.g., user@example.com)</li>
+        <GlassCard variant="widget" className="p-4 space-y-2 bg-blue-50/80 border-2 border-blue-300">
+          <h4 className="text-sm font-semibold text-[#111318]">How to Use:</h4>
+          <ol className="text-xs text-[#111318] space-y-1 list-decimal list-inside">
+            <li>Enter the email address of the user you want to update</li>
             <li>Select the role you want to assign:
-              <ul className="ml-6 mt-1 space-y-0.5 list-disc list-inside">
+              <ul className="ml-6 mt-1 space-y-0.5 list-disc list-inside text-stone-700">
                 <li><strong>Partner</strong> - Access to Partner Portal for listing management</li>
                 <li><strong>Admin</strong> - Access to Admin Portal for operations</li>
                 <li><strong>Super Admin</strong> - Full system access</li>
@@ -212,7 +211,7 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
             <li>Click "Update Role" to apply the change</li>
             <li>The user can now access their assigned portal after signing in again</li>
           </ol>
-        </div>
+        </GlassCard>
       </GlassCard>
 
       {/* User List (if implemented) */}
@@ -258,7 +257,7 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
                       setSelectedRole((prev) => ({ ...prev, [user.email]: e.target.value }))
                     }
                     disabled={updating === user.email}
-                    className="px-2 py-1.5 text-xs bg-white border border-stone-300 rounded-lg disabled:opacity-50"
+                    className="px-2 py-1.5 text-xs bg-white border-2 border-stone-300 rounded-lg disabled:opacity-50 text-[#111318]"
                   >
                     {availableRoles.map((role) => (
                       <option key={role.value} value={role.value}>
@@ -266,8 +265,9 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
                       </option>
                     ))}
                   </select>
-                  <button
+                  <GlassButton
                     type="button"
+                    variant="primary"
                     onClick={() =>
                       handleUpdateRole(
                         user.email,
@@ -279,10 +279,9 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
                       !selectedRole[user.email] ||
                       selectedRole[user.email] === user.role
                     }
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#111318] text-white hover:bg-stone-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {updating === user.email ? "Updating..." : "Update"}
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             ))}
