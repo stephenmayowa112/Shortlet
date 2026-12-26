@@ -388,6 +388,61 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
                     </p>
                   </div>
 
+                  {/* Media Preview Section */}
+                  <div className="space-y-2">
+                    <h6 className="text-xs font-semibold text-[#111318]">Media Preview</h6>
+                    
+                    {/* Photos */}
+                    {item.watermarkedPhotos.length > 0 && (
+                      <div className="space-y-1">
+                        <p className="text-xs text-stone-600">{item.watermarkedPhotos.length} Photo(s)</p>
+                        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                          {item.watermarkedPhotos.slice(0, 12).map((photoUrl, idx) => (
+                            <a
+                              key={idx}
+                              href={photoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="aspect-square rounded-lg overflow-hidden bg-stone-100 border border-stone-200 hover:ring-2 hover:ring-blue-500 transition-all"
+                            >
+                              <img
+                                src={photoUrl}
+                                alt={`${item.title} - Photo ${idx + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                        {item.watermarkedPhotos.length > 12 && (
+                          <p className="text-xs text-stone-500 italic">
+                            +{item.watermarkedPhotos.length - 12} more photos
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Video */}
+                    {item.watermarkedVideoUrl && (
+                      <div className="space-y-1">
+                        <p className="text-xs text-stone-600">Video</p>
+                        <div className="rounded-lg overflow-hidden bg-black aspect-video max-w-md">
+                          <video
+                            src={item.watermarkedVideoUrl}
+                            controls
+                            className="w-full h-full"
+                            preload="metadata"
+                          >
+                            Your browser does not support video playback.
+                          </video>
+                        </div>
+                      </div>
+                    )}
+
+                    {item.watermarkedPhotos.length === 0 && !item.watermarkedVideoUrl && (
+                      <p className="text-xs text-stone-500 italic">No media uploaded yet</p>
+                    )}
+                  </div>
+
                   <div className="flex flex-wrap items-center gap-2">
                     <GlassInput
                       type="text"
