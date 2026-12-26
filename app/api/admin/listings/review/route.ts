@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRepositories } from '@/lib/repositories';
 import { toPublicListing } from '@/lib/domain/privacy';
+import type { ListingApprovalStatus } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface ReviewListingRequest {
   listingId: string;
-  status: 'approved' | 'rejected' | 'changes_requested';
+  status: ListingApprovalStatus;
   reason: string;
   verifiedPropertyBadge?: boolean;
   adminUserId: string;
@@ -77,8 +78,15 @@ export async function POST(req: NextRequest) {
       action: `LISTING_${status.toUpperCase()}`,
       targetId: listingId,
       targetType: 'listing',
-      timestamp: new Date().toISOString(),
-      metadata: { reason, verifiedPropertyBadge },
+      reason,
+      beforeSummary: JSON.stringify({
+        status: listing.status,
+        verifiedPropertyBadge: listing.verifiedPropertyBadge,
+      }),
+      afterSummary: JSON.stringify({
+        status: updatedListing.status,
+        verifiedPropertyBadge: updatedListing.verifiedPropertyBadge,
+      }),
     });
 
     return NextResponse.json({

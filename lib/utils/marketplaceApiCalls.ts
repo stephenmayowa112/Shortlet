@@ -3,9 +3,11 @@
  * These functions call the database-backed APIs and handle responses
  */
 
+import type { ListingApprovalStatus, PartnerVerificationStatus } from '@/lib/types';
+
 export async function callReviewListing(
   listingId: string,
-  status: 'approved' | 'rejected' | 'changes_requested',
+  status: ListingApprovalStatus,
   reason: string,
   adminUserId: string,
   verifiedPropertyBadge?: boolean
@@ -37,7 +39,7 @@ export async function callReviewListing(
 
 export async function callReviewPartner(
   partnerUid: string,
-  status: 'approved' | 'rejected' | 'suspended' | 'more_info_requested',
+  status: PartnerVerificationStatus,
   reason: string,
   adminUserId: string
 ): Promise<{ success: boolean; error?: string }> {

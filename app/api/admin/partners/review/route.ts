@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRepositories } from '@/lib/repositories';
+import type { PartnerVerificationStatus } from '@/lib/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 interface ReviewPartnerRequest {
   partnerUid: string;
-  status: 'approved' | 'rejected' | 'suspended' | 'more_info_requested';
+  status: PartnerVerificationStatus;
   reason: string;
   adminUserId: string;
 }
@@ -76,8 +77,9 @@ export async function POST(req: NextRequest) {
       action: `PARTNER_${status.toUpperCase()}`,
       targetId: partnerUid,
       targetType: 'partner',
-      timestamp: new Date().toISOString(),
-      metadata: { reason, oldStatus: partner.verificationStatus, newStatus: status },
+      reason,
+      beforeSummary: JSON.stringify({ verificationStatus: partner.verificationStatus }),
+      afterSummary: JSON.stringify({ verificationStatus: updatedPartner.verificationStatus }),
     });
 
     return NextResponse.json({

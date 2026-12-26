@@ -58,8 +58,9 @@ export async function POST(req: NextRequest) {
       action: 'STAFF_STATUS_UPDATED',
       targetId: staffUid,
       targetType: 'user',
-      timestamp: new Date().toISOString(),
-      metadata: { oldStatus: staff.status, newStatus: status, reason },
+      reason,
+      beforeSummary: JSON.stringify({ status: staff.status }),
+      afterSummary: JSON.stringify({ status }),
     });
 
     return NextResponse.json({

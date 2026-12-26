@@ -70,8 +70,8 @@ export async function POST(req: NextRequest) {
       action: 'STAFF_ADDED',
       targetId: newStaffUid,
       targetType: 'user',
-      timestamp: new Date().toISOString(),
-      metadata: { displayName, email, role },
+      reason: 'Staff account created',
+      afterSummary: JSON.stringify({ displayName, email, role }),
     });
 
     return NextResponse.json({
