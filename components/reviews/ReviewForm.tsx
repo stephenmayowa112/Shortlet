@@ -35,9 +35,6 @@ export default function ReviewForm({
     process.env.NEXT_PUBLIC_SUPABASE_URL || '',
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
   );
-  const [error, setError] = useState('');
-
-  const supabase = createClientComponentClient();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
