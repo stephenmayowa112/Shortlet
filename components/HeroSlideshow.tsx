@@ -143,7 +143,7 @@ export function HeroSlideshow({ children, mobileContent }: HeroSlideshowProps) {
           <div className="absolute inset-0 z-[3] bg-gradient-to-b from-black/60 via-black/20 to-black/60 pointer-events-none" />
         </div>
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 flex-1 flex flex-col justify-between pt-[clamp(7rem,18svh,11rem)] pb-12 lg:pb-14">
+        <div className="relative z-10 w-full max-w-5xl mx-auto px-6 lg:px-8 flex-1 flex flex-col items-center justify-center gap-10 lg:gap-12 pt-20 pb-10">
           {children}
         </div>
       </div>

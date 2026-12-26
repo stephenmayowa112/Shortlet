@@ -281,12 +281,12 @@ export function MarketplaceView({
           </>
         }
       >
-        {/* Top group: left-aligned serif headline, single-line highlights, and warm ivory pill search */}
+        {/* Centered editorial serif headline, single-line highlights, and warm ivory pill search */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-3xl space-y-6 lg:space-y-7"
+          className="w-full max-w-3xl mx-auto text-center space-y-6 lg:space-y-7"
         >
           <div className="space-y-4">
             <h1
@@ -304,7 +304,7 @@ export function MarketplaceView({
 
             <div
               aria-label="Platform highlights"
-              className="flex items-center gap-2.5 text-[16px] md:text-[18.5px] font-semibold text-[#F7F3EC] whitespace-nowrap"
+              className="flex items-center justify-center gap-2.5 text-[16px] md:text-[18.5px] font-semibold text-[#F7F3EC] whitespace-nowrap"
               style={{
                 letterSpacing: "0.01em",
                 textShadow: "0 1px 12px rgba(0,0,0,0.5)",
@@ -329,7 +329,7 @@ export function MarketplaceView({
               e.preventDefault();
               handleSearch();
             }}
-            className="max-w-2xl"
+            className="w-full max-w-2xl mx-auto"
           >
             <div className="h-16 rounded-full bg-[#F5F1EA]/95 backdrop-blur-md shadow-[0_14px_38px_rgba(0,0,0,0.28)] pl-6 pr-2.5 flex items-center gap-3.5">
               <Search className="w-5 h-5 text-[#3B332B] shrink-0" />
@@ -352,8 +352,8 @@ export function MarketplaceView({
           </form>
         </motion.div>
 
-        {/* Bottom 3 quick-category warm frosted glass pills */}
-        <div className="flex items-center gap-3.5">
+        {/* Centered 3 quick-category warm frosted glass pills */}
+        <div className="flex items-center justify-center gap-3.5">
           {(
             [
               { id: "apartment", label: "Stays", icon: BedDouble },
