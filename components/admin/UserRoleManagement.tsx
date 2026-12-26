@@ -200,7 +200,7 @@ export function UserRoleManagement({ sessionToken }: UserRoleManagementProps) {
         <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg space-y-2">
           <h4 className="text-sm font-semibold text-blue-900">How to Use:</h4>
           <ol className="text-xs text-blue-800 space-y-1 list-decimal list-inside">
-            <li>Enter the email address of the user you want to update (e.g., roshementorshp@gmail.com)</li>
+            <li>Enter the email address of the user you want to update (e.g., user@example.com)</li>
             <li>Select the role you want to assign:
               <ul className="ml-6 mt-1 space-y-0.5 list-disc list-inside">
                 <li><strong>Partner</strong> - Access to Partner Portal for listing management</li>
