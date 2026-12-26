@@ -1,53 +1,63 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import type { FAQ } from "@/lib/types";
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 
-// GET /api/faqs - Get all active FAQs (public)
-export async function GET() {
-  try {
-    if (!isSupabaseConfigured()) {
-      return NextResponse.json(
-        { error: "Database not configured" },
-        { status: 503 }
-      );
+function getSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  
+  if (!url || !serviceRoleKey) {
+    throw new Error('Supabase is not configured');
+  }
+  
+  return createClient(url, serviceRoleKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
     }
+  });
+}
 
+export async function GET(request: NextRequest) {
+  try {
     const supabase = getSupabaseClient();
 
-    const { data, error } = await supabase
-      .from("faqs")
-      .select("*")
-      .eq("active", true)
-      .order("sort_order", { ascending: true });
+    // Get query parameters
+    const { searchParams } = new URL(request.url);
+    const limit = searchParams.get('limit');
+    const category = searchParams.get('category');
 
-    if (error) {
-      console.error("[API /faqs GET] Supabase error:", error);
-      return NextResponse.json(
-        { error: "Failed to fetch FAQs" },
-        { status: 500 }
-      );
+    // Build query
+    let query = supabase
+      .from('faqs')
+      .select('*')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: false });
+
+    // Apply category filter if provided
+    if (category) {
+      query = query.eq('category', category);
     }
 
-    // Transform to camelCase
-    const faqs: FAQ[] = (data || []).map((row: any) => ({
-      faqId: row.faq_id,
-      category: row.category,
-      question: row.question,
-      answer: row.answer,
-      sortOrder: row.sort_order,
-      active: row.active,
-      createdBy: row.created_by,
-      updatedBy: row.updated_by,
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
-    }));
+    // Apply limit if provided (for homepage display)
+    if (limit) {
+      const limitNum = parseInt(limit, 10);
+      if (!isNaN(limitNum) && limitNum > 0) {
+        query = query.limit(limitNum);
+      }
+    }
 
-    return NextResponse.json({ faqs }, { status: 200 });
-  } catch (err) {
-    console.error("[API /faqs GET] Unexpected error:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    const { data: faqs, error } = await query;
+
+    if (error) {
+      console.error('FAQs fetch error:', error);
+      return NextResponse.json({ error: 'Failed to fetch FAQs' }, { status: 500 });
+    }
+
+    return NextResponse.json({ faqs: faqs || [] }, { status: 200 });
+
+  } catch (error) {
+    console.error('FAQs API error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

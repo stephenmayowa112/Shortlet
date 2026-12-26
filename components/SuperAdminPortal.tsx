@@ -22,6 +22,7 @@ import DisputesPanel from "@/components/admin/DisputesPanel";
 import { FAQManagement } from "@/components/admin/FAQManagement";
 import ReviewModeration from "@/components/admin/ReviewModeration";
 import UserRoleManagement from "@/components/admin/UserRoleManagement";
+import { PartnerApplicationsQueue } from "@/components/admin/PartnerApplicationsQueue";
 import {
   canReleasePartnerPayout,
   computeScheduledCheckInIso,
@@ -213,6 +214,9 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
       {/* TAB 1: Partner KYC Queue & Pending Listings + Duplicate/Owner Claims */}
       {tab === "approvals" && (
         <div className="space-y-8">
+          {/* Partner Applications (New Sign-up Flow) */}
+          <PartnerApplicationsQueue />
+
           {/* Partner KYC Queue */}
           <div className="space-y-3">
             <h4 className="font-display text-base font-bold text-[#111318] flex items-center gap-2">

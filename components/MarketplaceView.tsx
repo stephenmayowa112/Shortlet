@@ -24,6 +24,7 @@ import { formatNairaFromKobo } from "@/lib/domain/pricing";
 import { HeroSlideshow } from "@/components/HeroSlideshow";
 import { TrustSection } from "@/components/TrustSection";
 import { GlassCard, GlassButton, GlassInput, GlassBadge, GlassSearchBar } from "@/components/ui/GlassCard";
+import FAQSection from "@/components/homepage/FAQSection";
 import type {
   ApartmentSpecs,
   BoatSpecs,
@@ -1129,6 +1130,9 @@ export function MarketplaceView({
           </div>
         </GlassCard>
       </section>
+
+      {/* FAQ Section */}
+      <FAQSection />
     </div>
   );
 }

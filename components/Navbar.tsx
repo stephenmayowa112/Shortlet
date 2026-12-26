@@ -155,17 +155,29 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                 Sign Out
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => setAuthModalOpen(true)}
-                className={`hidden md:inline-flex items-center px-5 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 ${
-                  overlayHero
-                    ? "bg-[#F5F1EA]/95 text-[#111318] shadow-[0_6px_20px_rgba(0,0,0,0.22)] hover:bg-white"
-                    : "clay-control bg-[#111318] text-white hover:bg-stone-800"
-                }`}
-              >
-                Sign In
-              </button>
+              <>
+                <a
+                  href="/signup"
+                  className={`hidden md:inline-flex items-center px-5 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                    overlayHero
+                      ? "border border-white/40 bg-transparent text-white hover:bg-white/10"
+                      : "border border-stone-300 bg-transparent text-[#111318] hover:bg-stone-100"
+                  }`}
+                >
+                  Sign Up
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className={`hidden md:inline-flex items-center px-5 py-2 text-xs font-semibold rounded-full transition-colors whitespace-nowrap shrink-0 ${
+                    overlayHero
+                      ? "bg-[#F5F1EA]/95 text-[#111318] shadow-[0_6px_20px_rgba(0,0,0,0.22)] hover:bg-white"
+                      : "clay-control bg-[#111318] text-white hover:bg-stone-800"
+                  }`}
+                >
+                  Sign In
+                </button>
+              </>
             )}
 
             <button
@@ -213,16 +225,25 @@ export function Navbar({ activeView, onNavigate }: NavbarProps) {
                   Sign Out ({authenticatedUser.email})
                 </button>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setAuthModalOpen(true);
-                  }}
-                  className="clay-control w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-[#111318] text-white"
-                >
-                  Sign In
-                </button>
+                <div className="space-y-2">
+                  <a
+                    href="/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="clay-control w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg border border-stone-300 text-[#111318] flex items-center justify-center"
+                  >
+                    Sign Up
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setAuthModalOpen(true);
+                    }}
+                    className="clay-control w-full min-h-[44px] px-4 text-sm font-semibold rounded-lg bg-[#111318] text-white"
+                  >
+                    Sign In
+                  </button>
+                </div>
               )}
             </div>
           </div>

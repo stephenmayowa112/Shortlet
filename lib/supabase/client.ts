@@ -13,6 +13,9 @@ import type {
 
 let supabaseInstance: SupabaseClient | null = null;
 
+// Re-export createClient for convenience
+export { createClient } from "@supabase/supabase-js";
+
 export function isSupabaseConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() &&
