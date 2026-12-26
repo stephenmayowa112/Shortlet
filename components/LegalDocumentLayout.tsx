@@ -19,8 +19,8 @@ interface LegalDocumentLayoutProps {
 }
 
 function getOfficialWhatsAppUrl() {
-  const raw = process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER ?? "2348090001234";
-  const digits = raw.replace(/\D/g, "") || "2348090001234";
+  const raw = process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER ?? "2347078514349";
+  const digits = raw.replace(/\D/g, "") || "2347078514349";
   return `https://wa.me/${digits}?text=${encodeURIComponent(
     "Hello Shortlet Connect, I have a question regarding your Terms of Service or Privacy Policy."
   )}`;

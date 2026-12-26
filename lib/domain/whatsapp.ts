@@ -21,7 +21,7 @@ export function buildWhatsAppDeepLink(ctx: WhatsAppEnquiryContext): {
   prefilledMessage: string;
   canonicalListingUrl: string;
 } {
-  const digitsOnly = ctx.officialNumber.replace(/\D/g, "") || "2348090001234";
+  const digitsOnly = ctx.officialNumber.replace(/\D/g, "") || "2347078514349";
   const cleanBase = ctx.baseUrl.replace(/\/$/, "");
   const canonicalListingUrl = `${cleanBase}/?listing=${encodeURIComponent(ctx.listing.listingId)}`;
 

@@ -53,7 +53,7 @@ function emailWrapper(content: string): string {
                 © ${new Date().getFullYear()} Shortlet Connect Nigeria. All rights reserved.
               </p>
               <p style="margin: 0; font-size: 11px; color: #A8A29E; text-align: center;">
-                ${APP_URL} · Support: <a href="https://wa.me/2348090001234" style="color: ${BRAND_COLOR};">WhatsApp</a>
+                ${APP_URL} · Support: <a href="https://wa.me/2347078514349" style="color: ${BRAND_COLOR};">WhatsApp</a>
               </p>
             </td>
           </tr>

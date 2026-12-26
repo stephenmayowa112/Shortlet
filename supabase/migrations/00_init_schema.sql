@@ -481,7 +481,7 @@ CREATE TABLE IF NOT EXISTS system_config (
   ads_ops_split_kobo BIGINT NOT NULL DEFAULT 1000000,
   car_partial_day_cutoff_hours INTEGER NOT NULL DEFAULT 24,
   identity_doc_retention_days INTEGER NOT NULL DEFAULT 90,
-  official_whatsapp_number TEXT NOT NULL DEFAULT '2348090001234',
+  official_whatsapp_number TEXT NOT NULL DEFAULT '2347078514349',
   video_watermark_enabled BOOLEAN NOT NULL DEFAULT FALSE,
   round_robin_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),

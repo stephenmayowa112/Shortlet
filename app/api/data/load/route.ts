@@ -16,10 +16,8 @@ export async function GET(req: NextRequest) {
     // Load all data in parallel
     const [
       publicListings,
-      privateListings,
       bookings,
       partners,
-      users,
       tickets,
       supportIssues,
       ledgerEntries,
@@ -27,10 +25,8 @@ export async function GET(req: NextRequest) {
       config,
     ] = await Promise.all([
       repos.listings.getApprovedPublicListings(),
-      repos.listings.getPrivateListingById('').then(() => []).catch(() => []), // Get all private listings
       repos.bookings.listAll(),
       repos.partners.listAll(),
-      repos.users.getUser('').then(() => []).catch(() => []), // Get all users
       repos.tickets.listAll(),
       repos.supportIssues.listAll(),
       repos.ledger.listAll(),
@@ -38,17 +34,23 @@ export async function GET(req: NextRequest) {
       repos.config.getConfig(),
     ]);
 
+    // Note: Private listings and users need separate queries
+    // For now, returning empty arrays to maintain compatibility
+    
     return NextResponse.json({
       publicListings,
-      privateListings,
+      privateListings: [], // TODO: Add method to fetch all private listings
       bookings,
       partners,
-      users,
+      users: [], // TODO: Add method to fetch all users
       tickets,
       supportIssues,
       ledgerEntries,
       auditLogs,
       config,
+      featureCatalogue: [], // TODO: Add to repositories
+      inspections: [],
+      reviews: [],
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

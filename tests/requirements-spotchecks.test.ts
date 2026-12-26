@@ -34,7 +34,7 @@ async function runSpotChecks() {
   };
 
   const waRes = buildWhatsAppDeepLink({
-    officialNumber: "2348090001234",
+    officialNumber: "2347078514349",
     baseUrl: "https://shortletconnect.ng",
     listing: samplePublicListing,
     selectedFeatureIds: ["feat_pool"],
@@ -42,7 +42,7 @@ async function runSpotChecks() {
     checkOut: "2027-05-13",
   });
   assert.ok(
-    waRes.url.startsWith("https://wa.me/2348090001234?text="),
+    waRes.url.startsWith("https://wa.me/2347078514349?text="),
     "Must route to official Shortlet Connect number"
   );
   assert.ok(waRes.prefilledMessage.includes("SC-APT-001"));

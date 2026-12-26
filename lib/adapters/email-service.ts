@@ -183,7 +183,7 @@ export async function sendBookingConfirmationEmail(
           <ul>
             <li>You'll receive check-in instructions 24 hours before your arrival</li>
             <li>Keep this email for your records</li>
-            <li>Contact us on WhatsApp for any questions: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 809 000 1234"}</li>
+            <li>Contact us on WhatsApp for any questions: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 707 851 4349"}</li>
           </ul>
           
           <center>
@@ -218,7 +218,7 @@ Booking Details:
 
 You'll receive check-in instructions 24 hours before your arrival.
 
-Questions? Contact us on WhatsApp: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 809 000 1234"}
+Questions? Contact us on WhatsApp: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 707 851 4349"}
 
 Shortlet Connect
 ${process.env.NEXT_PUBLIC_SITE_URL}
@@ -383,7 +383,7 @@ export async function sendBookingStatusUpdateEmail(params: {
         
         <div class="footer">
           <p>Shortlet Connect</p>
-          <p>Email: connectshortlet@gmail.com | WhatsApp: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 809 000 1234"}</p>
+          <p>Email: connectshortlet@gmail.com | WhatsApp: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 707 851 4349"}</p>
         </div>
       </div>
     </body>
@@ -405,7 +405,7 @@ ${params.statusMessage}
 
 Questions? Contact us:
 Email: connectshortlet@gmail.com
-WhatsApp: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 809 000 1234"}
+WhatsApp: ${process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER || "+234 707 851 4349"}
 
 Shortlet Connect
   `;

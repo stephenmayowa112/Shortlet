@@ -25,7 +25,7 @@ export const INITIAL_SYSTEM_CONFIG: SystemConfig = {
   roundRobinEnabled: false,
   videoWatermarkEnabled: false,
   identityDocRetentionDays: 365,
-  officialWhatsAppNumber: "2348090001234",
+  officialWhatsAppNumber: "2347078514349",
   updatedAt: NOW,
 };
 

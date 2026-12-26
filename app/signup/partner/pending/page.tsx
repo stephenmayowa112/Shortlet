@@ -128,8 +128,8 @@ export default function PartnerPendingPage() {
                 support@shortlectconnect.ng
               </a>{" "}
               or WhatsApp{" "}
-              <a href={`https://wa.me/2348090001234`} className="text-[#9A6B32] hover:underline">
-                +234 809 000 1234
+              <a href={`https://wa.me/2347078514349`} className="text-[#9A6B32] hover:underline">
+                +234 707 851 4349
               </a>
             </p>
           </div>

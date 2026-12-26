@@ -62,7 +62,7 @@ const DEFAULT_CONFIG: SystemConfig = {
   roundRobinEnabled: true,
   videoWatermarkEnabled: process.env.VIDEO_WATERMARK_ENABLED === "true",
   identityDocRetentionDays: 365,
-  officialWhatsAppNumber: process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER ?? "2348090001234",
+  officialWhatsAppNumber: process.env.NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER ?? "2347078514349",
   updatedAt: new Date().toISOString(),
 };
 

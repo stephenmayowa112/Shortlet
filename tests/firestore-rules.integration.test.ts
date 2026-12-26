@@ -401,7 +401,7 @@ async function seedEmulatorData(env: RulesTestEnvironment) {
       roundRobinEnabled: true,
       videoWatermarkEnabled: false,
       identityDocRetentionDays: 365,
-      officialWhatsAppNumber: "2348090001234",
+      officialWhatsAppNumber: "2347078514349",
       updatedAt: NOW,
     });
 

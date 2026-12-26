@@ -313,7 +313,7 @@ async function runTests() {
   (process.env as Record<string, string | undefined>).NODE_ENV = "production";
   try {
     const prodDelivery = await deliverOtpCode({
-      contact: "+2348090001234",
+      contact: "+2347078514349",
       channel: "sms",
       code: "123456",
       purpose: "customer_bookings",

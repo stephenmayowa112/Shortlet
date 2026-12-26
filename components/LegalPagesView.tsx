@@ -21,7 +21,7 @@ export function LegalPagesView({ initialSection = "about" }: LegalPagesViewProps
   const { systemConfig } = useMarketplace();
   const [section, setSection] = useState<PolicySectionId>(initialSection);
 
-  const digits = systemConfig.officialWhatsAppNumber.replace(/\D/g, "") || "2348090001234";
+  const digits = systemConfig.officialWhatsAppNumber.replace(/\D/g, "") || "2347078514349";
   const officialSupportLink = {
     url: `https://wa.me/${digits}?text=${encodeURIComponent(
       "Hello Shortlet Connect Support, I need assistance with a listing or booking."

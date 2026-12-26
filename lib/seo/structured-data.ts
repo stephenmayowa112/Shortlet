@@ -90,7 +90,7 @@ export function generateLocalBusinessSchema() {
     description:
       "Managed booking marketplace for verified shortlet apartments, chauffeur-driven cars, and lagoon boats in Lagos, Nigeria.",
     url: CANONICAL_URL,
-    telephone: "+234-809-000-1234",
+    telephone: "+234-707-851-4349",
     address: {
       "@type": "PostalAddress",
       addressLocality: "Lagos",

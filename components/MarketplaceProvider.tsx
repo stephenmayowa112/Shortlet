@@ -10,6 +10,12 @@ import {
   subscribeToPublicListings,
 } from "@/lib/supabase/client";
 import {
+  callReviewPartner,
+  callReviewListing,
+  callAddStaff,
+  callUpdateStaffStatus,
+} from "@/lib/utils/marketplaceApiCalls";
+import {
   INITIAL_AUDIT_LOGS,
   INITIAL_BOOKINGS,
   INITIAL_FEATURE_CATALOGUE,
@@ -490,9 +496,21 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   );
 
   const reviewPartnerProfile = useCallback(
-    (partnerUid: string, status: PartnerVerificationStatus, reason: string) => {
+    async (partnerUid: string, status: PartnerVerificationStatus, reason: string) => {
       const target = partnerProfiles.find((p) => p.ownerUid === partnerUid);
       if (!target) return;
+      
+      const adminUserId = authenticatedUser?.uid ?? "super_admin_01";
+      
+      // Call API for database persistence
+      const result = await callReviewPartner(partnerUid, status, reason, adminUserId);
+      
+      if (!result.success) {
+        notify(`Failed to review partner: ${result.error}`);
+        return;
+      }
+      
+      // Update local state for fast UI
       const now = new Date().toISOString();
       setPartnerProfiles((prev) =>
         prev.map((p) =>
@@ -501,8 +519,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
             : p
         )
       );
+      
       appendAudit({
-        actorUid: authenticatedUser?.uid ?? "super_admin_01",
+        actorUid: adminUserId,
         actorRole: "super_admin",
         action: `PARTNER_${status.toUpperCase()}`,
         targetType: "partner_profile",
@@ -581,7 +600,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   );
 
   const reviewListingSubmission = useCallback(
-    (
+    async (
       listingId: string,
       status: ListingApprovalStatus,
       reason: string,
@@ -589,8 +608,19 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     ) => {
       const target = privateListings.find((l) => l.listingId === listingId);
       if (!target) return;
+      
+      const adminUserId = authenticatedUser?.uid ?? "super_admin_01";
+      
+      // Call API for database persistence
+      const result = await callReviewListing(listingId, status, reason, adminUserId, verifiedPropertyBadge);
+      
+      if (!result.success) {
+        notify(`Failed to review listing: ${result.error}`);
+        return;
+      }
+      
+      // Update local state for fast UI
       const now = new Date().toISOString();
-
       setPrivateListings((prev) =>
         prev.map((l) =>
           l.listingId === listingId
@@ -608,7 +638,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
       );
 
       appendAudit({
-        actorUid: authenticatedUser?.uid ?? "super_admin_01",
+        actorUid: adminUserId,
         actorRole: "super_admin",
         action: `LISTING_${status.toUpperCase()}`,
         targetType: "listing",
@@ -1640,14 +1670,27 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   );
 
   const updateStaffStatus = useCallback(
-    (uid: string, status: StaffAccount["status"], reason: string) => {
+    async (uid: string, status: StaffAccount["status"], reason: string) => {
       const target = staffAccounts.find((s) => s.uid === uid);
       if (!target) return;
+      
+      const adminUserId = authenticatedUser?.uid ?? "super_admin_01";
+      
+      // Call API for database persistence
+      const result = await callUpdateStaffStatus(uid, status, reason, adminUserId);
+      
+      if (!result.success) {
+        notify(`Failed to update staff status: ${result.error}`);
+        return;
+      }
+      
+      // Update local state for fast UI
       setStaffAccounts((prev) =>
         prev.map((s) => (s.uid === uid ? { ...s, status } : s))
       );
+      
       appendAudit({
-        actorUid: authenticatedUser?.uid ?? "super_admin_01",
+        actorUid: adminUserId,
         actorRole: "super_admin",
         action: `STAFF_${status.toUpperCase()}`,
         targetType: "staff_account",
@@ -1662,7 +1705,7 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   );
 
   const addOperationalAdmin = useCallback(
-    (displayName: string, email: string) => {
+    async (displayName: string, email: string) => {
       const activeOpsCount = staffAccounts.filter(
         (s) => s.role === "operational_admin" && s.status === "active"
       ).length;
@@ -1672,6 +1715,18 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
           error: `Operational admin limit (${systemConfig.operationalAdminCap}) reached. Increase the configurable limit in System Config to add more.`,
         };
       }
+      
+      const adminUserId = authenticatedUser?.uid ?? "super_admin_01";
+      
+      // Call API for database persistence
+      const result = await callAddStaff(displayName.trim(), email.trim().toLowerCase(), "operational_admin", adminUserId);
+      
+      if (!result.success) {
+        notify(`Failed to add staff: ${result.error}`);
+        return { ok: false, error: result.error };
+      }
+      
+      // Update local state for fast UI
       const created: StaffAccount = {
         uid: `ops_admin_${Date.now().toString(36)}`,
         displayName: displayName.trim(),
@@ -1682,8 +1737,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         createdAt: new Date().toISOString(),
       };
       setStaffAccounts((prev) => [...prev, created]);
+      
       appendAudit({
-        actorUid: authenticatedUser?.uid ?? "super_admin_01",
+        actorUid: adminUserId,
         actorRole: "super_admin",
         action: "OPERATIONAL_ADMIN_CREATED",
         targetType: "staff_account",
