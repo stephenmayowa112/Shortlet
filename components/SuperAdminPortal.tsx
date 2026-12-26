@@ -21,6 +21,7 @@ import CompensationPanel from "@/components/admin/CompensationPanel";
 import DisputesPanel from "@/components/admin/DisputesPanel";
 import { FAQManagement } from "@/components/admin/FAQManagement";
 import ReviewModeration from "@/components/admin/ReviewModeration";
+import UserRoleManagement from "@/components/admin/UserRoleManagement";
 import {
   canReleasePartnerPayout,
   computeScheduledCheckInIso,
@@ -30,7 +31,7 @@ import { formatAfricaLagos, formatNairaFromKobo } from "@/lib/domain/pricing";
 import type { FeatureGroup, LedgerEntry } from "@/lib/types";
 import { GlassCard, GlassButton } from "@/components/ui/GlassCard";
 
-type SuperTab = "approvals" | "staff" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes" | "faqs" | "reviews";
+type SuperTab = "approvals" | "staff" | "users" | "finance" | "catalogue" | "audit" | "violations" | "compensation" | "disputes" | "faqs" | "reviews";
 
 export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string } = {}) {
   const {
@@ -183,6 +184,7 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
           [
             { id: "approvals", label: "Approvals" },
             { id: "staff", label: "Staff" },
+            { id: "users", label: "Users" },
             { id: "finance", label: "Finance" },
             { id: "violations", label: "Violations" },
             { id: "compensation", label: "Compensation" },
@@ -609,6 +611,11 @@ export function SuperAdminPortal({ sessionToken = "" }: { sessionToken?: string 
             </div>
           </GlassCard>
         </div>
+      )}
+
+      {/* TAB 2.5: User Role Management */}
+      {tab === "users" && (
+        <UserRoleManagement sessionToken={sessionToken} />
       )}
 
       {/* TAB 3: Separated Financial Ledger, Reconciliation & Caution Refunds (FIN-01..04) */}
