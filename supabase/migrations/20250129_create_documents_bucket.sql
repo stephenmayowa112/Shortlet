@@ -29,7 +29,7 @@ TO authenticated
 USING (
   bucket_id = 'documents' AND
   (storage.foldername(name))[1] = 'partner-ids' AND
-  split_part((storage.filename(name))::text, '-', 1) = auth.uid()::text
+  split_part((storage.filename(name))::text, '-', 1)::text = (auth.uid())::text
 );
 
 -- Allow super admins to view all documents
