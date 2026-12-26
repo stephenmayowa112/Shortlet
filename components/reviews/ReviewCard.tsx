@@ -8,7 +8,7 @@ interface ReviewCardProps {
   partnerResponse?: PartnerResponse;
   images?: Array<ReviewImage>;
   helpfulVotes?: Array<{ id: string; user_id: string; is_helpful: boolean }>;
-  currentUserId?: string;
+  currentUserId?: string | null;
   onHelpfulVote?: (reviewId: string, isHelpful: boolean) => void;
 }
 
