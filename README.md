@@ -65,7 +65,7 @@ Create `.env.local` in the project root:
 ```env
 # App Configuration
 APP_URL="https://your-domain.com"
-NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER="234XXXXXXXXXX"
+NEXT_PUBLIC_OFFICIAL_WHATSAPP_NUMBER="2347078514349"
 NEXT_PUBLIC_ENABLE_DEMO_SEED="false"
 
 # Paystack (Payments)
@@ -280,7 +280,7 @@ Escrow funds held until resolution.
 ## Support
 
 **For Guests:**
-- WhatsApp: +234-XXX-XXX-XXXX
+- WhatsApp: +234 707 851 4349
 - Email: support@shortletconnect.ng
 
 **For Partners:**

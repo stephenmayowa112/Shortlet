@@ -5,12 +5,12 @@
 -- DELETE FROM faqs;
 
 -- FAQs for Clients
-INSERT INTO faqs (question, answer, category, is_active, display_order, created_at, updated_at)
+INSERT INTO faqs (question, answer, category, active, sort_order, created_at, updated_at)
 VALUES
   (
     'How do I book?',
     'Pick an apartment, choose your dates, and pay to confirm.',
-    'For Clients',
+    'clients',
     true,
     1,
     NOW(),
@@ -19,7 +19,7 @@ VALUES
   (
     'When do I get the exact address?',
     'After payment and booking confirmation.',
-    'For Clients',
+    'clients',
     true,
     2,
     NOW(),
@@ -28,7 +28,7 @@ VALUES
   (
     'Can I inspect before paying?',
     'Yes, video inspection is available on request.',
-    'For Clients',
+    'clients',
     true,
     3,
     NOW(),
@@ -37,7 +37,7 @@ VALUES
   (
     'Check-in and check-out time?',
     'Check-in from 2pm. Check-out by 12pm.',
-    'For Clients',
+    'clients',
     true,
     4,
     NOW(),
@@ -46,7 +46,7 @@ VALUES
   (
     'Is caution fee refundable?',
     'Yes, after check-out if nothing is damaged or missing.',
-    'For Clients',
+    'clients',
     true,
     5,
     NOW(),
@@ -55,7 +55,7 @@ VALUES
   (
     'What if the apartment is different from pictures?',
     'Contact support immediately with pictures or video.',
-    'For Clients',
+    'clients',
     true,
     6,
     NOW(),
@@ -63,12 +63,12 @@ VALUES
   );
 
 -- FAQs for Agents / Hosts
-INSERT INTO faqs (question, answer, category, is_active, display_order, created_at, updated_at)
+INSERT INTO faqs (question, answer, category, active, sort_order, created_at, updated_at)
 VALUES
   (
     'How do I list an apartment?',
     'Upload clear, recent pictures, price, location, amenities, and power details. Listing goes live after approval.',
-    'For Agents / Hosts',
+    'agents_hosts',
     true,
     7,
     NOW(),
@@ -77,7 +77,7 @@ VALUES
   (
     'Can I post one apartment twice?',
     'No. Duplicate listings will be removed.',
-    'For Agents / Hosts',
+    'agents_hosts',
     true,
     8,
     NOW(),
@@ -86,7 +86,7 @@ VALUES
   (
     'How do I get paid?',
     'We transfer to your bank account after booking confirmation, minus our agreed fee.',
-    'For Agents / Hosts',
+    'agents_hosts',
     true,
     9,
     NOW(),
@@ -95,7 +95,7 @@ VALUES
   (
     'Can I collect payment directly from clients?',
     'No. That will lead to permanent ban.',
-    'For Agents / Hosts',
+    'agents_hosts',
     true,
     10,
     NOW(),
@@ -104,7 +104,7 @@ VALUES
   (
     'What if my apartment becomes unavailable?',
     'Update your calendar or inform support immediately.',
-    'For Agents / Hosts',
+    'agents_hosts',
     true,
     11,
     NOW(),
@@ -113,7 +113,7 @@ VALUES
   (
     'What can get me banned?',
     'Fake pictures, fake listings, cancelling confirmed bookings, or bypassing Shortlet Connect.',
-    'For Agents / Hosts',
+    'agents_hosts',
     true,
     12,
     NOW(),

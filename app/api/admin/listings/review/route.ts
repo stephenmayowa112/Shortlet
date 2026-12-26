@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRepositories } from '@/lib/repositories';
+import { toPublicListing } from '@/lib/domain/privacy';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -63,33 +64,10 @@ export async function POST(req: NextRequest) {
 
     // If approved, also publish to public listings
     if (status === 'approved') {
-      const publicListing: any = {
-        listingId: listing.listingId,
-        category: listing.category,
-        status: 'approved',
-        title: listing.title,
-        summary: listing.summary,
-        city: listing.city,
-        area: listing.area,
-        safeStreetLabel: listing.safeStreetLabel,
-        rateKobo: listing.rateKobo,
-        rentalBasis: listing.rentalBasis,
-        cautionFeeKobo: listing.cautionFeeKobo,
-        currency: listing.currency,
-        originatorDisplayName: listing.originatorDisplayName,
-        verifiedPropertyBadge: updatedListing.verifiedPropertyBadge,
-        specs: listing.specs,
-        rules: listing.rules,
-        featureIds: listing.featureIds,
-        watermarkedPhotos: listing.watermarkedPhotos,
-        watermarkedVideoUrl: listing.watermarkedVideoUrl,
-        originatorPartnerUid: listing.originatorUid,
-        averageRating: listing.averageRating || 0,
-        reviewCount: listing.reviewCount || 0,
-        createdAt: listing.createdAt,
-        updatedAt: updatedListing.updatedAt,
-      };
-      await repos.listings.publishApprovedListing(publicListing);
+      const publicListing = toPublicListing(updatedListing);
+      if (publicListing) {
+        await repos.listings.publishApprovedListing(publicListing);
+      }
     }
 
     // Log audit entry

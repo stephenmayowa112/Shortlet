@@ -229,13 +229,13 @@ async function runAll() {
   await test("MSG-03 & MSG-04: Official WhatsApp deep link includes listing context without leaking private data and deduplicates webhooks", () => {
     const approved = toPublicListing(INITIAL_PRIVATE_LISTINGS.find((l) => l.status === "approved")!)!;
     const built = buildWhatsAppDeepLink({
-      officialNumber: "+2348090007700",
+      officialNumber: "+2347078514349",
       baseUrl: "https://shortletconnect.ng",
       listing: approved,
       selectedFeatureIds: ["private_pool", "ps5"],
       catalogue: INITIAL_FEATURE_CATALOGUE,
     });
-    assert.ok(built.url.startsWith("https://wa.me/2348090007700?text="));
+    assert.ok(built.url.startsWith("https://wa.me/2347078514349?text="));
     assert.ok(built.prefilledMessage.includes(approved.listingId));
     assert.ok(built.prefilledMessage.includes(`?listing=${approved.listingId}`));
     assert.ok(built.prefilledMessage.includes("Private Pool"));

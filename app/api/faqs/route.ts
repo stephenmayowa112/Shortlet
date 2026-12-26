@@ -30,8 +30,8 @@ export async function GET(request: NextRequest) {
     let query = supabase
       .from('faqs')
       .select('*')
-      .eq('is_active', true)
-      .order('display_order', { ascending: true })
+      .eq('active', true)
+      .order('sort_order', { ascending: true })
       .order('created_at', { ascending: false });
 
     // Apply category filter if provided

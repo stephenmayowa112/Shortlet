@@ -42,7 +42,7 @@ ${description}
 ⏰ This matter is under investigation. Please respond within 48 hours with any relevant information or evidence.
 
 📧 Contact: connectshortlet@gmail.com
-📱 WhatsApp: +234-XXX-XXX-XXXX
+📱 WhatsApp: +234 707 851 4349
 
 Shortlet Connect Protection Team`;
 }

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 interface FAQ {
-  id: string;
+  faq_id: string;
   question: string;
   answer: string;
   category: string;
@@ -69,7 +69,7 @@ export default function FAQSection() {
         <div className="space-y-4">
           {faqs.map((faq, index) => (
             <div
-              key={faq.id}
+              key={faq.faq_id}
               className="backdrop-blur-xl bg-white/70 border border-white/20 rounded-2xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl"
             >
               <button
