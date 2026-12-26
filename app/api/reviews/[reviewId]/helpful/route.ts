@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+interface RouteContext {
+  params: Promise<{ reviewId: string }>;
+}
+
 // POST /api/reviews/[reviewId]/helpful - Mark review as helpful/not helpful
 export async function POST(
   request: NextRequest,
-  { params }: { params: { reviewId: string } }
+  context: RouteContext
 ) {
   try {
-    const { reviewId } = params;
+    const { reviewId } = await context.params;
     const { is_helpful } = await request.json();
 
     if (typeof is_helpful !== 'boolean') {
@@ -32,7 +36,7 @@ export async function POST(
 // DELETE /api/reviews/[reviewId]/helpful - Remove helpful vote
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { reviewId: string } }
+  context: RouteContext
 ) {
   try {
     // For now, return success without storing
